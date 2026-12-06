@@ -4,6 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · `claude/source-build`: build the release from source (no app change)
+
+- **Owner request:** continue the restructure: replace the patch-the-previous-release build with real source files.
+- **Problem:** each `build-vNN.py` edited the previous `release/index.ts` with string replacements, so the only full copy of the app was a 780 KB generated file. Sources had already drifted: `v34/fajr.js` no longer matched what v35/v36 shipped.
+- **Now:** v36 is split, byte for byte, into `app/src/page.html`, `app/src/styles.css` and 11 script parts in `app/src/js/` (order and version in `app/src/build.json`), plus `server/index.template.ts` (56 KB, the Edge Function without the page). ACJU monthly and Ramadan times and the mosque snapshot are no longer pasted copies: the build reads them from `data/` (the ACJU times are packed as before).
+- **`tools/build/build.py`:** builds `release/index.ts` and `app/snapshots/live-vNN.*`; `--check` fails if they don't match the sources; `--release NN` keeps the current release as `release/index-v(NN-1).ts` and starts version NN. `npm run build` / `npm run build:check`.
+- **Safety:** `build.py --check` runs first in `scripts/test-unit.sh` (CI) and in both deploy workflows before anything deploys. The mobile build and `scripts/regression.sh` now read the version from `app/src/build.json`; `mobile.yml` triggers on `app/src/**` and `app/snapshots/**`.
+- **Moved:** `app/features/fajr/` → `tools/build/v34-input/` (it is only the v34 build's input). Old `build-vNN.py` scripts stay as history; README and CLAUDE.md say not to add new ones.
+- **Tests:** new `tests/unit/test-build.mjs` 7 (repo in step; parts listed; data not pasted into source; a source change without rebuild is caught; a data change reaches page and server; missing/doubled markers stop the build; `--release`). The rebuilt `release/index.ts` is byte-identical to v36 on `main` (same sha256). All unit and browser suites pass. Nothing deployed.
+
 ## 2026-12-06 · Claude · `claude/repo-structure-v2`: tidy the repository layout (no app change)
 
 - **Owner request:** review the repo structure as a senior full-stack developer and reorganise it; owner approved merging in chat.

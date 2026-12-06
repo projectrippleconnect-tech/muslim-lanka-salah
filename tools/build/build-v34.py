@@ -22,9 +22,9 @@ import json, re
 base = Path('release/index-v33.ts').read_text()
 m = re.search(r'const salahHtml=(".*");\n', base)
 h = json.loads(m.group(1))
-JS = Path('app/features/fajr/fajr.js').read_text()
-CSS = Path('app/features/fajr/fajr.css').read_text().replace('\n', '')
-STR = json.loads(Path('app/features/fajr/strings.json').read_text())
+JS = Path('tools/build/v34-input/fajr.js').read_text()
+CSS = Path('tools/build/v34-input/fajr.css').read_text().replace('\n', '')
+STR = json.loads(Path('tools/build/v34-input/strings.json').read_text())
 assert '</' not in JS and '</' not in CSS and '</' not in json.dumps(STR, ensure_ascii=False)
 
 

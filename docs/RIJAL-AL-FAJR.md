@@ -62,7 +62,7 @@ The tracker lives in its own **Fajr** tab (since v32). The owner can switch the 
 
 ## How it works
 
-- Code: `app/features/fajr/fajr.js`, `app/features/fajr/fajr.css`, `app/features/fajr/strings.json` (EN/TA/SI), swapped into the page by `tools/build/build-v34.py`.
+- Code (since v36 built from source, see README): `app/src/js/10-fajr.js` (tracker), `app/src/js/09-fajr-strings.js` (EN/TA/SI strings) and the `.fj-` rules in `app/src/styles.css`. The original v34 input is kept in `tools/build/v34-input/` for `tools/build/build-v34.py`.
 - Storage on the phone only:
   - `ml.fajr.v1` keeps the v2 shape that v31–v33 read and rewrite: `{v:2, days:{"YYYY-MM-DD":"c"|"m"|"h"}, ch:{len,start}|null, hide}`. `ch` is written only for journeys older releases understand (7/30/40/100/365/lifetime, never paused).
   - `ml.fajr.x1` holds everything new: `{v:1, t:{date:"b"|"a"|"n"}, ch:{len,start,pz:[[from,to)],paused}, hist:[…], since, rem:{prep,prepAt,bed,bedAt,follow}, card, mirror}`.
