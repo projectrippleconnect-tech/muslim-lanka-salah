@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/v23-stage-staff-deployment`
+
+- Deployed v23 from `main` at commit `6250627ede3b85722076467a77d9dcbf26e52739`, following `docs/RELEASE-v23.md` and the owner's instructions. No changes to either release source file; both were transferred directly from GitHub.
+- Supabase project `tkcgbjttebqqgwdmzzhm`: `muslim-lanka-combined-stage` version 15 → **16**, function ID `9681a87e-8b98-40e6-a797-b48024e26639`; `muslim-lanka-staff` version 4 → **5**, function ID `27a8ab87-6603-40c3-9e75-a703a197b505`. Both ACTIVE, JWT verification off (unchanged).
+- Stage: https://tkcgbjttebqqgwdmzzhm.supabase.co/functions/v1/muslim-lanka-combined-stage/
+- Staff: https://tkcgbjttebqqgwdmzzhm.supabase.co/functions/v1/muslim-lanka-staff/
+- **Verification:** re-listed function metadata and retrieved deployed source for both functions; confirmed source matches the pinned GitHub content. HTTP preview/settings/status and staff portal probes could not be completed because network/DNS access was unavailable in this environment. Claude's browser/API and administrator MFA checks remain pending; no settings values were changed.
+- Migration was not applied or rerun by ChatGPT (owner reports Claude already applied it). `muslim-lanka-web` remains at version 21, unchanged. No production deployment, tag, or release announcement; production is explicitly gated on Claude's stage review and owner confirmation.
+
 ## 2026-12-06 · Claude · `claude/hardening-report`
 
 - Production hardening test of the v23 candidate: [`docs/HARDENING-v23.md`](docs/HARDENING-v23.md). All CI layers pass; live v21 probes all correct (404/400/405, HSTS preload, nosniff, CSP); no Vercel runtime errors in 7 days; Supabase advisors INFO only.
