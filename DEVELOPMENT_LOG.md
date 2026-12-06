@@ -4,12 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
-## 2026-12-06 · Claude · `claude/fajr-first-milestone`: v33 first-milestone wording
+## 2026-12-06 · Claude · `claude/fajr-first-milestone`: v33 first-milestone wording + restaurant directions
 
 - **Owner request:** fix the Rijal Al-Fajr milestone line, which read "Next: 1 days (1 to go)" with nothing recorded.
 - **v33** (`build-v33.py` over `release/index-v32.ts`, the v32 on main including PR #30's compact zone picker): when the next milestone is the first one, the line says "Next: First Fajr" / "அடுத்தது: முதல் ஃபஜ்ர்" / "ඊළඟ: පළමු ෆජ්ර්". Nothing else changes; server and storage untouched.
+- **Owner report: restaurant directions "not accurate".** Checked the HAC data: distances are correct straight-line distances from the phone to HAC's pins (e.g. about 12 km Nawalapitiya→Gampola; road is longer), but some of **HAC's own pins are wrong**: "Caravan Fresh - Thihariya" is pinned near Kadugannawa (7.2529, 80.4974), about 50 km from Thihariya (Gampaha district); outlet pairs in Horana, Negombo, Chilaw, Kochchikade and Piliyandala sit 20–40 km apart (one of each pair is misplaced); 84 outlets are alone in their town and cannot be cross-checked. Fix in v33: Directions send Google Maps the outlet's **name and address** ("Caravan Fresh - Thihariya, NO 126 E, Kandy Road, Thihariya, Sri Lanka") instead of HAC's pin, and the restaurants list says distances are approximate straight-line. Mosque directions (OpenStreetMap pins) unchanged. Sorting still uses HAC's pins, so a wrongly pinned outlet can still appear in the wrong place in the list until HAC corrects it.
 - `test-zone-picker.mjs` now checks against `release/index-v32.ts` once v33 exists, and `test-browser-zone-picker.py` accepts `APP_HTML`. CI, regression, mobile build and deploy checks use v33.
-- **Tests:** `test-v33.mjs` 4 (server unchanged, only this line and its strings differ from v32, strings in 3 languages, the rule for 0/1/29/365), `test-browser-v33.py` 7 (0 → First Fajr, no "1 days", after the first → 7 days (6 to go), EN/TA/SI), `test-browser-v32.py` 82 and the zone picker suites on v33, browser v29/v27 on v33, regression, all CI unit suites, mobile 11 + 5. Not deployed.
+- **Tests:** `test-v33.mjs` 6 (server unchanged, only these changes differ from v32, directions URL from name+address without pin or user location, strings in 3 languages, the milestone rule for 0/1/29/365), `test-browser-v33.py` 12 (milestone EN/TA/SI; restaurants from Nawalapitiya with the real HAC entries: nearest first, straight-line note, Thihariya directions by name and address, no location in links or requests), `test-browser-v32.py` 82 and the zone picker suites on v33, browser v29/v27 on v33, regression, all CI unit suites, mobile 11 + 5. Not deployed.
 
 ## 2026-12-06 · ChatGPT · `chatgpt/compact-acju-zone-picker`: compact ACJU zone picker
 
