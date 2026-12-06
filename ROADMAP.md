@@ -65,7 +65,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ✅ v30 My Fajr (live 6 Dec 2026)
 - ✅ v31 private tracker: card, tracker page, challenges, calendar, milestones. **Live** 6 Dec 2026. Next: native-speaker check of Tamil/Sinhala; feedback from real users
 - ✅ v32 Fajr tab + compact Today. **Live** 6 Dec 2026
-- 🟨 Milestone wording + restaurant directions by name and address: v33 built (`claude/fajr-first-milestone`). ⛔ Owner: approve production
+- ✅ Milestone wording + restaurant directions by name and address. **Live in v33** (6 Dec 2026)
 - ⬜ Later, if wanted: optional encrypted export/import; bedtime and "update progress" reminders; iOS backup exclusion once there is an iOS build
 - 💤 Shelved: masjid platform (My Masjid draft on `claude/my-masjid-phase2`, never applied or deployed), masjid-confirmed attendance, rewards
 
