@@ -100,6 +100,13 @@ async function hacDirectory(){if(hacMemo&&Date.now()-hacMemo.t<600000)return hac
  if(!r.ok)throw Error("hac directory "+r.status);
  const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.brands))throw Error("Invalid hac directory");
  hacMemo={t:Date.now(),d};return d;}
+let qaMemo=null;
+async function qaIndex(){if(qaMemo&&Date.now()-qaMemo.t<3600000)return qaMemo.d;
+ const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
+ const r=await fetch(new URL("/rest/v1/rpc/qa_index_public",base),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},body:"{}",signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error("qa index "+r.status);
+ const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.categories)||!Array.isArray(d.questions)||!d.questions.length)throw Error("Invalid qa index");
+ qaMemo={t:Date.now(),d};return d;}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
@@ -131,6 +138,12 @@ Deno.serve(async req=>{
   let d=null;try{d=await hacDirectory();}catch{d=hacMemo?.d||null;}
   if(!d)return send({available:false,error:"HAC directory not available yet"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
+ }
+ if(u.searchParams.get("api")==="qa"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only index"},405);
+  let d=null;try{d=await qaIndex();}catch{d=qaMemo?.d||null;}
+  if(!d)return send({available:false,error:"Question index not available yet"},503);
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=3600,stale-while-revalidate=86400"}});
  }
  if(u.searchParams.get("api")==="settings"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only settings"},405);

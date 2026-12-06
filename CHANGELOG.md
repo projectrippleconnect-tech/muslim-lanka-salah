@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v37 (not deployed): Ask a Scholar.** Needs the owner's approval for a database migration, a new sync function and the release. Rollback: `release/index-v36.ts`.
+
+- **Ask a Scholar** in Discover: browse IslamQA's English topics, search by words or by question number, and save questions on your phone. Every answer opens on islamqa.info, and "Ask on IslamQA" sends new questions to their scholars. The question list is refreshed from islamqa.info about once a week; no answer text is copied.
+
 **v36 (live 6 Dec 2026): distance slider in Nearby.** Production `muslim-lanka-web` function version 36 (workflow run 47681930788). No database change. Rollback: `release/index-v35.ts`.
 
 - The 5 / 10 / 25 / 50 km buttons are now one slider from 1 to 50 km. It shows "Within 10 km" next to it, the list updates as you slide, and your choice is remembered.

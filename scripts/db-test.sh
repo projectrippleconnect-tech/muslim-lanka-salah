@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the migrations (app settings, mosque places, photos switch, fajr switch, HAC directory) to a scratch Postgres with Supabase-like roles and run their tests.
+# Apply the migrations (app settings, mosque places, photos switch, fajr switch, HAC directory, IslamQA index) to a scratch Postgres with Supabase-like roles and run their tests.
 # Usage: PGHOST=... PGPORT=... PGUSER=postgres scripts/db-test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,3 +25,10 @@ echo "$hac"
 htotal=$(echo "$hac" | grep -c '|' || true); hfails=$(echo "$hac" | grep -c '|FAIL$' || true)
 echo "HAC TOTAL $((htotal-hfails))/$htotal"
 [ "$htotal" -ge 39 ] && [ "$hfails" -eq 0 ]
+# v37: Ask a Scholar (IslamQA index)
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207010000_qa_index.sql
+qa=$(psql -d ml_test -At -f supabase/tests/qa_index.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$qa"
+qtotal=$(echo "$qa" | grep -c '|' || true); qfails=$(echo "$qa" | grep -c '|FAIL$' || true)
+echo "QA TOTAL $((qtotal-qfails))/$qtotal"
+[ "$qtotal" -ge 33 ] && [ "$qfails" -eq 0 ]
