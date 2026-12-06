@@ -27,7 +27,10 @@ jobs:
       - name: Print list-loading code from app.js
         run: |
           cd out
-          for k in 'data/ajax' 'baseUrl' 'get-brand' 'certified-brands' 'suspended' 'category-brands' 'cancelled' 'page='; do
-            echo "=====KEY $k"
-            grep -o ".\{0,220\}$k.\{0,320\}" js_app.js | head -12
-          done
+          python3 - <<'PY'
+          import re
+          js=open('js_app.js',encoding='utf-8',errors='replace').read()
+          for k in ['get-brand-search-data','get-company-search-data','api/get-companies','suspended-brands"','suspended-companies"','certified-brands"','category-brands"']:
+              for m in list(re.finditer(re.escape(k),js))[:3]:
+                  print('=====KEY',k,m.start()); print(js[max(0,m.start()-1800):m.start()+700].replace('\n',' '))
+          PY
