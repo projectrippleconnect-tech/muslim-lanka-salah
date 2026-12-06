@@ -1,7 +1,3 @@
-# Muslim Lanka / Salah
-
-Private shared development repository. The v21 release baseline is being imported from the verified source package. No credentials or signing keys are stored here.
-
 # Muslim Lanka - Salah v21 (6 December 2026, Asia/Colombo)
 
 **Production web:** https://muslim-lanka-live.vercel.app/
