@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parent
 page_url = 'https://zone-picker.test/'
-html = (root / 'live-v32.html').read_text(encoding='utf-8')
+html = (root / os.getenv('APP_HTML', 'live-v32.html')).read_text(encoding='utf-8')
 storage_key = 'salah_minimal_preview_v25'
 labels = {
     'en': ('Choose ACJU zone', 'Use this zone'),

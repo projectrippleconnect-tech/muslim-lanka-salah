@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/fajr-first-milestone`: v33 first-milestone wording
+
+- **Owner request:** fix the Rijal Al-Fajr milestone line, which read "Next: 1 days (1 to go)" with nothing recorded.
+- **v33** (`build-v33.py` over `release/index-v32.ts`, the v32 on main including PR #30's compact zone picker): when the next milestone is the first one, the line says "Next: First Fajr" / "அடுத்தது: முதல் ஃபஜ்ர்" / "ඊළඟ: පළමු ෆජ්ර්". Nothing else changes; server and storage untouched.
+- `test-zone-picker.mjs` now checks against `release/index-v32.ts` once v33 exists, and `test-browser-zone-picker.py` accepts `APP_HTML`. CI, regression, mobile build and deploy checks use v33.
+- **Tests:** `test-v33.mjs` 4 (server unchanged, only this line and its strings differ from v32, strings in 3 languages, the rule for 0/1/29/365), `test-browser-v33.py` 7 (0 → First Fajr, no "1 days", after the first → 7 days (6 to go), EN/TA/SI), `test-browser-v32.py` 82 and the zone picker suites on v33, browser v29/v27 on v33, regression, all CI unit suites, mobile 11 + 5. Not deployed.
+
 ## 2026-12-06 · ChatGPT · `chatgpt/compact-acju-zone-picker`: compact ACJU zone picker
 
 - Owner requested only the ACJU zone dropdown, without the explanatory wording. The picker shows one localized title, an accessible dropdown containing all 13 unchanged zones, and the existing explicit confirmation button. No GPS prompt, reference-city text, extra paragraphs or repeated label in this sheet. Location remains available elsewhere; selection and prayer-confirmation rules unchanged.

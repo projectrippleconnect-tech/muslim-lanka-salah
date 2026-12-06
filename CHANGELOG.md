@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v33 candidate (built, not deployed):** Rijal Al-Fajr milestones now say "Next: First Fajr" before your first Fajr is recorded (it used to say "Next: 1 days (1 to go)").
+
 - **Simpler ACJU zone picker:** only the localized title, district-zone dropdown and confirmation button. Removed the GPS prompt and explanatory paragraphs from this sheet; Qibla/nearby location features and explicit timetable confirmation are unchanged.
 
 **v32 (live 6 Dec 2026):** production `muslim-lanka-web` function version 31 (Claude, workflow run 47661305592), then version 32 with the simpler ACJU zone picker above (deployed outside the workflow). No database change. Rollback: `release/index-v31.ts` (before both) or commit `b4d1646` (v32 without the picker).

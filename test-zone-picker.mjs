@@ -1,7 +1,7 @@
 // Compact ACJU zone picker: behaviour and artifact consistency, no browser needed.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const html=fs.readFileSync('live-v32.html','utf8'), mjs=fs.readFileSync('live-v32.mjs','utf8'), ts=fs.readFileSync('release/index.ts','utf8');
+const html=fs.readFileSync('live-v32.html','utf8'), mjs=fs.readFileSync('live-v32.mjs','utf8'), ts=fs.readFileSync(fs.existsSync('release/index-v32.ts')?'release/index-v32.ts':'release/index.ts','utf8');  // after v32 ships, check its own copy
 assert.equal(JSON.parse(ts.match(/const salahHtml=(".*");\n/)[1]),html);
 assert.equal([...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1],mjs);
 const zones=Function(mjs.match(/const ZONES=\[[\s\S]*?\n\];/)[0]+';return ZONES')();
