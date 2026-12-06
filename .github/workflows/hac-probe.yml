@@ -9,16 +9,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sS -A "MuslimLankaDirectory/1.0" -o app.js "https://www.hac.lk/js/app.js"
           python3 - <<'PY'
-          import re
-          js=open('app.js',encoding='utf-8',errors='replace').read()
-          pats=[r'search\.[a-z_]+\s*=',r'updateState\("search"',r'state\.search\s*=',r'props:\s*\[[^\]]*type',r'\btype_id\b',r'\bletter\b',r'brandStore|BrandStore',r'search:\s*\{']
-          seen=set()
-          for p in pats:
-              for m in list(re.finditer(p,js))[:6]:
-                  k=m.start()//400
-                  if k in seen: continue
-                  seen.add(k)
-                  print('=====',p,m.start()); print(js[max(0,m.start()-500):m.start()+700].replace('\n',' '))
+          import json, re, time, urllib.request, http.cookiejar
+          cj=http.cookiejar.CookieJar(); op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          UA={'User-Agent':'MuslimLankaDirectory/1.0 (+https://muslim-lanka-live.vercel.app)'}
+          html=op.open(urllib.request.Request('https://www.hac.lk/en/certified-brands/consumer',headers=UA)).read().decode()
+          tok=re.search(r'<meta name="csrf-token" content="([^"]+)"',html).group(1)
+          xs=urllib.parse.unquote(next(c.value for c in cj if c.name=='XSRF-TOKEN'))
+          def post(body):
+              time.sleep(2)
+              h={**UA,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest','X-CSRF-TOKEN':tok,'X-XSRF-TOKEN':xs,'Referer':'https://www.hac.lk/en/certified-brands/consumer'}
+              r=json.loads(op.open(urllib.request.Request('https://www.hac.lk/api/get-brand-search-data',data=json.dumps(body).encode(),headers=h)).read())
+              res=r.get('results',{})
+              d=res.get('data') or []
+              print('BODY',json.dumps(body),'total',res.get('total'),'last',res.get('last_page'),'per',res.get('per_page'),'keys',list(d[0].keys()) if d else None)
+              if d: print('  FIRST',json.dumps(d[0])[:1500])
+              return res
+          for b in [{'page':1,'lang':'en','type':1},{'page':1,'lang':'en','type':2},{'page':1,'lang':'en'},{'page':1,'lang':'en','status':1},{'page':1,'lang':'en','status':2},{'page':1,'lang':'en','letter':'A','type':1},{'page':1,'lang':'en','type':'Consumer'}]:
+              try: post(b)
+              except Exception as e: print('ERR',b,e)
           PY
