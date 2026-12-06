@@ -48,7 +48,7 @@ test('no verses, hadith or promised rewards in the tracker text', () => {
 });
 test('Android bridge schedules the extra Fajr reminders with their own wording', () => {
   const b = fs.readFileSync('mobile/scripts/build-www.mjs', 'utf8');
-  assert.ok(b.includes("live-v34.html") && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
+  assert.ok(/live-v(3[4-9]|[4-9]\d)\.html/.test(b) && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
 });
 
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a === undefined ? null : a)), JSON.parse(JSON.stringify(b === undefined ? null : b)), m);
