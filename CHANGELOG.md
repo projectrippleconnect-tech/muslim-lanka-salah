@@ -4,6 +4,13 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v32 candidate (built, not deployed):**
+
+- **Rijal Al-Fajr has its own tab** in the bottom bar (Today · Nearby · Discover · Fajr), with the day's "Mark Fajr as completed" at the top and the full tracker below.
+- **All prayer times at a glance:** the next-prayer card on Today is much smaller, so all six times show as soon as the app opens. On short screens it hides, because the bar at the top already shows the next prayer.
+- "Prayer page saved for offline use" now shows briefly and goes away (it still stays when you're offline).
+- Smoother tabs and buttons (turned off if your phone asks for less motion). The "At the masjid / Elsewhere" buttons no longer wrap unevenly.
+
 **v31 (live 6 Dec 2026): Rijal Al-Fajr · رجال الفجر.** Production `muslim-lanka-web` function version 30, stage version 30. No database change. Rollback: `release/index-v30.ts`.
 
 - **My Fajr becomes Rijal Al-Fajr, a private Fajr tracker.** On Today: one big "Mark Fajr as completed" button, then "Alhamdulillah! Fajr completed." You can say where (at the masjid or elsewhere) if you like, or undo.

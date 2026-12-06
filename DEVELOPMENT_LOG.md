@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/fajr-tab-compact-hero`: v32 Fajr tab and compact Today
+
+- **Owner request:** Rijal Al-Fajr as its own bottom tab; a much smaller next-prayer card so all prayer times show at a glance; a smoother feel.
+- **v32** (`build-v32.py` over `release/index-v31.ts`): bottom bar Today · Nearby · Discover · **Fajr**. The v31 tracker sheet now renders inside the Fajr tab (`fjRenderTab`), with the day's Mark / Alhamdulillah / optional where at the top; "Open tracker" and Discover > Rijal Al-Fajr open the tab; the owner switch hides the tab button too. Next-prayer card on Today: about 225px → 95px (prayer, time, countdown and the zone/status line; the ring and its Qibla button removed because the sticky bar shows the same and opens Qibla), hidden at 690px height or less; tighter topline/table spacing; one-line Hijri date. "Prayer page saved for offline use" floats for 4 s when online instead of a permanent line (stays while offline). Tab fade, press feedback and progress animation, all off with reduced motion. Card chips fixed (even row under their label). Prayer-time markup unchanged; server and storage unchanged.
+- Measured (headless, no offline line): last prayer row above the bottom bar at 360×640, 375×667, 390×680, 390×707 (owner's phone), 412×780, 430×860. Not at 360×560 (about 20px short).
+- `test-browser-v29.py` accepts the extra fajr tab; `test-v31.mjs` checks against `release/index-v31.ts`. CI, regression, mobile build and deploy checks use v32.
+- **Tests:** `test-v32.mjs` 10, `test-browser-v32.py` 82 (v31 paths in the tab, four tabs, compact card, all six times visible at 6 phone sizes, card shown only with room, tab ↔ card sync, owner switch hides the tab, EN/TA/SI tab labels, offline note disappears, reduced motion, midnight, small screen, no data sent), browser v29/v27/v26/v25 on v32, v29 and v31 suites on their own pages, regression, all CI unit suites, mobile 11 + 5. Not deployed.
+
 ## 2026-12-06 · Claude · `claude/rijal-al-fajr-tracker`: v31 private Rijal Al-Fajr tracker
 
 - **Owner decision (revised scope):** shelve the masjid platform; build a private, device-only Fajr tracker. Principle: encourage worship without monitoring the worshipper. Plan: `docs/RIJAL-AL-FAJR.md` (rewritten).

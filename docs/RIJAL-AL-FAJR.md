@@ -35,7 +35,7 @@ One main action per screen. Big buttons, plain words. No login. Tamil, Sinhala a
 - Fajr and wake-up reminders (the existing reminder settings: "before" is the wake-up alert)
 - Show on the Today screen (on/off), a privacy note, and **Delete all tracker data**
 
-Discover > Your space always has a **Rijal Al-Fajr** entry, so the tracker stays reachable when it's hidden from Today. The owner can still switch the whole feature off with app_settings `fajr`.
+Since v32 the tracker lives in its own **Fajr** tab in the bottom bar. "Open tracker" on the Today card and Discover > Your space > Rijal Al-Fajr also open it. The owner can still switch the whole feature off with app_settings `fajr`.
 
 ## How it works
 
