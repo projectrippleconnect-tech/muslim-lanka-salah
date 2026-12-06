@@ -4,7 +4,9 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-- Nothing yet. (The repo and collaboration docs have no effect on users.)
+- v22 candidate: reject stale or invalid location fixes, re-request location when returning to the app, and prevent misleading Qibla illumination when GPS or compass quality is inadequate.
+- Suggest a new ACJU prayer zone when the device moves, without silently changing a confirmed timetable.
+- Offline worker v5 and updated Android debug candidate; production deployment pending owner approval.
 
 ## v21 · 2026-12-06
 

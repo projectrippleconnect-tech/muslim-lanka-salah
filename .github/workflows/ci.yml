@@ -24,6 +24,12 @@ jobs:
       - run: node test-sw-v21.mjs
       - run: node bridge-v20/test.mjs
       - run: node test-native-bridge-v21.cjs
+      - run: node test-live-v22.cjs
+      - run: node test-acju-v22.cjs
+      - run: node test-nearby-v22.cjs
+      - run: node test-sw-v22.mjs
+      - run: node test-native-bridge-v22.cjs
+      - run: node test-gps-v22.cjs
 
   android-tests:
     name: Android unit tests
@@ -41,6 +47,23 @@ jobs:
           distribution: temurin
           java-version: 17
       # ubuntu-latest already ships the Android SDK (ANDROID_HOME is set).
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - run: gradle testDebugUnitTest --no-daemon
+
+  android-v22-tests:
+    name: Android v22 candidate unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native-v22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"

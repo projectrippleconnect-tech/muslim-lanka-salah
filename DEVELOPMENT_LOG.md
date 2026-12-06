@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/salah-v22-gps`
+
+- Preserved the v21 baseline and Claude's collaboration/CI setup. This branch is rebased on the owner-approved collaboration merge.
+- Added v22 strict GPS timestamp/range/accuracy validation; clear stale or background fixes, reject invalid alignment, throttle browser orientation redraws; suggest a changed ACJU zone without overwriting a confirmed choice. Added equivalent Android behavior and v22 alarm-plan revision.
+- Tests: 54 automated checks passed for the v22 candidate (47 JS/bridge + 7 native JUnit); all six v21 JS suites also passed. Android direct debug APK built and v2/v3 signature verified. v21 standard Gradle CI green; v22 standard Gradle CI pending. Playwright local browser unavailable; staged web browser smoke test covered English, Tamil, Sinhala prayer/time navigation, mosque search, no-sensor Qibla, sticky scroll. Inherited minor localization defect: offline-ready label can retain previous language when switching; track separately.
+- Supabase stage v15 plus existing Vercel preview passed 6 endpoint smoke checks. The production consumer remains v21; no production database, project transfer, permissions, billing, or live feed changes. Await owner review/merge and explicit production approval.
+
 ## 2026-12-06 · Claude · `claude/export-supabase-sources`
 
 - Exported production Supabase sources into `supabase/` with read-only queries (audit H4):
