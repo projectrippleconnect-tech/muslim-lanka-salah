@@ -4,9 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v27 candidate:**
+## v27 · 2026-12-06 (live)
 
-- **Mosque photos without a paid key.** Photos come from free sources, in order: the owner's own photos (Supabase Storage bucket `mosque-photos`; file names in `docs/mosque-photo-names.csv`), Google Places only if a key is ever added, Wikimedia Commons (from OpenStreetMap tags, no account) and Mapillary street-level photos (free `MAPILLARY_TOKEN`). Each photo shows its credit and licence. Photos are on by default; the owner can turn them off with the app_settings key `photos` (needs migration `20261206054500`). Setup: `docs/PHOTOS-SETUP.md`.
+Production: `muslim-lanka-web` **function version 27** (app v27, commit `6835ae1`), stage v22, Vercel bridge v11 (`dpl_4EbtHuTtr2tV1Beb9ZQkFrNdAYoa`, Seoul). Migration `20261206060504_app_settings_photos_switch` applied. Rollback: `release/index-v26.ts`.
+
+
+- **Mosque photos without a paid key.** Photos come from free sources, in order: the owner's own photos (Supabase Storage bucket `mosque-photos`; file names in `docs/mosque-photo-names.csv`), Google Places only if a key is ever added, Wikimedia Commons (from OpenStreetMap tags, no account) and Mapillary street-level photos (free `MAPILLARY_TOKEN`). Each photo shows its credit and licence. Photos are on by default; the owner can turn them off with the app_settings key `photos`. Setup: `docs/PHOTOS-SETUP.md`.
 - Vercel bridge v11: images may also come from the project's Supabase Storage, `upload.wikimedia.org` and `*.fbcdn.net` (Mapillary).
 
 **v26 (deployed to production as function version 26; photos stayed off because no Google key was added):**

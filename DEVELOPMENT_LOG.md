@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/release-v27`: v27 live
+
+- ChatGPT deployed v27: `muslim-lanka-web` is v27 and stage is v22, with new entrypoints. With the owner's approval, Claude deployed Vercel bridge v11 (files SHA-1 identical to the repo) and applied the photos-switch migration, recorded as `20261206060504`. The file was renamed to match and the checksums regenerated.
+- Production checks: `?api=settings` returns `photos.enabled: true` from the database, the bridge header reads 11, and the home page is 200 with the new img-src. The photo endpoint returns 200 `{photo:null}` for sample mosques: there are no owner photos or Mapillary token yet, and those mosques have no Commons tags. The logs show no errors.
+- Waiting on the owner: create the `mosque-photos` bucket and add `MAPILLARY_TOKEN`.
+
 ## 2026-12-06 · Claude · `claude/v27-free-photos`
 
 - The owner has no card for Google billing and chose free photo sources: own photos, Wikimedia and Mapillary.
