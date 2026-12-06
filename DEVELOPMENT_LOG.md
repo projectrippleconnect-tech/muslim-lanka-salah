@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/record-v35`: v35 deployed to production
+
+- **Owner approved in chat** ("I approve merging PR #36 and deploying v35 to production").
+- First CI run on PR #36 failed: `test-v34.mjs` required the mobile build to read `live-v34.html`, and v35 moved it to `live-v35.html`. The check now accepts any later build; every web CI step was re-run locally, and the second CI run was all green.
+- PR #36 merged (`acd4466`). `Deploy production` run 47679027856 (v29–v35 checks) → `muslim-lanka-web` **version 35**, byte-identical to `release/index.ts` (sha256 `fe3dcdb8…`).
+- **Live check** (500×900, no location in the test browser): the three small tiles sit in one row; the status reads "Turn on location to see mosques near you, or search by name."; the search hint is "Search mosques by name"; there is no update button; the credit line ends "mapped places, not the official register". With location, the radius buttons and "{n} mosques within {r} km" were checked in `test-browser-v35.py`.
+- Stage was not deployed for v35 (owner approved production directly). Rollback: `release/index-v34.ts`.
+
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 
 - **Owner request (screenshots):** the Nearby mosques / Qibla bearing / Halal places cards should be small so everything shows at one glance; remove "Update map directory"; replace the long "Saved island-wide map directory · 535 · 2026-12-04 … within 25 km" text with something simple; have a radius.
