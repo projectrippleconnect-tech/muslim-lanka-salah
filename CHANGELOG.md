@@ -4,7 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-- Nothing yet.
+**v26 candidate:**
+
+- **Real mosque photos** (Google Places) as thumbnails in Nearby. Photos load only for rows near the screen and show the photographer credit plus "Google Maps". They turn on when the owner adds the `GOOGLE_PLACES_KEY` secret (`docs/PHOTOS-SETUP.md`); until then the map thumbnails stay. The server stores only Google place IDs and accepts only mosques from the app's own directory.
+- Vercel bridge v10: images may also come from `*.googleusercontent.com`.
 
 ## v25 · 2026-12-06 (live)
 

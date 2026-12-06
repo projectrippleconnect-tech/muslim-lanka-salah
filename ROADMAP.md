@@ -51,6 +51,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ✅ v25 **live**: mosque map, thumbnails, turn-by-turn navigation
 
+- 🟨 v26: real mosque photos via Google Places (built; migration, bridge and web deploy pending)
+
 ## Waiting on the owner or outside parties
 
 - ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app
@@ -58,3 +60,4 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
 - ⛔ iOS app *(owner decision)*
 - ⛔ Staging previews: link Vercel to GitHub only with production auto-deploy turned off *(owner approval)*
+- ⛔ Google Cloud project with billing, Places API (New) key, quotas and the `GOOGLE_PLACES_KEY` secret (`docs/PHOTOS-SETUP.md`)
