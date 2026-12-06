@@ -4,6 +4,18 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/export-supabase-sources`
+
+- Exported production Supabase sources into `supabase/` with read-only queries (audit H4):
+  - all 8 migrations, each **md5-identical** to `supabase_migrations.schema_migrations`
+  - a schema reference snapshot (tables, indexes, view, RLS, policies, functions, triggers, grants), each section **md5-identical** to the server's own output
+  - the `muslim-lanka-staff` (v4) and `muslim-lanka-sources` (v2) Edge Functions, copied by hand from the deployed source; the staff page was compared with the live page
+- Finding: the base catalog schema was created **outside** the migration history, so the migrations can't rebuild the database alone. The owner should run `supabase db dump` for a replayable baseline.
+- Confirmed live: audit L1 (the staff-page nonce contains `undefined`).
+- Checked as the `anon` role in a rolled-back read-only transaction: public search, nearby, coverage and the view all work.
+- Added `test-supabase-v21.mjs` (15 checks) to CI.
+- **Tests:** all JS suites, plus the new Supabase test, pass locally.
+
 ## 2026-12-06 · Claude · `claude/v21-audit`
 
 - Full technical audit of v21: [`docs/AUDIT-v21.md`](docs/AUDIT-v21.md). It found 6 high, 9 medium and 6 low findings, and lists the completed work to preserve.

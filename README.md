@@ -54,6 +54,8 @@ Android ──► native-v21/  (WebView loads bundled assets/salah.html; Kotlin 
 | `build-v20.py`, `build-v21.py`, `build-native-v21.py` | Build steps that patch the previous release into the next |
 | `test-*.cjs`, `test-*.mjs`, `bridge-v20/test.mjs` | Test suites |
 | `HAC_FEED_HANDOFF.md` | Halal certification feed: pending authorization |
+| `supabase/` | Exported migrations, schema snapshot and the staff/sources Edge Functions (see `supabase/README.md`) |
+| `docs/AUDIT-v21.md` | Technical audit of v21 |
 
 ## Run the tests
 
@@ -66,6 +68,7 @@ node test-nearby-v21.cjs
 node test-sw-v21.mjs
 node bridge-v20/test.mjs
 node test-native-bridge-v21.cjs
+node test-supabase-v21.mjs
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.
