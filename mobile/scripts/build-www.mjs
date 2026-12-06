@@ -8,10 +8,10 @@
 //  4. Android 12+: if the phone blocks exact alarms (default for new installs on Android 14+),
 //     the reminder card says reminders may be late and offers a button to the system setting.
 //  5. v29: Discover (HAC directory) reads ?api=hac and ?api=lookup from the production API too.
-//     v30: My Fajr is device-only (no API), so nothing more to rewrite.
+//     v30/v31: My Fajr / Rijal Al-Fajr is device-only (no API), so nothing more to rewrite.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
-const source = process.env.APP_HTML || path.join(root, 'live-v30.html');
+const source = process.env.APP_HTML || path.join(root, 'live-v31.html');
 let h = fs.readFileSync(source, 'utf8');
 const swap = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`anchor x${n}: ${a.slice(0, 80)}`); h = h.replace(a, () => b); };
 const API = 'https://muslim-lanka-live.vercel.app/';

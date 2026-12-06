@@ -58,12 +58,12 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - 🟨 v26: real mosque photos via Google Places (built; migration, bridge and web deploy pending)
 
-## Rijal Al-Fajr (plan: `docs/RIJAL-AL-FAJR.md`)
+## Rijal Al-Fajr (private tracker; plan: `docs/RIJAL-AL-FAJR.md`)
 
-- ✅ Phase 1, My Fajr: personal, login-free, on the phone only. **Live in v30** (6 Dec 2026). Next: about 100 testers for 30 days; Tamil/Sinhala wording check by a native speaker
-- ⬜ Phase 2, My Masjid: follow masjids, announcements, Jama'ah times; admin with three buttons; optional accounts
-- ⬜ Phase 3, Masjid Fajr pilot (5–10 masjids): one-button sessions, rotating code, parent-assisted children
-- ⬜ Phase 4, small rewards (after scholar and legal review)
+- ✅ v30 My Fajr (live 6 Dec 2026)
+- 🟨 v31 private tracker: card, tracker page, challenges, calendar, milestones (`claude/rijal-al-fajr-tracker`). ⛔ Owner: check on stage, then approve production
+- ⬜ Later, if wanted: optional encrypted export/import; bedtime and "update progress" reminders; iOS backup exclusion once there is an iOS build
+- 💤 Shelved: masjid platform (My Masjid draft on `claude/my-masjid-phase2`, never applied or deployed), masjid-confirmed attendance, rewards
 
 ## Waiting on the owner or outside parties
 

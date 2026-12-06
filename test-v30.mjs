@@ -37,7 +37,8 @@ await test('settings: database unavailable gives the safe default (on)', async (
 });
 await test('rollback copy is the exact v29 release and v30 only adds the fajr switch to the server', async () => {
   const v29 = fs.readFileSync('release/index-v29.ts', 'utf8'), strip = s => s.replace(/const salahHtml=".*";\n/, '');
-  const back = strip(ts).replace(',fajr:{enabled:!(raw.fajr&&typeof raw.fajr==="object"&&raw.fajr.enabled===false)}', '').replace(',fajr:{enabled:true}},source:"defaults"', '},source:"defaults"');
+  const v30 = fs.existsSync('release/index-v30.ts') ? fs.readFileSync('release/index-v30.ts', 'utf8') : ts;  // after v30 ships, compare its own rollback copy
+  const back = strip(v30).replace(',fajr:{enabled:!(raw.fajr&&typeof raw.fajr==="object"&&raw.fajr.enabled===false)}', '').replace(',fajr:{enabled:true}},source:"defaults"', '},source:"defaults"');
   assert.equal(back, strip(v29));
 });
 await test('page: the card sits at the end of Today, after the prayer times (which do not move)', async () => {

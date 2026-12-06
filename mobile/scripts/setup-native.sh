@@ -9,6 +9,22 @@ case "${1:-}" in
       grep -q "android.permission.$p\"" "$M" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" "$M"
     done
     grep -c "uses-permission" "$M"
+    # Rijal Al-Fajr (v31): Fajr records live only in this app's storage on the phone. Keep them (and the rest of
+    # the app's data) out of Google cloud backups and device-to-device transfers.
+    grep -q 'android:allowBackup="true"' "$M" && sed -i 's#android:allowBackup="true"#android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules"#' "$M"
+    grep -q 'android:allowBackup="false"' "$M" && grep -q 'data_extraction_rules' "$M"
+    mkdir -p android/app/src/main/res/xml
+    cat > android/app/src/main/res/xml/data_extraction_rules.xml <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+  <cloud-backup>
+    <exclude domain="root" path="." /><exclude domain="file" path="." /><exclude domain="database" path="." /><exclude domain="sharedpref" path="." /><exclude domain="external" path="." />
+  </cloud-backup>
+  <device-transfer>
+    <exclude domain="root" path="." /><exclude domain="file" path="." /><exclude domain="database" path="." /><exclude domain="sharedpref" path="." /><exclude domain="external" path="." />
+  </device-transfer>
+</data-extraction-rules>
+XML
     ;;
   ios)
     P=ios/App/App/Info.plist

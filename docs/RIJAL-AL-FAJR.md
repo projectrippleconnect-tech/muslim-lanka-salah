@@ -1,71 +1,60 @@
-# Rijal Al-Fajr: simplicity-first plan
+# Rijal Al-Fajr · رجال الفجر
 
-Owner decision, 6 December 2026: build Rijal Al-Fajr in phases, with simplicity as the top rule. The long-term vision is Model F (reviewed by ChatGPT and Claude). This file is the build plan. Each phase ships only after the one before it meets its "done when" line.
+**Guiding principle: encourage worship without monitoring the worshipper.**
 
-## The simplicity rules (every phase)
+## Current scope (owner decision, 6 December 2026)
 
-1. One main action per screen.
-2. Any task done in 3 taps or less.
-3. No login unless truly needed.
-4. Big buttons, plain words, no jargon.
-5. Tamil, Sinhala, English: chosen once, remembered.
-6. Smart defaults: the app decides, the user doesn't have to.
-7. No settings screens full of options.
-8. Hide complexity inside the system, never on the screen.
-9. If a feature needs explaining, simplify it or remove it.
-10. The "elder test": a 60-year-old masjid volunteer can use it without help.
-11. Core Salah (prayer times, Qibla, Nearby, Discover) never changes or slows down.
-12. If in doubt, leave it out.
+Rijal Al-Fajr is a private Fajr habit tracker inside Salah. Every record stays on the user's phone.
 
-## Phase 0: foundations
+- No login, no accounts, no identity checks
+- No GPS attendance, no QR codes, no masjid-managed attendance
+- No cloud sync, no central attendance database, no new tables for prayer records
+- No leaderboards, no prizes, no sharing of anyone's attendance
+- Nothing about a user's Fajr is sent in any request, analytics or log
 
-- Rijal Al-Fajr is a separate module with an owner on/off switch (app_settings key `fajr`). ✅ v30 (migration applied 6 Dec 2026)
-- Google Play and Apple developer accounts. ⛔ owner (`docs/STORE-SUBMISSION.md`)
-- Short privacy policy in three languages at a public URL. ⬜ (already on the roadmap)
-- Early advice from scholars or ACJU on challenge design and future rewards. ⬜ owner
-- A backup administrator. ⬜ owner
+The broader masjid platform (Models E/F, phases 2 and later) is **shelved**. See "Shelved work" below.
 
-## Phase 1: My Fajr (personal, no login): ✅ live in v30 (6 Dec 2026)
+## The simplicity rules (still apply)
 
-- A small "My Fajr" card at the end of Today, under the prayer times (which do not move).
-- "Did you pray Fajr today?" **At masjid** / **At home**: one tap, with Undo.
-- Streak and total, shown only once there is something to show.
-- 7, 30 or 40 day challenges, counted as days prayed since the start. A missed day never erases progress. The only message about missing a day is a gentle one.
-- "Fajr reminder" opens the existing reminder settings. There is no second reminder system.
-- Saved on the phone only (`ml.fajr.v1`). Nothing is sent to any server. No accounts, GPS, masjids, prizes, rankings or sharing.
+One main action per screen. Big buttons, plain words. No login. Tamil, Sinhala and English. Core Salah (prayer times, Qibla, Nearby, Discover) never changes or slows down. If in doubt, leave it out.
 
-**Done when:** about 100 testers have used it for 30 days with no lost progress and no effect on the core app.
+## What users get (v31)
 
-Known limit: progress lives in the phone's browser storage, so clearing app data or switching phones loses it. Cloud backup arrives with optional accounts in Phase 2.
+**Today card** (under the prayer times, which never move)
+- "Rijal Al-Fajr · رجال الفجر", streak and total
+- One big **Mark Fajr as completed** button, then "Alhamdulillah! Fajr completed."
+- An optional, private "At the masjid / Elsewhere", plus Undo
+- A compact challenge bar when a challenge is running, and **Open tracker**
 
-## Phase 2: My Masjid (announcements)
+**Tracker page**
+- Total Fajr, current streak, longest streak, and what is still to go
+- Month calendar showing completed, not marked and upcoming days. Tap a past day to record or correct it. Future days can't be marked.
+- The month's progress, and private milestones at 1, 7, 15, 30, 40, 100 and 365
+- Challenges of 7, 30, **40 (suggested)**, 100 or 365 days, or continuous tracking. Each can start today, tomorrow or on a chosen date (up to 60 days ahead).
+- A challenge counts days prayed since its start, so a missed day never erases progress
+- Fajr and wake-up reminders (the existing reminder settings: "before" is the wake-up alert)
+- Show on the Today screen (on/off), a privacy note, and **Delete all tracker data**
 
-- Users (no login): **Follow** a masjid, a "My Masjid" list of announcements and Jama'ah times, notifications on or off per masjid.
-- Masjid admins (Google or email-link sign-in): three buttons only: **Post announcement**, **Update Jama'ah times**, **Volunteers**.
-- Joining: sign in, find the masjid in the directory, send proof (committee letter), owner approves.
-- Report button on announcements. The owner can hide posts.
-- Optional account for users: backs up Phase 1 progress, imported once and still labelled self-reported.
+Discover > Your space always has a **Rijal Al-Fajr** entry, so the tracker stays reachable when it's hidden from Today. The owner can still switch the whole feature off with app_settings `fajr`.
 
-**Done when:** about 10 masjids post regularly, and admins finish setup in under 5 minutes using only a phone.
+## How it works
 
-## Phase 3: Masjid Fajr (pilot with 5–10 masjids)
+- Storage: browser storage key `ml.fajr.v1` on the phone, `{v:2, days:{"YYYY-MM-DD":"c"|"m"|"h"}, ch:{len,start}|null, hide}`. One entry per Sri Lanka date (`localDateKey`, Asia/Colombo). v30 data is read as-is, and its "at home" entries now read as "elsewhere".
+- Every read is sanitised: unknown values and impossible dates are dropped, never the whole history.
+- Android store app: cloud backup and device-to-device transfer are switched off (`mobile/scripts/setup-native.sh`). The older native build already had `allowBackup="false"`.
+- No server change: `release/index.ts` differs from v30 only in the embedded page.
 
-- Volunteer: one **START FAJR** button, a 4-digit code that changes every 2 minutes, a tick list for people without phones, then **FINISH**.
-- Participant: **I'm at the masjid**, enter the code, "Fajr recorded ✓".
-- Parent: **Add child** (first name and age group). Parent marks the child, volunteer confirms.
-- Accounts needed here, with account deletion in the app. All checks run on the server and every change is logged. Appeals go to the masjid admin first, then the owner.
-- Statuses shown: Recorded ✓ / Pending ⏳ / Not accepted (tap to appeal).
+## Known limits
 
-**Done when:** one full 30 or 40 day challenge is completed, children without phones took part, and volunteers say it is easy.
+- Progress is lost if app data is cleared, the app is uninstalled or the phone is lost. The tracker page says so. Optional export/import could come later.
+- iPhone: there is no iOS build yet. When there is, Safari/WebView storage may be included in iCloud backups. Excluding it needs a small native change.
+- Bedtime and "update your progress" reminders are not built. Fajr and wake-up reminders use the existing system. Extra reminder types would need changes to the reminder scheduler on web and Android.
+- The app has no dark theme yet. The tracker follows the app's light design.
+- On some phones Sinhala month and weekday names fall back to English (the browser's date support, not the app).
+- Tamil and Sinhala wording should be checked by a native speaker.
 
-## Phase 4: small rewards
+## Shelved work (kept, not active)
 
-Only after Phase 3 succeeds and scholars and legal advice approve. Small local rewards come first. Only masjid-confirmed attendance counts. Sponsors give rewards directly and Salah never handles money. Rules are shown before a challenge starts. A second person checks a random sample of confirmations. Umrah comes only after small rewards have worked.
-
-## Later, only if people ask
-
-GPS check-in for national challenges, all five daily prayers, Ramadan/Taraweeh, wider family and women's home-prayer tracks, Janazah notices, events, classes.
-
-## Never build
-
-Public leaderboards or rankings, continuous or background location tracking, face recognition or biometrics, payments or wallets inside Salah, separate apps for masjids.
+- **Phase 1 (v30, live):** the original My Fajr card. v31 grows it in place, and existing users' records carry over.
+- **Phase 2, My Masjid (unfinished):** parked on branch `claude/my-masjid-phase2`. Its migration was never applied, nothing was deployed, and no tables exist in production. Don't merge it without finishing and re-reviewing it.
+- Later phases (masjid-confirmed attendance, rewards) are not started.
