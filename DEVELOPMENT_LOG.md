@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/v21-audit`
+
+- Full technical audit of v21: [`docs/AUDIT-v21.md`](docs/AUDIT-v21.md). It found 6 high, 9 medium and 6 low findings, and lists the completed work to preserve.
+- Main risks: reminders barely reach users (web only while the app is open; Android not released; monthly confirmation), a fragile string-patch build, deployed functions and migrations missing from the repo (stage is at v15), and timetable data ending 2027-12-31.
+- Rewrote `ROADMAP.md` into three phases tied to the finding codes.
+- **Read-only checks:** Supabase advisors, RLS policies, function privileges, row counts, function logs, and the staff function's source; Vercel runtime errors and `/?api=status`. Nothing in production was changed.
+- **Tests:** no code changes. CI covers the docs PR.
+
 ## 2026-12-06 · Claude · `claude/collaboration-setup`
 
 - Created the private repo `projectrippleconnect-tech/muslim-lanka-salah`.
