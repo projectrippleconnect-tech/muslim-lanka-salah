@@ -4,7 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
-## 2026-12-06 · Claude · `claude/hac-full-list`: HAC full list, then production
+## 2026-12-06 · Claude · `claude/v30-qibla-hijri`: compass starts by itself, true north, Hijri date fixed
+
+- **Owner report (16:18, Android Chrome screenshot):** the compass still said "Enable compass" and never turned; the Hijri line read "June 25, 1448 BC".
+- **Cause, compass:** the PR #18 fix (`claude/v27-auto-qibla`, confirmed on a real phone on stage) was never merged, because the mosque-photos release also took the number v27. v30 (`build-v30.py`) carries it over: always listen to the sensor; silent `requestPermission`; the first tap anywhere only on iPhone-style browsers; tilt-compensated heading (top edge, or back camera when upright); smoothing; quick first location.
+- **New, accuracy:** headings are corrected from magnetic to true north (`magneticDeclination(lat)`: WMM2025 Colombo −1.91°, Kandy area −1.86°, north about −1.5°). "Aligned" is now within 3° (stays aligned up to 6°), was 5°/8°.
+- **Cause, Hijri:** the phone's Intl has no Islamic calendar for en-LK, so it printed Gregorian month names and era BC. v30 computes the civil Hijri date itself (Asia/Colombo day), with EN/TA/SI month names. It matches ICU islamic-civil on every day 2020–2035.
+- **Tests:** `test-v30.mjs` 9, `test-browser-v30.py` 18 (Chrome with and without requestPermission, iPhone, TA/SI), v29 browser 60 and v27 browser on v30, regression 81 (old checks adapted to true north and upright readings), mobile. Rollback: `release/index-v29.ts`.
+
+: HAC full list, then production
 
 - **Owner decision: mirror HAC's full list and deploy.** The listing (`POST /api/get-brand-search-data`) needs numeric `type`, `letter`, `key_word` and `status` (2 = cancelled) fields, found in HAC's own page script. One reply already carries name, status (1 certified, 3 cancelled), categories, excluded items, outlets with coordinates and company records, so no brand page is fetched. `listingItemToBrand` keeps company names only (no emails or phones).
 - **Batched sync** (`runListingSync` in `hac-core.mjs`, progress kept in `hac_listing_stage`, lock `hac_sync_try_lock`): 35 requests per call, 2 s apart. Migrations `20261206082808_hac_listing_batches` (stage table, lock, pg_cron `*/5 21-22 * * *`) and `20261206084754_hac_listing_more_kinds`, both server md5 = file. Only complete full-list runs pause the job for 20 hours.
