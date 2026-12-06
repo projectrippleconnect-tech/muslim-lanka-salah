@@ -1,0 +1,47 @@
+name: Deploy production
+
+# Deploys release/index.ts to the PRODUCTION Edge Function muslim-lanka-web.
+# Only after the owner approves that release in writing (AGENTS.md rule 4). Trigger: push the approved
+# commit to claude/deploy-production. Rollback: push the previous release (release/index-vNN.ts copied to
+# release/index.ts) the same way, or redeploy from the dashboard.
+on:
+  push:
+    branches: ['claude/deploy-production']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FUNCTION: muslim-lanka-web
+      PROJECT: tkcgbjttebqqgwdmzzhm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the release before deploying
+        run: |
+          test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test "$FUNCTION" = "muslim-lanka-web"
+          node test-v29.mjs
+          echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy to stage
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          mkdir -p "deploy/supabase/functions/$FUNCTION"
+          cp release/index.ts "deploy/supabase/functions/$FUNCTION/index.ts"
+          cd deploy
+          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api --yes
+          echo "Deployed release/index.ts to $FUNCTION" >> "$GITHUB_STEP_SUMMARY"
