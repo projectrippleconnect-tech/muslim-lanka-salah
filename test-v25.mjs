@@ -49,7 +49,7 @@ await test('settings API: maps enabled only when a valid MAPTILER_KEY secret is 
 await test('app HTML CSP allows MapTiler images and nothing else new', async () => {
   const r = await boot(null)('/?ml_bridge=1'); const csp = r.headers.get('content-security-policy');
   const img = (csp.match(/img-src ([^;]*);/) || [])[1] || ''; assert.ok(img.split(' ').includes('https://api.maptiler.com'), img);
-  assert.ok(img.split(' ').every(x => ["'self'", 'data:', 'https://api.maptiler.com', 'https://*.googleusercontent.com'].includes(x)), img);
+  assert.ok(img.split(' ').every(x => ["'self'", 'data:', 'https://api.maptiler.com', 'https://*.googleusercontent.com', 'https://tkcgbjttebqqgwdmzzhm.supabase.co', 'https://upload.wikimedia.org', 'https://*.fbcdn.net'].includes(x)), img);  // v26/v27 photo hosts
   assert.ok(csp.includes("connect-src 'self';") && csp.includes("default-src 'none'"));
 });
 console.log('TOTAL PASSED ' + n);

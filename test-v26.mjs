@@ -1,7 +1,7 @@
 // v26: real mosque photos via Google Places, with a fake Google API and a fake database RPC.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
-const ts = fs.readFileSync('release/index.ts', 'utf8');
+const ts = fs.readFileSync('release/index-v26.ts', 'utf8');
 const snap = JSON.parse(fs.readFileSync('mosque-snapshot-v20.json', 'utf8')); const M = snap.items.find(x => !x.unnamed);
 const KEY = M.osm_type + '/' + M.osm_id, GKEY = 'AIzaFAKEkey_1234567890abcd';
 

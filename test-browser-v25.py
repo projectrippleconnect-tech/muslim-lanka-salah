@@ -3,7 +3,7 @@ import http.server, threading, os, json, base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-HTML = Path(os.getenv('APP_HTML', 'live-v26.html')).read_bytes()
+HTML = Path(os.getenv('APP_HTML', 'live-v27.html')).read_bytes()
 MOSQUES = Path('mosque-snapshot-v20.json').read_bytes()
 SW = Path('prayer-sw-v22.js').read_bytes()
 TILES = 'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=testkey123'
