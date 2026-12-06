@@ -31,6 +31,7 @@ jobs:
       - run: node test-v33.mjs
       - run: node test-v34.mjs
       - run: node test-v35.mjs
+      - run: node test-v36.mjs
       - run: node test-hac-sync.mjs
       - run: node test-hac-edge.mjs
       - run: scripts/regression.sh
@@ -141,3 +142,6 @@ jobs:
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v35.py
       - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v35.html python test-browser-v34.py
       - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v35.html python test-browser-v29.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v36.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v36.html python test-browser-v34.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v36.html python test-browser-v29.py
