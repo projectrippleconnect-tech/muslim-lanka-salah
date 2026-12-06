@@ -3,7 +3,7 @@
 | Piece | Source | Target | Status |
 |---|---|---|---|
 | Database | `supabase/migrations/20261206071551_hac_directory.sql` | project `tkcgbjttebqqgwdmzzhm` | ✅ applied 2026-12-06 (owner approved; server md5 = file md5 `331fb903…`) |
-| Web app + API | `release/index.ts` (v29, PR #22, branch `claude/v29-discover-hac`) | Edge Function `muslim-lanka-combined-stage` | ⬜ owner approved stage on 2026-12-06; deploy by ChatGPT as for v23–v28 |
+| Web app + API | `release/index.ts` (v29, PR #22, branch `claude/v29-discover-hac`) | Edge Function `muslim-lanka-combined-stage` | ✅ function version 25, deployed 2026-12-06 by `deploy-stage.yml` |
 | Nightly sync | `.github/workflows/hac-sync.yml` | GitHub Actions | ⬜ needs `SUPABASE_URL` (variable) and `SUPABASE_SERVICE_ROLE_KEY` (secret), plus a merge to `main` for the schedule |
 | Bridge | unchanged (v11) | Vercel | no change |
 | Production | `release/index.ts` | `muslim-lanka-web` | ⬜ needs the owner's written approval after stage checks |
