@@ -34,6 +34,7 @@ jobs:
           test "$FUNCTION" = "muslim-lanka-combined-stage"
           node test-v29.mjs
           node test-v30.mjs
+          node test-v31.mjs
           echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: supabase/setup-cli@v1
         with:

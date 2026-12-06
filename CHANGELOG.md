@@ -4,6 +4,14 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v31 candidate (built, not deployed): Rijal Al-Fajr · رجال الفجر**
+
+- **My Fajr becomes Rijal Al-Fajr, a private Fajr tracker.** On Today: one big "Mark Fajr as completed" button, then "Alhamdulillah! Fajr completed." You can say where (at the masjid or elsewhere) if you like, or undo.
+- **A tracker page** with your total, current and longest streak, a month calendar (tap a past day to add or correct it), monthly progress and private milestones (1, 7, 15, 30, 40, 100, 365).
+- **Challenges** of 7, 30, 40 (suggested), 100 or 365 days, or continuous tracking, starting today, tomorrow or on a date you choose. Missing a day never wipes your progress.
+- Fajr and wake-up reminders, "Show on the Today screen", and "Delete all tracker data". Also reachable from Discover > Your space.
+- **Completely private:** everything stays on your phone and is never sent anywhere. Your existing My Fajr history carries over. The Android app no longer backs app data up to the cloud.
+
 **v30 (live 6 Dec 2026):** production `muslim-lanka-web` function version 29, stage version 29, migration `20261206125023_app_settings_fajr_switch` applied. Rollback: `release/index-v29.ts`.
 
 

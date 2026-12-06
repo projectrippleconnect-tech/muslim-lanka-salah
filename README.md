@@ -75,6 +75,8 @@ node test-v29.mjs           # v29 ?api=hac endpoint
 python3 test-browser-v29.py # v29 Discover tab (needs Playwright + Chrome)
 node test-v30.mjs           # v30 My Fajr: switch and counting rules
 python3 test-browser-v30.py # v30 My Fajr card (needs Playwright + Chrome)
+node test-v31.mjs           # v31 Rijal Al-Fajr tracker: counting rules, migration, privacy
+python3 test-browser-v31.py # v31 Rijal Al-Fajr card and tracker page (needs Playwright + Chrome)
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.
