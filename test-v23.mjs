@@ -94,7 +94,8 @@ await test('settings API: safe defaults when the database or table is unavailabl
   fetchImpl = async () => new Response('{"message":"relation does not exist"}', { status: 404 });
   const r = await call('/?api=settings'); const b = await r.json();
   assert.equal(r.status, 200); assert.equal(b.source, 'defaults');
-  assert.deepEqual(b.settings, { announcement: { enabled: false, level: 'info', text: { en: '', ta: '', si: '' }, expires_at: null }, hijri: { enabled: true, offset_days: 0 }, discover: { enabled: true } });
+  const { maps, ...core } = b.settings; assert.ok(!maps || maps.enabled === false);  // v25 adds a maps block; off without a key
+  assert.deepEqual(core, { announcement: { enabled: false, level: 'info', text: { en: '', ta: '', si: '' }, expires_at: null }, hijri: { enabled: true, offset_days: 0 }, discover: { enabled: true } });
   assert.match(r.headers.get('cache-control'), /max-age=60/); assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
 });
 await test('settings API: database values are sanitized server-side', async () => {
