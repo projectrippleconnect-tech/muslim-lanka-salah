@@ -1,1 +1,1 @@
-{"version":2,"rewrites":[{"source":"/","destination":"/api/bridge"},{"source":"/functions/v1/muslim-lanka-web","destination":"/api/bridge"},{"source":"/functions/v1/muslim-lanka-staff","destination":"/api/bridge"}],"functions":{"api/bridge.js":{"maxDuration":40}}}
+{"version":2,"rewrites":[{"source":"/","destination":"/api/bridge"},{"source":"/functions/v1/muslim-lanka-web","destination":"/api/bridge"},{"source":"/functions/v1/muslim-lanka-staff","destination":"/api/bridge"}],"functions":{"api/bridge.js":{"maxDuration":40}},"regions":["icn1"]}

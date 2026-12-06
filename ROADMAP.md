@@ -38,7 +38,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 ## Phase 3: Reach and speed
 
 - ⬜ **H1** Web Push reminders for confirmed times
-- ⬜ **M5** Move the Vercel function to an Asian region and cache the large data (measure from Sri Lanka first)
+- ✅ **M5a** Vercel function moved to Seoul (`icn1`), next to Supabase (live)
+- ⬜ **M5b** Instant repeat visits: stale-while-revalidate service worker (the HTML nonce prevents CDN caching)
 - ✅ **M6** Offline mode on any HTTPS host (live)
 - ⬜ **H6** Yearly ACJU timetable pipeline, with 2028 data ready by Q4 2027
 - ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup (User-Agent updated in v23)
