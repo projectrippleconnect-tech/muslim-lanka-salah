@@ -4,7 +4,11 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-- Nothing yet.
+**v24 candidate** (web) and **first shared mobile app** (Android + iOS):
+
+- **Official ACJU times apply automatically** once a zone is chosen: no monthly confirmation needed for the timetable or reminders. A user's own adjusted times still win, and dates with no published ACJU timetable still show no times (owner decision, 2026-12-06).
+- **Mobile app (`mobile/`, Capacitor):** one codebase for Google Play and the App Store. Prayer reminders use the phone's own notifications, so they work with the app closed (14-day rolling plan on Android, 6 days on iPhone within Apple's limit, plus a reminder to reopen the app). Live settings and the mosque list come from the server; Discover is hidden in the app.
+- Store submission kit and privacy policy draft: `docs/STORE-SUBMISSION.md`.
 
 ## v23 · 2026-12-06 (live)
 

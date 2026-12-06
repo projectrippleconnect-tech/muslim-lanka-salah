@@ -1,0 +1,21 @@
+{
+  "name": "muslim-lanka-mobile",
+  "private": true,
+  "version": "24.0.0",
+  "description": "Muslim Lanka - Salah for Android and iOS (Capacitor wrapper of the web app)",
+  "type": "module",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "test": "node scripts/test-www.mjs",
+    "sync": "npm run build:www && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

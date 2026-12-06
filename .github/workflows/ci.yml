@@ -19,7 +19,9 @@ jobs:
           node-version: 22
       - run: node test-supabase-v21.mjs
       - run: node test-v23.mjs
-      - run: scripts/regression-v23.sh
+      - run: node test-v24.mjs
+      - run: scripts/regression.sh
+      - run: cd mobile && node scripts/build-www.mjs && node scripts/test-www.mjs
       - run: node test-live-v21.cjs
       - run: node test-acju-v21.cjs
       - run: node test-nearby-v21.cjs
