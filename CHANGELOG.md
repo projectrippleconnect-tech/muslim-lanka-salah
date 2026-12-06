@@ -4,6 +4,14 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v27 candidate (Qibla compass starts by itself):**
+
+- **The Qibla compass now turns on its own** on Android: no "Enable compass" step. Chrome recently added the iPhone-style permission API, and the app had been treating Chrome like an iPhone and waiting for a tap.
+- **iPhone:** Apple requires one tap before a web page can read the compass. The first tap anywhere on the screen now starts it (the label says "Tap the screen to start the compass"); there is no separate button to find.
+- **Works while you read the screen:** the heading is tilt-compensated. Flat or tilted up to about 65°, the top of the phone points to Qibla; held upright, the back of the phone does. The old "hold the phone flat" stall is gone.
+- Smoother needle (light filtering of sensor jitter).
+- **Faster location:** a quick network fix personalises Qibla within seconds while the precise GPS fix arrives.
+
 **v26 candidate:**
 
 - **Real mosque photos** (Google Places) as thumbnails in Nearby. Photos load only for rows near the screen and show the photographer credit plus "Google Maps". They turn on when the owner adds the `GOOGLE_PLACES_KEY` secret (`docs/PHOTOS-SETUP.md`); until then the map thumbnails stay. The server stores only Google place IDs and accepts only mosques from the app's own directory.
