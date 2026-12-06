@@ -79,6 +79,8 @@ node test-v31.mjs           # v31 Rijal Al-Fajr tracker: counting rules, migrati
 python3 test-browser-v31.py # v31 Rijal Al-Fajr card and tracker page (needs Playwright + Chrome)
 node test-v32.mjs           # v32 Fajr tab and compact Today: static checks
 python3 test-browser-v32.py # v32 Fajr tab, all prayer times at a glance (needs Playwright + Chrome)
+node test-v33.mjs           # v33 first-milestone wording
+python3 test-browser-v33.py # v33 milestone line in EN/TA/SI (needs Playwright + Chrome)
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.

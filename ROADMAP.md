@@ -37,6 +37,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Discover and halal directory
 
+- ⬜ HAC map pins: some are wrong upstream (Thihariya; pairs in Horana, Negombo, Chilaw, Kochchikade, Piliyandala). Tell HAC; optionally add a reviewed corrections list so distances and sorting are right too
+
 - 🟨 v29: More merged into Discover; HAC directory mirror (nightly in Supabase), search, scan, restaurants near me, alternatives. Merged; on stage with real data. ⛔ Owner: approve production; decide on `HAC_DISCOVERY=list` (`docs/HAC-SYNC.md`)
 - ⬜ If HAC ever offers an official feed, replace the mirror with it (`HAC_FEED_HANDOFF.md`)
 
@@ -63,7 +65,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ✅ v30 My Fajr (live 6 Dec 2026)
 - ✅ v31 private tracker: card, tracker page, challenges, calendar, milestones. **Live** 6 Dec 2026. Next: native-speaker check of Tamil/Sinhala; feedback from real users
 - ✅ v32 Fajr tab + compact Today. **Live** 6 Dec 2026
-- ⬜ Milestone line with zero Fajrs should say "Next: First Fajr" (cosmetic)
+- 🟨 Milestone wording + restaurant directions by name and address: v33 built (`claude/fajr-first-milestone`). ⛔ Owner: approve production
 - ⬜ Later, if wanted: optional encrypted export/import; bedtime and "update progress" reminders; iOS backup exclusion once there is an iOS build
 - 💤 Shelved: masjid platform (My Masjid draft on `claude/my-masjid-phase2`, never applied or deployed), masjid-confirmed attendance, rewards
 
