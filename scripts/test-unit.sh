@@ -6,6 +6,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 failed=0; passed=0
 run() { echo "::group::$*"; if bash -c "$*"; then passed=$((passed+1)); else failed=$((failed+1)); echo "FAILED: $*"; fi; echo "::endgroup::"; }
+run 'python3 tools/build/build.py --check'
+run 'node tests/unit/test-build.mjs'
 run 'node tests/unit/test-supabase-v21.mjs'
 run 'node tests/unit/test-v23.mjs'
 run 'node tests/unit/test-v24.mjs'

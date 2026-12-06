@@ -1,0 +1,16 @@
+{
+  "version": 36,
+  "js": [
+    "00-core.js",
+    "01-acju-data.js",
+    "02-zones-strings.js",
+    "03-prayer.js",
+    "04-mosque-map.js",
+    "05-mosque-data.js",
+    "06-nearby.js",
+    "07-tick-init.js",
+    "08-discover.js",
+    "09-fajr-strings.js",
+    "10-fajr.js"
+  ]
+}

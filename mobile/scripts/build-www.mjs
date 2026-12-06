@@ -1,4 +1,4 @@
-// Build mobile/www/index.html from the tested web app (../live-v24.html) for Capacitor (Android + iOS).
+// Build mobile/www/index.html from the tested web app (the newest app/snapshots/live-vNN.html, NN from app/src/build.json) for Capacitor (Android + iOS).
 // Phone-specific changes, each an exact single-occurrence patch (the build fails if an anchor moves):
 //  1. Prayer reminders through the phone's own scheduler (Capacitor LocalNotifications): they fire
 //     with the app closed. Rolling window: 14 days on Android, 6 days on iOS (iOS allows 64 pending).
@@ -11,7 +11,8 @@
 //     v30/v31: My Fajr / Rijal Al-Fajr is device-only (no API), so nothing more to rewrite.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
-const source = process.env.APP_HTML || path.join(root, 'app/snapshots/live-v36.html');
+const version = JSON.parse(fs.readFileSync(path.join(root, 'app/src/build.json'), 'utf8')).version;
+const source = process.env.APP_HTML || path.join(root, `app/snapshots/live-v${version}.html`);
 let h = fs.readFileSync(source, 'utf8');
 const swap = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`anchor x${n}: ${a.slice(0, 80)}`); h = h.replace(a, () => b); };
 const API = 'https://muslim-lanka-live.vercel.app/';

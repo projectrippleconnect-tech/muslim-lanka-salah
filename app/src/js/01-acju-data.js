@@ -1,0 +1,2 @@
+const ACJU_REFERENCE=Object.fromEntries(Object.entries(@@ACJU_PACKED@@).map(([month,zones])=>[month,Object.fromEntries(Object.entries(zones).map(([zone,s])=>[zone,{url:s.url,rows:Object.fromEntries(Array.from({length:s.packed.length/24},(_,d)=>[d+1,Array.from({length:6},(_,i)=>{const t=s.packed.slice(d*24+i*4,d*24+i*4+4);return t.slice(0,2)+':'+t.slice(2)})]))}]))]));
+const RAMADAN_REFERENCE=@@ACJU_RAMADAN@@;

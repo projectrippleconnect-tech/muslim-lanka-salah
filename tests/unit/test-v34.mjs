@@ -4,13 +4,13 @@ import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:ass
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
 const html = fs.readFileSync('app/snapshots/live-v34.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v34.mjs', 'utf8'), ts = fs.readFileSync(fs.existsSync('release/index-v34.ts') ? 'release/index-v34.ts' : 'release/index.ts', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
-const STR = JSON.parse(fs.readFileSync('app/features/fajr/strings.json', 'utf8'));
+const STR = JSON.parse(fs.readFileSync('tools/build/v34-input/strings.json', 'utf8'));
 
 test('server byte-identical to v33 apart from the page', () => assert.equal(strip(ts), strip(fs.readFileSync('release/index-v33.ts', 'utf8'))));
 test('page embedded in release/index.ts equals live-v34.html', () => assert.equal(JSON.parse(ts.match(/const salahHtml=(".*");\n/)[1]), html));
 test('tracker code and stylesheet come from v34/', () => {
-  assert.ok(mjs.includes(fs.readFileSync('app/features/fajr/fajr.js', 'utf8').trim()));
-  assert.ok(html.includes(fs.readFileSync('app/features/fajr/fajr.css', 'utf8').replace(/\n/g, '')));
+  assert.ok(mjs.includes(fs.readFileSync('tools/build/v34-input/fajr.js', 'utf8').trim()));
+  assert.ok(html.includes(fs.readFileSync('tools/build/v34-input/fajr.css', 'utf8').replace(/\n/g, '')));
   assert.ok(!mjs.includes('function fjChallengePicker') && !html.includes('id="fajrUndo"'));
 });
 test('nothing outside the tracker changed (prayer times, reminders, Discover, Supabase calls)', () => {
@@ -21,7 +21,7 @@ test('nothing outside the tracker changed (prayer times, reminders, Discover, Su
   assert.equal(calls(mjs), calls(v33), 'no new network calls');
 });
 test('tracker code never touches the network or other storage', () => {
-  const js = fs.readFileSync('app/features/fajr/fajr.js', 'utf8');
+  const js = fs.readFileSync('tools/build/v34-input/fajr.js', 'utf8');
   for (const bad of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'supabase', '?api=', 'sessionStorage', 'indexedDB', 'gtag', 'analytics'])
     assert.ok(!js.includes(bad), bad);
   assert.deepEqual([...new Set(js.match(/localStorage\.\w+\((\w+)/g))].sort(), ['localStorage.getItem(FJ_KEY', 'localStorage.getItem(FJ_XKEY', 'localStorage.removeItem(FJ_KEY', 'localStorage.removeItem(FJ_XKEY', 'localStorage.setItem(FJ_KEY', 'localStorage.setItem(FJ_XKEY'].sort());
@@ -31,7 +31,7 @@ test('every string in English, Tamil and Sinhala with the same placeholders', ()
     assert.deepEqual(Object.keys(STR[l]).sort(), Object.keys(STR.en).sort(), l);
     for (const k of Object.keys(STR.en)) assert.deepEqual((STR[l][k].match(/\{\w+\}/g) || []).sort(), (STR.en[k].match(/\{\w+\}/g) || []).sort(), l + ' ' + k);
   }
-  const js = fs.readFileSync('app/features/fajr/fajr.js', 'utf8'), old = new Set([...html.matchAll(/"?(fj\w+)"?:/g)].map(m => m[1]));
+  const js = fs.readFileSync('tools/build/v34-input/fajr.js', 'utf8'), old = new Set([...html.matchAll(/"?(fj\w+)"?:/g)].map(m => m[1]));
   const used = new Set([...js.matchAll(/\b(?:u|fjFmt)\('(fj\w+)'/g)].map(m => m[1]));
   for (const k of used) if (k !== 'fjJ') assert.ok(k in STR.en || old.has(k), 'missing ' + k);
   for (const k of [7, 15, 30, 40, 100, 365, 0]) assert.ok(STR.en['fjJ' + k] && STR.ta['fjJ' + k] && STR.si['fjJ' + k]);
@@ -48,7 +48,7 @@ test('no verses, hadith or promised rewards in the tracker text', () => {
 });
 test('Android bridge schedules the extra Fajr reminders with their own wording', () => {
   const b = fs.readFileSync('mobile/scripts/build-www.mjs', 'utf8');
-  assert.ok(/live-v(3[4-9]|[4-9]\d)\.html/.test(b) && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
+  assert.ok((/live-v(3[4-9]|[4-9]\d)\.html/.test(b) || b.includes('live-v${version}.html')) && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
 });
 
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a === undefined ? null : a)), JSON.parse(JSON.stringify(b === undefined ? null : b)), m);

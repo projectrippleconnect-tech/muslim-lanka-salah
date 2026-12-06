@@ -14,5 +14,5 @@ Read and follow **[AGENTS.md](AGENTS.md)**. It holds the shared rules for every 
 
 ## Working notes
 
-- `release/index.ts` is about 640 KB with the app HTML JSON-encoded inside it. Edit the source the build reads (for example `app/features/fajr/`) or the newest `tools/build/build-vNN.py`, then rebuild with `npm run build`. `app/snapshots/` is generated output. Don't hand-edit the JSON string.
-- The build scripts patch the previous release with exact-match string replacements and `assert`s. A failed assert means the anchor text has changed, so fix the anchor rather than deleting the assert.
+- Since v36 the release is **built from source**. Edit `app/src/` (page, `styles.css`, `js/` parts), `server/index.template.ts` or `data/`, then run `npm run build`. `release/index.ts` and `app/snapshots/` are generated: never edit them or the JSON string inside `release/index.ts` by hand. CI fails if they don't match the sources (`npm run build:check`).
+- A new version starts with `python3 tools/build/build.py --release NN`. It keeps the current release as `release/index-v(NN-1).ts` for rollback. Don't write new `build-vNN.py` patch scripts; the old ones in `tools/build/` are history.

@@ -10,7 +10,8 @@
     "test:browser": "scripts/test-browser.sh",
     "test:db": "scripts/db-test.sh",
     "test:regression": "scripts/regression.sh",
-    "build": "python3 tools/build/build-v36.py",
-    "build:mobile": "cd mobile && node scripts/build-www.mjs"
+    "build": "python3 tools/build/build.py",
+    "build:mobile": "cd mobile && node scripts/build-www.mjs",
+    "build:check": "python3 tools/build/build.py --check"
   }
 }
