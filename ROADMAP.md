@@ -63,6 +63,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 ## Nearby
 
 - 🟨 v35 compact Nearby (small tiles, radius 5/10/25/50 km, one-line status, no "Update map directory"): built on `claude/compact-nearby`. ⛔ Owner: approve merge and production
+- 🟨 v36 radius slider 1–50 km instead of the four buttons: built on `claude/radius-slider`. ⛔ Owner: approve merge and production
 
 ## Rijal Al-Fajr (private tracker; plan: `docs/RIJAL-AL-FAJR.md`)
 
