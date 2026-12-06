@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v28 candidate:**
+
+- **Cleaner Nearby and More tabs.** Removed the long source and privacy notes, the "Download mapped mosque data" link, the HAC disclaimer text and the "Your settings remain on this device" card. A small OpenStreetMap credit stays at the bottom of Nearby (the map data licence requires it). Nothing behind the scenes changed.
+
 **v27 candidate:**
 
 - **Mosque photos without a paid key.** Photos come from free sources, in order: the owner's own photos (Supabase Storage bucket `mosque-photos`; file names in `docs/mosque-photo-names.csv`), Google Places only if a key is ever added, Wikimedia Commons (from OpenStreetMap tags, no account) and Mapillary street-level photos (free `MAPILLARY_TOKEN`). Each photo shows its credit and licence. Photos are on by default; the owner can turn them off with the app_settings key `photos` (needs migration `20261206054500`). Setup: `docs/PHOTOS-SETUP.md`.
