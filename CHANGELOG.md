@@ -4,7 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v30 candidate (built, not deployed):**
+**v30 (live 6 Dec 2026):** production `muslim-lanka-web` function version 29, stage version 29, migration `20261206125023_app_settings_fajr_switch` applied. Rollback: `release/index-v29.ts`.
+
 
 - **My Fajr.** A small card at the bottom of Today asks "Did you pray Fajr today?" One tap records **At masjid** or **At home**, and you can undo it. It shows your streak and total, and you can start a 7, 30 or 40 day challenge. Missing a day never wipes your progress. "Fajr reminder" opens the reminder settings. Everything stays on your phone: no account, no location, nothing sent. Prayer times and everything else on Today are unchanged. Tamil and Sinhala wording to be checked by a native speaker.
 

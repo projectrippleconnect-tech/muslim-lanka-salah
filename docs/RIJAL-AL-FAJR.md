@@ -19,13 +19,13 @@ Owner decision, 6 December 2026: build Rijal Al-Fajr in phases, with simplicity 
 
 ## Phase 0: foundations
 
-- Rijal Al-Fajr is a separate module with an owner on/off switch (app_settings key `fajr`). ✅ v30 (the migration still needs owner approval)
+- Rijal Al-Fajr is a separate module with an owner on/off switch (app_settings key `fajr`). ✅ v30 (migration applied 6 Dec 2026)
 - Google Play and Apple developer accounts. ⛔ owner (`docs/STORE-SUBMISSION.md`)
 - Short privacy policy in three languages at a public URL. ⬜ (already on the roadmap)
 - Early advice from scholars or ACJU on challenge design and future rewards. ⬜ owner
 - A backup administrator. ⬜ owner
 
-## Phase 1: My Fajr (personal, no login): ✅ built in v30
+## Phase 1: My Fajr (personal, no login): ✅ live in v30 (6 Dec 2026)
 
 - A small "My Fajr" card at the end of Today, under the prayer times (which do not move).
 - "Did you pray Fajr today?" **At masjid** / **At home**: one tap, with Undo.
