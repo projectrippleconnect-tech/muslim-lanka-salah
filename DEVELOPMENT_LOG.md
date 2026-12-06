@@ -4,6 +4,17 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/radius-slider`: v36 Nearby radius slider
+
+- **Owner request (screenshot of v35):** use a slider for the radius instead of the 5/10/25/50 km buttons, which wrapped onto two lines on the owner's phone.
+- **v36** (`build-v36.py` over `release/index-v35.ts`):
+  - One range input from 1 to 50 km in 1 km steps, with "Within {r} km" beside it on one line. The list and status update as it moves.
+  - The choice is saved as `ml.mosqueRadius`, the same key as v35, so a saved 5/10/25/50 carries over. The default is 10.
+  - The slider is built once per language, so dragging never loses the thumb. It has an `aria-valuetext` of "{r} km".
+  - EN/TA/SI. Nothing else changed; no server or database change.
+- `test-v35.mjs` now checks against `release/index-v35.ts`. CI, regression, mobile build and deploy checks use v36.
+- **Tests:** `test-v36.mjs` 8, `test-browser-v36.py` 20 (one slider, 1–50 step 1; label and slider on one line, 36px+ tall; at one glance; drag to 1 and 50 km; keyboard; screen-reader text; remembered; a v35 25 km choice carries over; hidden without location and while searching; TA/SI; 320/360/412 widths; no data sent; no JS errors). All web CI steps run locally; browser v35/v34/v29 and mobile 5. Not deployed.
+
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 
 - **Owner request (screenshots):** the Nearby mosques / Qibla bearing / Halal places cards should be small so everything shows at one glance; remove "Update map directory"; replace the long "Saved island-wide map directory · 535 · 2026-12-04 … within 25 km" text with something simple; have a radius.
