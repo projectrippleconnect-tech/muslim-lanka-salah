@@ -9,6 +9,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - ChatGPT deployed v27: `muslim-lanka-web` is v27 and stage is v22, with new entrypoints. With the owner's approval, Claude deployed Vercel bridge v11 (files SHA-1 identical to the repo) and applied the photos-switch migration, recorded as `20261206060504`. The file was renamed to match and the checksums regenerated.
 - Production checks: `?api=settings` returns `photos.enabled: true` from the database, the bridge header reads 11, and the home page is 200 with the new img-src. The photo endpoint returns 200 `{photo:null}` for sample mosques: there are no owner photos or Mapillary token yet, and those mosques have no Commons tags. The logs show no errors.
 - Waiting on the owner: create the `mosque-photos` bucket and add `MAPILLARY_TOKEN`.
+## 2026-12-06 · Claude · `claude/cleaner-ui`
+
+- Owner request: remove explanatory notes that clutter the front end; keep the back end as is. Owner approved the change in chat.
+- **v28** (`build-v28.py` over `release/index-v27.ts`, kept as the rollback copy): removed the Nearby source paragraph, the "Download mapped mosque data" link and the location privacy card; removed the HAC subtitle/intro and the "Your settings remain on this device…" card from More. `#nearbyMessage` stays as an empty status box, hidden while empty. HTML/CSS only; server, APIs (including `?api=mosque-snapshot`) and data unchanged.
+- Kept: a small "© OpenStreetMap contributors · ODbL" credit linking to the OSM copyright page (ODbL, AGENTS.md §7); per-photo credits; the three official HAC links, the official mosque list link and "Stop using location".
+- First built as v27 on top of v26; rebuilt as v28 after Codex/ChatGPT's v27 (free mosque photos) merged first.
+- CI: adds `test-browser-v28.py` and runs `test-browser-v27.py` against v28; `scripts/regression.sh` and `mobile/scripts/build-www.mjs` default to v28.
+- **Tests:** `test-browser-v28.py` (25, EN/TA/SI, no JS errors), `test-browser-v27.py` and `test-browser-v26.py` against v28 (14 + 14), `test-v27.mjs` (10), `test-v26.mjs` (9), `scripts/regression.sh` on v28 (all pass), bridge (5), mobile www build OK.
 
 ## 2026-12-06 · Claude · `claude/v27-free-photos`
 

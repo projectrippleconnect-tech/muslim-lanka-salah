@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v28 candidate:**
+
+- **Cleaner Nearby and More tabs.** Removed the long source and privacy notes, the "Download mapped mosque data" link, the HAC disclaimer text and the "Your settings remain on this device" card. A small OpenStreetMap credit stays at the bottom of Nearby (the map data licence requires it). Nothing behind the scenes changed.
+
 ## v27 · 2026-12-06 (live)
 
 Production: `muslim-lanka-web` **function version 27** (app v27, commit `6835ae1`), stage v22, Vercel bridge v11 (`dpl_4EbtHuTtr2tV1Beb9ZQkFrNdAYoa`, Seoul). Migration `20261206060504_app_settings_photos_switch` applied. Rollback: `release/index-v26.ts`.
