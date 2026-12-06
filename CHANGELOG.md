@@ -6,7 +6,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 - **Simpler ACJU zone picker:** only the localized title, district-zone dropdown and confirmation button. Removed the GPS prompt and explanatory paragraphs from this sheet; Qibla/nearby location features and explicit timetable confirmation are unchanged.
 
-**v32 candidate (built, not deployed):**
+**v32 (live 6 Dec 2026):** production `muslim-lanka-web` function version 31 (Claude, workflow run 47661305592), then version 32 with the simpler ACJU zone picker above (deployed outside the workflow). No database change. Rollback: `release/index-v31.ts` (before both) or commit `b4d1646` (v32 without the picker).
 
 - **Rijal Al-Fajr has its own tab** in the bottom bar (Today · Nearby · Discover · Fajr), with the day's "Mark Fajr as completed" at the top and the full tracker below.
 - **All prayer times at a glance:** the next-prayer card on Today is much smaller, so all six times show as soon as the app opens. On short screens it hides, because the bar at the top already shows the next prayer.
