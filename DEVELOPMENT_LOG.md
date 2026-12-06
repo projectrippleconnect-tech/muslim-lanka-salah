@@ -4,6 +4,17 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/record-v34`: v34 deployed to stage and production
+
+- **Stage:** `claude/stage-deploy` → `Deploy stage` run 47673134149 → `muslim-lanka-combined-stage` **version 32**, byte-identical to `release/index.ts` (sha256 `2ca8decc…`). Stage redirects browsers to live, so screens were checked in headless Chrome (`test-browser-v34.py` 78).
+- **Owner approved in chat** ("approve merging PR #34 and deploying v34 to production"). CI on PR #34 all green (web, DB, Android, APK, headless Chrome). PR #34 merged (`ede3166`).
+- **Production:** `claude/deploy-production` → `Deploy production` run 47673674396 (v29–v34 checks ran first) → `muslim-lanka-web` **version 34**, byte-identical to the repo's `release/index.ts`.
+- **Live check** (muslim-lanka-live.vercel.app, 500×900, 22:05 Colombo):
+  - The Today card shows "Choose ACJU zone" until a zone is confirmed.
+  - After confirming zone 07 it shows "Prepare for Fajr · Tomorrow · Fajr 4:45 AM · Sunrise 6:08 AM · Fajr in 6 h 39 min".
+  - The Fajr tab shows the tagline, the night state with "Record today" and the reminder summary, the week strip (today outlined), stats, all eight journeys (40 pre-selected), the collapsed calendar, milestones 1–1000 ("Next: First Fajr"), reminders, privacy/backup and the footer.
+- Rollback: push `release/index-v33.ts` as `release/index.ts` to `claude/deploy-production`.
+
 ## 2026-12-06 · Claude · `claude/rijal-al-fajr-2`: v34 Rijal Al-Fajr 2.0
 
 - **Owner brief:** "MUSLIM LANKA — RIJAL AL-FAJR 2.0" (premium redesign, time-aware states, journeys, statistics, calendar, milestones, reminders, privacy/backup, EN/TA/SI, staging only).
