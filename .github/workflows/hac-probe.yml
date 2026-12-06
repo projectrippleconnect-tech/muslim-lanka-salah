@@ -24,7 +24,11 @@ jobs:
             curl -sS -A "$UA" -o "js_$(basename "${s%%\?*}")" "$s" || true; sleep 1
           done
           ls -la
-      - uses: actions/upload-artifact@v4
-        with:
-          name: hac-probe
-          path: out
+      - name: Print pages into the log (gzip + base64)
+        run: |
+          cd out
+          grep -o '[a-zA-Z_./-]*\(api\|ajax\|brands\|category\|cancel\)[a-zA-Z_./?=-]*' js_app.js | sort -u | head -300 > js_urls.txt || true
+          grep -o '.\{80\}\(axios\|fetch(\|\$\.ajax\|\$\.get\|\$\.post\).\{160\}' js_app.js | head -80 > js_calls.txt || true
+          for f in *.html *.headers scripts.txt js_urls.txt js_calls.txt; do
+            echo "=====BEGIN $f"; gzip -9c "$f" | base64 -w 0; echo; echo "=====END $f"
+          done
