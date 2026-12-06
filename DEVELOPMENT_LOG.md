@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/v26-mosque-photos`
+
+- Owner chose Google Places for real mosque photos.
+- **v26** (`build-v26.py` over `release/index-v25.ts`): a `?api=mosque-photo&osm=…` endpoint (directory mosques only; Text Search within 250 m, run once per mosque → place ID stored; Place Details photos + Place Photo media with `skipHttpRedirect`; upstream URLs and names validated; credits normalised; `max-age=3600`); `photos.enabled` in settings (never the key); a client lazy loader (IntersectionObserver rooted at the Nearby scroll panel) with photo, credit and "Google Maps" label; CSP `img-src` adds `*.googleusercontent.com`.
+- Migration `20261206100000_mosque_place_matches.sql`: `private.mosque_place_matches` (place ID or a 30-day "no match"), service-role-only RPCs. Tested on Postgres 16 (`scripts/db-test.sh`). **Not applied.**
+- Fixed during testing: a Postgres regex repeat limit (255); the lazy loader originally used a viewport root, so its margin was ignored inside the scrolling tab.
+- **Tests:** `test-v26.mjs` (9, fake Google + fake DB), `test-browser-v26.py` (14), all earlier unit/browser/mobile suites on v26, bridge (5), DB (20 + place matches).
+
 ## 2026-12-06 · Claude · `claude/release-v25`: v25 live with maps
 
 - Claude deployed Vercel bridge v9 (CSP allows MapTiler images); the deployed files are SHA-1 identical to the repo. The owner created a MapTiler key (origins: `muslim-lanka-live.vercel.app`, `localhost`) and set the `MAPTILER_KEY` secret in the dashboard (the MCP secure prompt was paused by Supabase). ChatGPT deployed stage v25 (function v18/19) and then production (function v25).
