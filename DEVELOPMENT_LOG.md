@@ -4,7 +4,7 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
-## 2026-12-06 · Claude · `claude/repo-structure`: tidy the repository layout (no app change)
+## 2026-12-06 · Claude · `claude/repo-structure-v2`: tidy the repository layout (no app change)
 
 - **Owner request:** review the repo structure as a senior full-stack developer and reorganise it.
 - **What moved** (154 files, `git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
