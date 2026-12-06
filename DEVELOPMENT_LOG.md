@@ -4,7 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
-## 2026-12-06 · Claude · `claude/v29-discover-hac`
+## 2026-12-06 · Claude · `claude/hac-full-list`: HAC full list, then production
+
+- **Owner decision: mirror HAC's full list and deploy.** The listing (`POST /api/get-brand-search-data`) needs numeric `type`, `letter`, `key_word` and `status` (2 = cancelled) fields, found in HAC's own page script. One reply already carries name, status (1 certified, 3 cancelled), categories, excluded items, outlets with coordinates and company records, so no brand page is fetched. `listingItemToBrand` keeps company names only (no emails or phones).
+- **Batched sync** (`runListingSync` in `hac-core.mjs`, progress kept in `hac_listing_stage`, lock `hac_sync_try_lock`): 35 requests per call, 2 s apart. Migrations `20261206082808_hac_listing_batches` (stage table, lock, pg_cron `*/5 21-22 * * *`) and `20261206084754_hac_listing_more_kinds`, both server md5 = file. Only complete full-list runs pause the job for 20 hours.
+- **Finding:** HAC's totals count some brands twice (duplicate rows, even within one list). Reading the consumer and industrial lists as well found no extra brand. So completeness = every page and row arrived. First complete run (run 4): **625 brands (592 certified, 33 cancelled), 625 with company names, 16 restaurant brands, 477 outlets with pins**; public directory about 195 KB.
+- **App (v29, rebuilt before release):** Discover home lists **all HAC brands** A–Z with a category filter (and "Cancelled by HAC"), 60 at a time, with a row that opens the full card. It re-renders only on a language change.
+- `deploy-production.yml` (push to `claude/deploy-production`, production function only, owner approval required).
+- **Tests:** `test-hac-sync.mjs` 20, `test-hac-edge.mjs` 7, `test-browser-v29.py` 60, `test-v29.mjs` 8, regression 9 suites, mobile 11, supabase files 22.
 
 - **Sync moved into Supabase (owner approved):** the shared core is now `scripts/hac-sync/hac-core.mjs` (used by the GitHub job and by the generated function `supabase/functions/muslim-lanka-hac-sync`, which runs at most once every 20 hours and once an hour per instance). Deployed via `.github/workflows/deploy-hac-sync.yml` (sha256 `1cc9f9bf…`). First sync from Supabase accepted: run 1, 4 brands, 107 outlets (all with pins), Burger King exclusion "Soft Drinks". Migration `20261206080958_hac_sync_schedule` (pg_net + pg_cron job `hac-directory-sync`, `15 21 * * *`), server md5 = file. GitHub `hac-sync.yml` is now manual only. Stage `?api=hac` serves the real data.
 - **Rule change (owner, in chat):** agents may merge to `main` and deploy once the owner approves that specific change in the current conversation (AGENTS.md rules 2 and 4, CLAUDE.md). The owner approved merging PR #22.

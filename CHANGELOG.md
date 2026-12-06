@@ -8,6 +8,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 - **Three tabs instead of four.** More is merged into Discover. The bottom bar is now Today, Nearby and Discover. Discover shows the halal directory first and "Your space" (reminders, timetable, Friday, language, app settings, stop using location) below it.
 - **Discover works.** It runs on a nightly copy of the public HAC website (hac.lk):
+  - **Browse all HAC brands** (625: 592 certified, 33 cancelled), A–Z, filtered by category or cancelled.
   - Search by brand, company or barcode.
   - **Scan a product** with the camera, where the phone supports barcode reading. The product is identified with Open Food Facts and its brand is matched to HAC, clearly labelled as a brand-name match.
   - **Restaurants near me** lists outlets of HAC-certified restaurants, nearest first, with directions. Distances are worked out on the phone.
