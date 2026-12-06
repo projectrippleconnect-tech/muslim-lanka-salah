@@ -1,0 +1,17 @@
+# Development log
+
+Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colombo), the agent, the branch, what was done, and how it was tested.
+
+---
+
+## 2026-12-06 · Claude · `claude/collaboration-setup`
+
+- Created the private repo `projectrippleconnect-tech/muslim-lanka-salah`.
+- Committed the v21 release package from ChatGPT/Codex to `main` **without changes**, as the baseline (52 files).
+- Added the shared collaboration docs (README, AGENTS, CLAUDE, DEVELOPMENT_LOG, ROADMAP, CHANGELOG), a `.gitignore`, and a GitHub Actions workflow that runs the existing test suites on every PR.
+- Checked the connections: Vercel `muslim-lanka-live` (production `dpl_6LicGoEWMh2fjsQyHdu3FsS5gB6y`; not linked to Git), Supabase `Muslim Lanka` (`tkcgbjttebqqgwdmzzhm`, ACTIVE_HEALTHY, 9 public tables, all with RLS on and all empty), GitHub. Nothing in production was changed.
+- **Tests:** all 6 JS suites pass locally on Node 22 (41 checks). The Android Gradle tests were not run here.
+
+## 2026-12-06 · ChatGPT/Codex · v21 release (before the repo existed)
+
+See [`README-v21.md`](README-v21.md) and [`v21-test-results.txt`](v21-test-results.txt). Summary: ACJU 2027 and Ramadan 1448 references, a 535-place OSM mosque directory, offline service worker v4, live Qibla, and the Android v21 debug candidate with exact-alarm reminders and an optional recorded Adhan.

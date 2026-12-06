@@ -1,19 +1,28 @@
+# Secrets: never commit
 .env
 .env.*
 !.env.example
 *.jks
 *.keystore
-*.apk
-*.aab
 *.p12
 *.pem
 *.key
 local.properties
-.vercel/
-.gradle/
-build/
+google-services.json
+
+# Build output and tools
 node_modules/
+build/
+**/build/
+.gradle/
+*.apk
+*.aab
+.vercel/
 v20-tools/
 *.pbf
 __pycache__/
+
+# OS / editor
 .DS_Store
+.idea/
+.vscode/

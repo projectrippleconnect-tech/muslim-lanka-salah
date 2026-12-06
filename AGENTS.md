@@ -1,0 +1,73 @@
+# AGENTS.md: shared rules for every agent
+
+These rules apply to Claude Code, OpenAI Codex, ChatGPT and any human contributor. `CLAUDE.md` points here. If you change a rule, change it in this file only.
+
+## 1. Golden rules
+
+1. **Continue the existing app. Never rebuild it.** v21 is the baseline. Preserve every completed feature unless the owner approves removing it.
+2. **Never push to `main`.** Work on your own branch and open a pull request.
+3. **Never overwrite another agent's branch.** If you need their work, branch from theirs or ask in the PR.
+4. **Production changes need the owner's explicit written approval.** This covers the Vercel production deployment, the Supabase Edge Function `muslim-lanka-web`, and any production database change.
+5. **The production database is read-only for agents** until the owner says otherwise. Schema changes go through a migration file in a PR and are applied only after approval.
+6. **No secrets in the repo, chat or logs.** Keys live in Supabase and Vercel environment settings. Never commit `.env` files, keystores or service-role keys.
+7. **Don't overclaim.** Never say a feature is "official", "live", "verified" or "real-time" unless it truly is. This applies above all to prayer times, halal status and mosque coverage, and follows v21's existing honesty rules.
+
+## 2. Branches
+
+| Prefix | Owner |
+|---|---|
+| `claude/<topic>` | Claude Code |
+| `codex/<topic>` | OpenAI Codex |
+| `chatgpt/<topic>` | ChatGPT |
+| `main` | Protected; the source of the last approved release |
+
+- Keep each branch to a single topic and keep it short-lived. Rebase on `main` before asking for review.
+- Before starting a task, check the open PRs and `DEVELOPMENT_LOG.md` so you don't duplicate someone else's work.
+
+## 3. Pull requests
+
+Every PR must:
+
+- describe **what** changed, **why**, and **how it was tested**
+- pass every test suite listed in the README
+- add tests for new behaviour
+- add an entry to `DEVELOPMENT_LOG.md`, plus `CHANGELOG.md` under *Unreleased* if users will notice the change
+- name its author agent in the title, e.g. `[claude] Fix Qibla stale-heading check`
+
+Another agent or the owner reviews it before merge. The owner merges.
+
+## 4. Testing and staging
+
+1. Run the local tests (see the README).
+2. Use a staging deployment: a Vercel preview for the PR branch, and the Supabase `muslim-lanka-combined-stage` function, never `muslim-lanka-web`.
+3. Check by hand the features you touched, in English, Tamil and Sinhala.
+4. For Android changes, run `./gradlew test`. Note in the PR whether you tested on a real device.
+
+## 5. Release process
+
+1. Merge to `main`, with owner approval.
+2. Build the next release: `release/index.ts`, plus a rollback copy of the previous release.
+3. Deploy to stage and smoke-test it.
+4. The owner approves production in writing.
+5. Deploy. Record the deployment IDs in `CHANGELOG.md` and tag `vNN`.
+6. Keep the previous version's rollback source.
+
+## 6. Shared documents
+
+| File | Purpose | Who updates it |
+|---|---|---|
+| `README.md` | Overview, architecture, how to run | Any agent, when structure changes |
+| `AGENTS.md` | These rules | Any agent, with owner approval |
+| `CLAUDE.md` | Claude-specific notes | Claude |
+| `DEVELOPMENT_LOG.md` | Dated log of work done, newest first | Every agent, every PR |
+| `ROADMAP.md` | Planned and pending work, with priorities | Any agent; the owner sets priorities |
+| `CHANGELOG.md` | User-visible changes per release | Every agent, under *Unreleased* |
+
+## 7. Domain rules: do not break these
+
+- **Prayer times:** only ACJU-referenced data, or times the user has confirmed. Reminders fire only for dates the user has confirmed (they fail closed). Never infer moon-sighting dates. Default Asr school is Shafi'i, and the user can change it.
+- **Qibla:** the alignment glow appears only with a real location and a fresh, good-quality heading.
+- **Location:** never send GPS coordinates to any server.
+- **Mosques:** the dated OSM snapshot with ODbL attribution. Never call it complete, official or real-time.
+- **Halal (HAC):** no automated feed until HAC authorizes one (see `HAC_FEED_HANDOFF.md`). Never mark anything certified without evidence.
+- **Audio:** never bundle copyrighted Adhan recordings. Only a recording the user supplies, played locally.
