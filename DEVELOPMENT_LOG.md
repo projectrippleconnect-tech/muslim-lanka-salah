@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/v27-free-photos`
+
+- The owner has no card for Google billing and chose free photo sources: own photos, Wikimedia and Mapillary.
+- **v27** (`build-v27.py` over `release/index-v26.ts`): the photo endpoint tries, in order, owner storage (HEAD on the public `mosque-photos/<type>-<id>.jpg`, with `?v=` cache-busting from last-modified), Google (unchanged, only with a key), Wikimedia (OSM API tags → `wikimedia_commons` / `image` / Wikidata P18 → Commons thumbnail with author and licence) and Mapillary (nearest image ≤90 m, token sent as an OAuth header and never in the URL). The result is cached in memory for an hour. Each source has its own host allow-list on the server and the client. CSP img-src gains three hosts. `photos.enabled` is now on by default, and app_settings `photos={"enabled":false}` turns it off.
+- Migration `20261206054500_app_settings_photos_switch.sql` (adds the `photos` key and validates it in settings_save). Tested on Postgres 16, 24/24. **Not applied yet; needs owner approval.** The endpoint works without it.
+- Housekeeping: the mosque-places migration file was renamed to its applied version `20261206043754`, and CHECKSUMS.md5 now has 11 entries.
+- Verified that v26 is deployed: `muslim-lanka-web` is v26 and stage is v20, with new entrypoints.
+- **Tests:** `test-v27.mjs` (10), `test-browser-v27.py` (14), `test-browser-v26.py` on v27 (14), regression (all suites), browser v23/v25, mobile (8), bridge (5), supabase files (16), DB (24 + places).
+
 ## 2026-12-06 · Claude · `claude/v26-mosque-photos`
 
 - Owner chose Google Places for real mosque photos.

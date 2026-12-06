@@ -4,7 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v26 candidate:**
+**v27 candidate:**
+
+- **Mosque photos without a paid key.** Photos come from free sources, in order: the owner's own photos (Supabase Storage bucket `mosque-photos`; file names in `docs/mosque-photo-names.csv`), Google Places only if a key is ever added, Wikimedia Commons (from OpenStreetMap tags, no account) and Mapillary street-level photos (free `MAPILLARY_TOKEN`). Each photo shows its credit and licence. Photos are on by default; the owner can turn them off with the app_settings key `photos` (needs migration `20261206054500`). Setup: `docs/PHOTOS-SETUP.md`.
+- Vercel bridge v11: images may also come from the project's Supabase Storage, `upload.wikimedia.org` and `*.fbcdn.net` (Mapillary).
+
+**v26 (deployed to production as function version 26; photos stayed off because no Google key was added):**
 
 - **Real mosque photos** (Google Places) as thumbnails in Nearby. Photos load only for rows near the screen and show the photographer credit plus "Google Maps". They turn on when the owner adds the `GOOGLE_PLACES_KEY` secret (`docs/PHOTOS-SETUP.md`); until then the map thumbnails stay. The server stores only Google place IDs and accepts only mosques from the app's own directory.
 - Vercel bridge v10: images may also come from `*.googleusercontent.com`.

@@ -9,7 +9,7 @@ import http.server, threading, os, json, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-HTML = Path(os.getenv('APP_HTML', 'live-v26.html')).read_bytes()
+HTML = Path(os.getenv('APP_HTML', 'live-v27.html')).read_bytes()
 SW = Path('prayer-sw-v22.js').read_bytes()
 MOSQUES = Path('mosque-snapshot-v20.json').read_bytes()
 SETTINGS = json.dumps({"settings": {

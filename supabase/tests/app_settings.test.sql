@@ -3,8 +3,8 @@ create table public.results(id serial, name text, ok boolean); grant all on publ
 create or replace function public.expect_fail(name text, sql text) returns void language plpgsql as $$
 begin begin execute sql; insert into public.results(name,ok) values(name,false); exception when others then insert into public.results(name,ok) values(name,true); end; end $$;
 -- 1 anon can read all three defaults
-set role anon; select count(*)=3 as anon_reads from public.app_settings \gset
-reset role; insert into public.results(name,ok) values('anon reads 3 defaults', :'anon_reads');
+set role anon; select count(*)>=3 as anon_reads from public.app_settings \gset
+reset role; insert into public.results(name,ok) values('anon reads the defaults', :'anon_reads');
 -- 2 anon cannot write directly or call the function
 set role anon; select public.expect_fail('anon cannot update table',$q$update public.app_settings set value='{}' where key='discover'$q$);
 select public.expect_fail('anon cannot call settings_save',$q$select public.settings_save('discover','{"enabled":false}',1,'turn off')$q$); reset role;
@@ -37,5 +37,16 @@ insert into public.results(name,ok) values('both saves audited', :'audited');
 set role anon; select public.expect_fail('anon cannot read audit',$q$select * from private.app_settings_audit$q$); reset role;
 select (value->>'offset_days')='-1' as persisted from public.app_settings where key='hijri' \gset
 insert into public.results(name,ok) values('value persisted', :'persisted');
+-- v27 photos switch (only when the v27 migration has been applied)
+select exists(select 1 from public.app_settings where key='photos') as has_photos \gset
+\if :has_photos
+set role authenticated;
+select public.expect_fail('photos: bad value refused',$q$select public.settings_save('photos','{"enabled":"no"}',1,'turn photos off')$q$);
+select public.expect_fail('photos: extra field refused',$q$select public.settings_save('photos','{"enabled":false,"x":1}',1,'turn photos off')$q$);
+select (public.settings_save('photos','{"enabled":false}',1,'turn photos off for now')->>'version')='2' as p2 \gset
+insert into public.results(name,ok) values('photos: valid switch saved', :'p2');
+reset role;
+select public.expect_fail('photos: unknown key still refused by table',$q$insert into public.app_settings(key,value) values('theme','{}')$q$);
+\endif
 select name, case when ok then 'PASS' else 'FAIL' end from results order by id;
 select count(*) filter (where ok) as passed, count(*) as total from results;
