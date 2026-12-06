@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v34 candidate: Rijal Al-Fajr 2.0 (built, on stage for checking, not in production):**
+**v34 (live 6 Dec 2026): Rijal Al-Fajr 2.0.** Production `muslim-lanka-web` function version 34, stage version 32. No database change. Rollback: `release/index-v33.ts`.
 
 - **A daily card that follows the time of day.** Before Fajr it shows the time and a countdown, and you can't record yet. During Fajr it says "It is Fajr time" until sunrise. After sunrise it gently asks "Have you prayed Fajr today?" At night it helps you prepare for tomorrow's Fajr. All times come from your ACJU zone.
 - **Optional details:** before or after sunrise (or prefer not to say), at the masjid or elsewhere.
