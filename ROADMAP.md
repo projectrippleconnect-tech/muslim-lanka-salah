@@ -1,27 +1,50 @@
 # Roadmap
 
-The owner sets priorities. Agents add items, and mark work in progress with their branch name so nobody duplicates it. The full v21 audit will fill in and re-rank this list.
+The owner sets priorities. Agents add items, and mark work in progress with their branch name so nobody duplicates it. The finding codes (H1, M2 …) refer to [`docs/AUDIT-v21.md`](docs/AUDIT-v21.md).
 
 **Status:** ⬜ not started · 🟨 in progress (branch) · ✅ done · ⛔ blocked (reason)
 
 ## P0: Collaboration foundation
 
-- 🟨 Shared repo, docs and CI (`claude/collaboration-setup`)
-- ⬜ Protect `main` on GitHub: require a PR and passing CI *(owner sets this in repo settings)*
-- ⬜ Link the Vercel project to this repo so each PR gets a preview URL *(needs owner approval)*
-- ⬜ Full v21 audit: frontend, backend, database, Android, timetable, Qibla, GPS, mosques, offline, Adhan
-
-## P1: Known outstanding work (from v21 release notes)
-
-- ⛔ Physical Android device acceptance: GPS, illuminated Qibla, reminders, reboot handling, recorded Adhan *(needs a real device)*
-- ⛔ Android release signing and Play Store submission *(needs the owner's developer account and consent)*
-- ✅ The standard Gradle build of `native-v21` compiles, and its 7 unit tests pass in CI (2026-12-06). Next: make the CI job blocking.
-- ⛔ HAC halal certification feed *(needs HAC authorization; see `HAC_FEED_HANDOFF.md`)*
-- ⬜ A scheduled refresh of the Geofabrik OSM mosque extract *(owner approves the schedule)*
-- ⬜ iOS app *(owner to decide whether it's needed)*
-
-## P2: Engineering health (to be confirmed by the audit)
-
-- ⬜ Replace the chain of string-patching build scripts (`build-vNN.py`) with proper source files and a single build
-- ⬜ Remove version suffixes from file names (`-v20`, `-v21`) and rely on git history and tags
+- ✅ Shared repo, docs and CI (PR #1)
+- ✅ Full v21 audit (`docs/AUDIT-v21.md`, PR #4)
+- ✅ The standard Gradle build of `native-v21` compiles, and its 7 unit tests pass in CI. Next: make the CI job blocking.
+- ⬜ Protect `main` on GitHub: require a PR and passing CI *(owner sets this; may need a paid GitHub plan for a private repo)*
 - ⬜ Add `package.json` scripts so `npm test` runs every suite
+
+## In progress
+
+- 🟨 v22: fresh GPS, reliable Qibla, travel-zone prompts (`chatgpt/salah-v22-gps`, PR #2)
+
+## Phase 1: Foundations (no effect on users)
+
+- ⬜ **H4** Export the deployed Edge Functions (staff v4, sources v2, combined-stage v15) and the 8 migrations into `supabase/`. Document what stage v15 contains.
+- ⬜ **H5** Split the app into source files with one build that reproduces the current release byte-for-byte, then remove dead code (`startQibla`, `openZones`, the `paint`/`tick` wrappers)
+- ⬜ **L4** Retire version-suffixed file names once H5 is done
+- ⬜ **M4** Complete the Tamil and Sinhala translations (web sheets and Android notifications) and add a missing-key test
+- ⬜ **L1** Fix the staff-function nonce (`replaceAll("-", "")`)
+
+## Phase 2: Reliable reminders
+
+- ⬜ **M1** Android: show late alarms instead of dropping those more than 90 s late
+- ⬜ **M2** Android: refresh the plan daily, and warn before reminders run out
+- ⬜ **M3** Android: version migration and an upgrade test (keeps reminders)
+- ⛔ **H2** Android release signing, device test checklist, internal Play test *(needs the owner's keystore, Play account and a test phone)*
+- ⛔ **H3** Reduce timetable-confirmation friction *(needs the owner's decision on what counts as "confirmed")*
+
+## Phase 3: Reach and speed
+
+- ⬜ **H1** Web Push reminders for confirmed times
+- ⬜ **M5** Move the Vercel function to an Asian region and cache the large data (measure from Sri Lanka first)
+- ⬜ **M6** Make offline mode work on a custom domain
+- ⬜ **H6** Yearly ACJU timetable pipeline, with 2028 data ready by Q4 2027
+- ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup
+- ⬜ **M9** Review the location disclosure for halal "nearby" search
+
+## Waiting on the owner or outside parties
+
+- ⛔ **M7** Staff onboarding (two accounts with MFA) and catalogue content, or hide Discover until it has content
+- ⛔ HAC halal certification feed *(HAC authorization; see `HAC_FEED_HANDOFF.md`)*
+- ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
+- ⛔ iOS app *(owner decision)*
+- ⛔ Staging previews: link Vercel to GitHub only with production auto-deploy turned off *(owner approval)*
