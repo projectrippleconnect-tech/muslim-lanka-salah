@@ -91,7 +91,9 @@ export async function ingestSnapshot({ fetchImpl = fetch, env = {}, snapshot }) 
 // in `store`; the call that fetches the last page returns the complete snapshot. Kinds: every listed brand,
 // and the cancelled list (status 2). A snapshot is "complete" (allowed to remove brands) only when it holds
 // at least as many brands as HAC reported in total for each list.
-export const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'cancelled', body: { status: 2 } }];
+// HAC's paging is not stable (a few brands repeat and others are skipped within one list), so the same
+// brands are read through several lists and combined: every brand, consumer, industrial, and cancelled.
+export const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'consumer', body: { type: 1 } }, { kind: 'industrial', body: { type: 2 } }, { kind: 'cancelled', body: { status: 2 } }];
 export function memoryStore() {
   const pages = new Map(); let run = null;
   return {
@@ -156,9 +158,11 @@ export async function runListingSync({ fetchImpl = fetch, sleep = ms => new Prom
     else if (!bySlug.has(b.slug)) bySlug.set(b.slug, b);
   }
   const brands = [...bySlug.values()];
-  const counts = Object.fromEntries(st.map(k => [k.kind, new Set(k.rows.flatMap(r => (r.brands || []).map(b => b.slug))).size]));
-  const complete = st.every(k => k.total !== null && counts[k.kind] >= k.total);
-  const snapshot = { format: 1, source: BASE, started_at: runKey, finished_at: new Date().toISOString(), complete, discovery: 'list', requested: brands.length, failed: 0, missing: [], brands, errors: complete ? [] : ['collected fewer brands than HAC reported: ' + JSON.stringify({ counts, totals: Object.fromEntries(st.map(k => [k.kind, k.total])) })] };
+  const slugsOf = kinds => new Set(st.filter(k => kinds.includes(k.kind)).flatMap(k => k.rows.flatMap(r => (r.brands || []).map(b => b.slug))));
+  const totalOf = kind => st.find(k => k.kind === kind)?.total;
+  const counts = { listed: slugsOf(['all', 'consumer', 'industrial']).size, cancelled: slugsOf(['cancelled']).size };
+  const complete = Number.isInteger(totalOf('all')) && Number.isInteger(totalOf('cancelled')) && counts.listed >= totalOf('all') && counts.cancelled >= totalOf('cancelled');
+  const snapshot = { format: 1, source: BASE, started_at: runKey, finished_at: new Date().toISOString(), complete, discovery: 'list', requested: brands.length, failed: 0, missing: [], brands, errors: complete ? [] : ['collected fewer brands than HAC reported: ' + JSON.stringify({ counts, totals: Object.fromEntries(st.map(k => [k.kind, k.total])) })], coverage: counts };
   log('HAC listing complete: ' + brands.length + ' brands (' + (complete ? 'complete' : 'incomplete') + ')');
   return { done: true, snapshot, requests, runKey };
 }

@@ -25,14 +25,13 @@ The function is generated from the same tested code as the GitHub job (`node scr
 4. **Safety checks.** If more than 10% of the pages fail, nothing is sent. The database also refuses a snapshot when a complete listing is 20% smaller than the mirror, or when more than 30% of certified brands would lose that status at once. Both usually mean HAC redesigned its site or had an outage. The app then keeps the last good copy and the job is marked failed in GitHub.
 5. A brand page that answers "not found" marks that brand as "no longer listed by HAC".
 
-## The one decision for you: how new brands are found
+## Full list (owner decision, 2026-12-06)
 
-HAC's brand lists (A–Z, categories, cancelled brands) are filled in by a request to `https://www.hac.lk/api/get-brand-search-data`. HAC's `robots.txt` asks automated tools to stay out of `/api/`. So:
+The owner chose to mirror HAC's **full** list. That uses HAC's own listing, the request their public "Certified Brands" page makes (`POST /api/get-brand-search-data`, 4 brands per page). It goes against the `/api/` line in HAC's robots.txt; that was the owner's call. One listing reply already holds every fact the app needs (name, status, categories, excluded items, outlets with coordinates), so no brand page is fetched.
 
-- **Default (`HAC_DISCOVERY` not set):** the job refreshes only the brands in `data/hac/brand-slugs.txt`. Today that's the four HAC restaurant brands (Aasife Biriyani, Burger King, Caravan Fresh, Carnival, with 107 outlets). It notices cancellations and removals for those brands, but it won't find new brands by itself. You or an agent can add slugs to the file in a PR.
-- **`HAC_DISCOVERY=list` (repository variable):** the job also reads HAC's own listing, the same request their public "Certified Brands" page makes for every visitor. That mirrors every brand, finds new and cancelled ones automatically, and makes search, scan and alternatives cover HAC's full list. It goes against the `/api/` line in their robots.txt. That's your call. To switch it off again, delete the variable.
-
-Either way, the job uses at most one request every 2.5 seconds, once a night.
+- The Supabase function works in **batches** because a function may only run about 150 seconds. pg_cron calls it every 5 minutes from 02:30 to 04:25 Colombo time. Each call fetches up to 35 pages, 2 seconds apart, and saves them in `hac_listing_stage`. The call that fetches the last page sends one snapshot to `hac_ingest` and clears the saved pages. A lock (`hac_sync_try_lock`) stops two calls overlapping. A full run reads every brand, consumer, industrial and cancelled list (HAC's paging repeats and skips a few brands, so the lists are combined): about 330 pages, roughly 10 calls. An incomplete run retries in the next window. After that, calls skip without touching HAC until 20 hours have passed.
+- A snapshot counts as **complete**, and may therefore remove brands, only when it holds at least as many brands as HAC reported in total. Otherwise brands are added and updated, but none are removed.
+- `data/hac/brand-slugs.txt` and the brand-page parser remain for the GitHub backup job without `HAC_DISCOVERY=list`.
 
 ## Setup
 

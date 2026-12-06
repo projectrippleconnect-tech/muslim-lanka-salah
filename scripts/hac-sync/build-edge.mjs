@@ -10,8 +10,8 @@ const handler = `
 // pg_cron calls this every 5 minutes in a nightly window (migration ..._hac_listing_batches.sql). Each call takes
 // a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
 // finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
-// is more than 20 hours old, so extra calls are harmless. The service key comes from Supabase itself.
-const BUDGET = 35, DELAY = 2000;
+// is more than 20 hours old (an incomplete run retries in the next window), so extra calls are harmless. The service key comes from Supabase itself.
+const BUDGET = 35, DELAY = 2000; // ~330 pages per full run, about 10 calls
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
 function rest(url, key) {
   const call = async (path, init = {}) => {
@@ -38,7 +38,7 @@ async function batch(url, key) {
   if (await call('/rest/v1/rpc/hac_sync_try_lock', { method: 'POST', body: JSON.stringify({ p_seconds: 170 }) }) !== true) return { status: 'busy' };
   try {
     if (!(await store.currentRun())) {
-      const last = await call('/rest/v1/hac_sync_runs?select=received_at&accepted=eq.true&discovery=eq.list&order=received_at.desc&limit=1');
+      const last = await call('/rest/v1/hac_sync_runs?select=received_at&accepted=eq.true&discovery=eq.list&complete=eq.true&order=received_at.desc&limit=1');
       const t = Date.parse(last?.[0]?.received_at || '');
       if (Number.isFinite(t) && Date.now() - t < 20 * 3600000) return { status: 'skipped', reason: 'full list synced within the last 20 hours' };
     }

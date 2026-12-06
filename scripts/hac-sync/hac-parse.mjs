@@ -163,7 +163,9 @@ export function listingItemToBrand(x) {
     if (outlets.length >= 500) break;
   }
   const c = x.company;
-  const company = cleanText(typeof c === 'string' ? c : c && typeof c === 'object' ? (c.company_name ?? c.name ?? c.title ?? '') : (x.company_name ?? ''), 200);
+  // HAC sends a list of company records; only their names are kept (no emails, phones or addresses).
+  const cname = o => typeof o === 'string' ? o : o && typeof o === 'object' ? (o.name ?? o.company_name ?? o.title ?? '') : '';
+  const company = cleanText(Array.isArray(c) ? [...new Set(c.map(cname).map(v => cleanText(v, 200)).filter(Boolean))].join(' / ') : (c ? cname(c) : (x.company_name ?? '')), 200);
   return {
     slug, name, company, status, status_text: status === 'certified' ? 'Halal Certified' : status === 'cancelled' ? 'Cancelled' : '',
     categories, outlets, excluded: x.excludes ? htmlItems(x.excludes) : [],

@@ -100,7 +100,7 @@ await test('too many failed pages: nothing is sent, last good data stays', async
 const item = (i, extra = {}) => ({ id: i, name: 'Brand ' + i, permalink: 'brand-' + i, status: 1, excludes: null, company: { company_name: 'Co ' + i },
   brand_categories: [{ category: i % 2 ? 'Tea' : 'Biscuits', permalink: i % 2 ? 'tea' : 'biscuits', category_types: [{ type_name: 'Consumer' }], parent: null }],
   locations: i === 1 ? [{ name: 'Outlet 1', location: 'Galle Rd, Colombo', lat: '6.9', lng: '79.85' }] : [], ...extra });
-function listingSite({ all = 60, cancelled = 6, failAt = null, shrink = false } = {}) {
+function listingSite({ all = 60, cancelled = 6, failAt = null, shrink = false, skipInAll = null } = {}) {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const u = String(url); calls.push({ u, init });
@@ -108,9 +108,12 @@ function listingSite({ all = 60, cancelled = 6, failAt = null, shrink = false } 
     if (u.endsWith('/en/certified-brands/consumer')) return new Response('<meta name="csrf-token" content="tok1234567890">', { status: 200, headers: { 'set-cookie': 'XSRF-TOKEN=abc%3D; path=/' } });
     if (u.includes('/api/get-brand-search-data')) {
       const body = JSON.parse(init.body); if (failAt && body.page === failAt) return new Response('busy', { status: 503 });
-      const isC = body.status === 2, n = isC ? cancelled : all, per = 4, last = Math.max(1, Math.ceil(n / per));
-      const ids = Array.from({ length: n }, (_, k) => isC ? 1000 + k : k + 1).slice((body.page - 1) * per, body.page * per);
-      const data = ids.filter(i => !(shrink && i === 7)).map(i => isC ? item(i, { status: 3, name: 'Gone ' + i, permalink: 'gone-' + i }) : item(i, i === 2 ? { excludes: '<ol><li>Soft Drinks</li></ol>' } : {}));
+      const isC = body.status === 2, per = 4;
+      let pool = Array.from({ length: isC ? cancelled : all }, (_, k) => isC ? 1000 + k : k + 1);
+      if (!isC && body.type === 1) pool = pool.filter(i => i % 2 === 1); else if (!isC && body.type === 2) pool = pool.filter(i => i % 2 === 0);
+      const n = pool.length, last = Math.max(1, Math.ceil(n / per));
+      const ids = pool.slice((body.page - 1) * per, body.page * per);
+      const data = ids.filter(i => !(shrink && i === 7) && !(skipInAll === i && !body.type && !isC)).map(i => isC ? item(i, { status: 3, name: 'Gone ' + i, permalink: 'gone-' + i }) : item(i, i === 2 ? { excludes: '<ol><li>Soft Drinks</li></ol>' } : {}));
       return new Response(JSON.stringify({ results: { data, last_page: last, total: n, per_page: per, current_page: body.page } }), { status: 200 });
     }
     return new Response('?', { status: 404 });
@@ -131,7 +134,7 @@ await test('full list in one go (CLI): every brand, cancelled list wins, complet
   const res = await runSync({ fetchImpl: site.fetchImpl, env: { HAC_DISCOVERY: 'list', HAC_DELAY_MS: '0', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' }, sleep: async () => {}, log: quiet });
   assert.equal(res.ok, true); assert.equal(res.snapshot.discovery, 'list'); assert.equal(res.snapshot.complete, true);
   assert.equal(res.snapshot.brands.length, 66); assert.equal(res.snapshot.brands.filter(b => b.status === 'cancelled').length, 6);
-  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 15 + 2);
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 15 + 8 + 8 + 2);
   const post = site.calls.find(c => c.u.includes('/api/')); assert.equal(post.init.headers['x-csrf-token'], 'tok1234567890'); assert.equal(post.init.headers['x-xsrf-token'], 'abc=');
   assert.equal(site.calls.filter(c => c.u.endsWith('/rpc/hac_ingest')).length, 1);
 });
@@ -139,7 +142,7 @@ await test('batched (Supabase function): progress is kept between calls and the 
   const site = listingSite(); const store = memoryStore(); let r, calls = 0;
   do { r = await runListingSync({ fetchImpl: site.fetchImpl, store, budget: 5, delay: 0, sleep: async () => {} }); calls++; } while (!r.done && calls < 20);
   assert.equal(r.done, true); assert.equal(r.snapshot.brands.length, 66); assert.equal(r.snapshot.complete, true); assert.ok(calls >= 4, calls);
-  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 17, 'no page fetched twice');
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 33, 'no page fetched twice');
 });
 await test('a failed page stops the batch without losing progress; the next call resumes', async () => {
   const store = memoryStore(); const bad = listingSite({ failAt: 3 });
@@ -151,6 +154,14 @@ await test('a failed page stops the batch without losing progress; the next call
 await test('fewer brands than HAC reported: not complete, so nothing can be delisted', async () => {
   const r = await runListingSync({ fetchImpl: listingSite({ shrink: true }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
   assert.equal(r.done, true); assert.equal(r.snapshot.complete, false); assert.match(r.snapshot.errors[0], /fewer brands/);
+});
+await test('a brand the main list skips is still found through the consumer/industrial lists: complete', async () => {
+  const r = await runListingSync({ fetchImpl: listingSite({ skipInAll: 9 }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
+  assert.equal(r.done, true); assert.equal(r.snapshot.complete, true); assert.ok(r.snapshot.brands.some(b => b.slug === 'brand-9'));
+});
+await test('company: names only, from HAC\'s list of company records', async () => {
+  const b = listingItemToBrand({ ...item(5), company: [{ name: 'Akbar Brothers (Pvt) Ltd', email: 'x@y.lk', phone: '011' }, { name: 'Akbar Brothers (Pvt) Ltd' }] });
+  assert.equal(b.company, 'Akbar Brothers (Pvt) Ltd'); assert.ok(!JSON.stringify(b).includes('x@y.lk'));
 });
 await test('a listing that suddenly reports almost nothing is refused', async () => {
   const r = await runListingSync({ fetchImpl: listingSite({ all: 8 }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });

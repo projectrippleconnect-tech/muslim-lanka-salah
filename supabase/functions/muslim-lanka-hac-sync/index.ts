@@ -164,7 +164,9 @@ function listingItemToBrand(x) {
     if (outlets.length >= 500) break;
   }
   const c = x.company;
-  const company = cleanText(typeof c === 'string' ? c : c && typeof c === 'object' ? (c.company_name ?? c.name ?? c.title ?? '') : (x.company_name ?? ''), 200);
+  // HAC sends a list of company records; only their names are kept (no emails, phones or addresses).
+  const cname = o => typeof o === 'string' ? o : o && typeof o === 'object' ? (o.name ?? o.company_name ?? o.title ?? '') : '';
+  const company = cleanText(Array.isArray(c) ? [...new Set(c.map(cname).map(v => cleanText(v, 200)).filter(Boolean))].join(' / ') : (c ? cname(c) : (x.company_name ?? '')), 200);
   return {
     slug, name, company, status, status_text: status === 'certified' ? 'Halal Certified' : status === 'cancelled' ? 'Cancelled' : '',
     categories, outlets, excluded: x.excludes ? htmlItems(x.excludes) : [],
@@ -265,7 +267,9 @@ async function ingestSnapshot({ fetchImpl = fetch, env = {}, snapshot }) {
 // in `store`; the call that fetches the last page returns the complete snapshot. Kinds: every listed brand,
 // and the cancelled list (status 2). A snapshot is "complete" (allowed to remove brands) only when it holds
 // at least as many brands as HAC reported in total for each list.
-const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'cancelled', body: { status: 2 } }];
+// HAC's paging is not stable (a few brands repeat and others are skipped within one list), so the same
+// brands are read through several lists and combined: every brand, consumer, industrial, and cancelled.
+const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'consumer', body: { type: 1 } }, { kind: 'industrial', body: { type: 2 } }, { kind: 'cancelled', body: { status: 2 } }];
 function memoryStore() {
   const pages = new Map(); let run = null;
   return {
@@ -330,9 +334,11 @@ async function runListingSync({ fetchImpl = fetch, sleep = ms => new Promise(r =
     else if (!bySlug.has(b.slug)) bySlug.set(b.slug, b);
   }
   const brands = [...bySlug.values()];
-  const counts = Object.fromEntries(st.map(k => [k.kind, new Set(k.rows.flatMap(r => (r.brands || []).map(b => b.slug))).size]));
-  const complete = st.every(k => k.total !== null && counts[k.kind] >= k.total);
-  const snapshot = { format: 1, source: BASE, started_at: runKey, finished_at: new Date().toISOString(), complete, discovery: 'list', requested: brands.length, failed: 0, missing: [], brands, errors: complete ? [] : ['collected fewer brands than HAC reported: ' + JSON.stringify({ counts, totals: Object.fromEntries(st.map(k => [k.kind, k.total])) })] };
+  const slugsOf = kinds => new Set(st.filter(k => kinds.includes(k.kind)).flatMap(k => k.rows.flatMap(r => (r.brands || []).map(b => b.slug))));
+  const totalOf = kind => st.find(k => k.kind === kind)?.total;
+  const counts = { listed: slugsOf(['all', 'consumer', 'industrial']).size, cancelled: slugsOf(['cancelled']).size };
+  const complete = Number.isInteger(totalOf('all')) && Number.isInteger(totalOf('cancelled')) && counts.listed >= totalOf('all') && counts.cancelled >= totalOf('cancelled');
+  const snapshot = { format: 1, source: BASE, started_at: runKey, finished_at: new Date().toISOString(), complete, discovery: 'list', requested: brands.length, failed: 0, missing: [], brands, errors: complete ? [] : ['collected fewer brands than HAC reported: ' + JSON.stringify({ counts, totals: Object.fromEntries(st.map(k => [k.kind, k.total])) })], coverage: counts };
   log('HAC listing complete: ' + brands.length + ' brands (' + (complete ? 'complete' : 'incomplete') + ')');
   return { done: true, snapshot, requests, runKey };
 }
@@ -341,8 +347,8 @@ async function runListingSync({ fetchImpl = fetch, sleep = ms => new Promise(r =
 // pg_cron calls this every 5 minutes in a nightly window (migration ..._hac_listing_batches.sql). Each call takes
 // a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
 // finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
-// is more than 20 hours old, so extra calls are harmless. The service key comes from Supabase itself.
-const BUDGET = 35, DELAY = 2000;
+// is more than 20 hours old (an incomplete run retries in the next window), so extra calls are harmless. The service key comes from Supabase itself.
+const BUDGET = 35, DELAY = 2000; // ~330 pages per full run, about 10 calls
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
 function rest(url, key) {
   const call = async (path, init = {}) => {
@@ -369,7 +375,7 @@ async function batch(url, key) {
   if (await call('/rest/v1/rpc/hac_sync_try_lock', { method: 'POST', body: JSON.stringify({ p_seconds: 170 }) }) !== true) return { status: 'busy' };
   try {
     if (!(await store.currentRun())) {
-      const last = await call('/rest/v1/hac_sync_runs?select=received_at&accepted=eq.true&discovery=eq.list&order=received_at.desc&limit=1');
+      const last = await call('/rest/v1/hac_sync_runs?select=received_at&accepted=eq.true&discovery=eq.list&complete=eq.true&order=received_at.desc&limit=1');
       const t = Date.parse(last?.[0]?.received_at || '');
       if (Number.isFinite(t) && Date.now() - t < 20 * 3600000) return { status: 'skipped', reason: 'full list synced within the last 20 hours' };
     }

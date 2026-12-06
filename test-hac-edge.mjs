@@ -18,8 +18,8 @@ function world({ all = 200, cancelled = 8, history = [], locked = false, stage =
       const p = u.pathname, q = u.searchParams;
       if (p === '/rest/v1/rpc/hac_sync_try_lock') { if (db.locked) return json(false); db.locked = true; return json(true); }
       if (p === '/rest/v1/rpc/hac_sync_unlock') { db.locked = false; return json(null); }
-      if (p === '/rest/v1/rpc/hac_ingest') { const s = JSON.parse(init.body).p_snapshot; db.ingested.push(s); db.history.push({ received_at: new Date().toISOString(), accepted: true, discovery: s.discovery }); return json({ ok: true, brands: s.brands.length }); }
-      if (p === '/rest/v1/hac_sync_runs') { const rows = db.history.filter(h => h.accepted && (!q.get('discovery') || h.discovery === q.get('discovery').slice(3))).sort((a, b) => b.received_at.localeCompare(a.received_at)); return json(rows.slice(0, 1)); }
+      if (p === '/rest/v1/rpc/hac_ingest') { const s = JSON.parse(init.body).p_snapshot; db.ingested.push(s); db.history.push({ received_at: new Date().toISOString(), accepted: true, discovery: s.discovery, complete: s.complete }); return json({ ok: true, brands: s.brands.length }); }
+      if (p === '/rest/v1/hac_sync_runs') { const rows = db.history.filter(h => h.accepted && (!q.get('discovery') || h.discovery === q.get('discovery').slice(3)) && (!q.get('complete') || String(h.complete) === q.get('complete').slice(3))).sort((a, b) => b.received_at.localeCompare(a.received_at)); return json(rows.slice(0, 1)); }
       if (p === '/rest/v1/hac_listing_stage') {
         if ((init.method || 'GET') === 'GET') { if (q.get('select') === 'run_key') return json([...db.stage].sort((a, b) => b.run_key.localeCompare(a.run_key)).slice(0, 1).map(r => ({ run_key: r.run_key }))); return json(db.stage.filter(r => r.run_key === q.get('run_key').slice(3))); }
         if (init.method === 'POST') { const row = JSON.parse(init.body); db.stage = db.stage.filter(r => !(r.run_key === row.run_key && r.kind === row.kind && r.page === row.page)); db.stage.push(row); return json(null, 201); }
@@ -29,8 +29,10 @@ function world({ all = 200, cancelled = 8, history = [], locked = false, stage =
     }
     if (u.pathname === '/en/certified-brands/consumer') return new Response('<meta name="csrf-token" content="tok1234567890">', { status: 200, headers: { 'set-cookie': 'XSRF-TOKEN=abc; path=/' } });
     if (u.pathname === '/api/get-brand-search-data') {
-      const b = JSON.parse(init.body), isC = b.status === 2, total = isC ? cancelled : all, last = Math.ceil(total / 4);
-      const ids = Array.from({ length: total }, (_, k) => isC ? 901 + k : k + 1).slice((b.page - 1) * 4, b.page * 4);
+      const b = JSON.parse(init.body), isC = b.status === 2;
+      let pool = Array.from({ length: isC ? cancelled : all }, (_, k) => isC ? 901 + k : k + 1);
+      if (!isC && b.type === 1) pool = pool.filter(i => i % 2); else if (!isC && b.type === 2) pool = pool.filter(i => !(i % 2));
+      const total = pool.length, last = Math.ceil(total / 4), ids = pool.slice((b.page - 1) * 4, b.page * 4);
       return json({ results: { data: ids.map(item), last_page: last, total, per_page: 4 } });
     }
     return json('?', 404);
@@ -50,17 +52,19 @@ await test('first call: takes the lock, fetches one batch, saves progress, relea
 });
 await test('repeated calls finish the list and send one complete snapshot, then clear progress', async () => {
   const w = world(); let r; let k = 0;
-  do { r = await w.call(); k++; } while (r.body.status === 'in progress' && k < 10);
+  do { r = await w.call(); k++; } while (r.body.status === 'in progress' && k < 20);
   assert.equal(r.body.status, 'synced'); assert.equal(r.body.brands, 208); assert.equal(r.body.complete, true);
   assert.equal(w.db.ingested.length, 1); assert.equal(w.db.ingested[0].brands.filter(b => b.status === 'cancelled').length, 8);
-  assert.equal(w.db.stage.length, 0); assert.equal(w.calls.filter(c => c.u.includes('/api/get-brand-search-data')).length, 50 + 2);
+  assert.equal(w.db.stage.length, 0); assert.equal(w.calls.filter(c => c.u.includes('/api/get-brand-search-data')).length, 50 + 25 + 25 + 2);
   const again = await w.call(); assert.equal(again.body.status, 'skipped');
 });
 await test('a recent full-list sync means no HAC requests; a recent seed sync does not block', async () => {
-  const w = world({ history: [{ received_at: new Date(Date.now() - 3600000).toISOString(), accepted: true, discovery: 'list' }] });
+  const w = world({ history: [{ received_at: new Date(Date.now() - 3600000).toISOString(), accepted: true, discovery: 'list', complete: true }] });
   assert.equal((await w.call()).body.status, 'skipped'); assert.equal(w.hacCalls(), 0);
   const s = world({ history: [{ received_at: new Date(Date.now() - 3600000).toISOString(), accepted: true, discovery: 'seed' }] });
   assert.equal((await s.call()).body.status, 'in progress');
+  const inc = world({ history: [{ received_at: new Date(Date.now() - 3600000).toISOString(), accepted: true, discovery: 'list', complete: false }] });
+  assert.equal((await inc.call()).body.status, 'in progress', 'an incomplete full run is retried');
 });
 await test('another batch running (lock held): does nothing', async () => {
   const w = world({ locked: true }); assert.equal((await w.call()).body.status, 'busy'); assert.equal(w.hacCalls(), 0);
