@@ -44,5 +44,5 @@ jobs:
           mkdir -p "deploy/supabase/functions/$FUNCTION"
           cp release/index.ts "deploy/supabase/functions/$FUNCTION/index.ts"
           cd deploy
-          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api
+          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api --yes
           echo "Deployed release/index.ts to $FUNCTION" >> "$GITHUB_STEP_SUMMARY"
