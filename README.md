@@ -81,6 +81,8 @@ node test-v32.mjs           # v32 Fajr tab and compact Today: static checks
 python3 test-browser-v32.py # v32 Fajr tab, all prayer times at a glance (needs Playwright + Chrome)
 node test-v33.mjs           # v33 first-milestone wording
 python3 test-browser-v33.py # v33 milestone line in EN/TA/SI (needs Playwright + Chrome)
+node test-v34.mjs           # v34 Rijal Al-Fajr 2.0: storage, states, journeys, stats, backup, reminders
+python3 test-browser-v34.py # v34 Rijal Al-Fajr 2.0 in EN/TA/SI at fixed Sri Lanka times (needs Playwright + Chrome)
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.

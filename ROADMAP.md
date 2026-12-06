@@ -66,7 +66,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ✅ v31 private tracker: card, tracker page, challenges, calendar, milestones. **Live** 6 Dec 2026. Next: native-speaker check of Tamil/Sinhala; feedback from real users
 - ✅ v32 Fajr tab + compact Today. **Live** 6 Dec 2026
 - ✅ Milestone wording + restaurant directions by name and address. **Live in v33** (6 Dec 2026)
-- ⬜ Later, if wanted: optional encrypted export/import; bedtime and "update progress" reminders; iOS backup exclusion once there is an iOS build
+- ✅ **v34 Rijal Al-Fajr 2.0** (time-aware daily card, journeys, consistency stats, calendar editor, milestones to 1000, extra Fajr reminders, backup/import): **Live** 6 Dec 2026 (PR #34). Next: native-speaker check of the new Tamil/Sinhala text; feedback from real users
+- ⬜ Later, if wanted: encrypted backups; biometric lock in the Android app; iOS backup exclusion once there is an iOS build; native-speaker check of the new Tamil/Sinhala text
 - 💤 Shelved: masjid platform (My Masjid draft on `claude/my-masjid-phase2`, never applied or deployed), masjid-confirmed attendance, rewards
 
 ## Waiting on the owner or outside parties
