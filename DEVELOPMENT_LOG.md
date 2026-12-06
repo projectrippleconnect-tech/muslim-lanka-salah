@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/cleaner-ui`
+
+- Owner request: remove explanatory notes that clutter the front end; keep the back end as is. Owner approved the change in chat.
+- **v28** (`build-v28.py` over `release/index-v27.ts`, kept as the rollback copy): removed the Nearby source paragraph, the "Download mapped mosque data" link and the location privacy card; removed the HAC subtitle/intro and the "Your settings remain on this device…" card from More. `#nearbyMessage` stays as an empty status box, hidden while empty. HTML/CSS only; server, APIs (including `?api=mosque-snapshot`) and data unchanged.
+- Kept: a small "© OpenStreetMap contributors · ODbL" credit linking to the OSM copyright page (ODbL, AGENTS.md §7); per-photo credits; the three official HAC links, the official mosque list link and "Stop using location".
+- First built as v27 on top of v26; rebuilt as v28 after Codex/ChatGPT's v27 (free mosque photos) merged first.
+- CI: adds `test-browser-v28.py` and runs `test-browser-v27.py` against v28; `scripts/regression.sh` and `mobile/scripts/build-www.mjs` default to v28.
+- **Tests:** `test-browser-v28.py` (25, EN/TA/SI, no JS errors), `test-browser-v27.py` and `test-browser-v26.py` against v28 (14 + 14), `test-v27.mjs` (10), `test-v26.mjs` (9), `scripts/regression.sh` on v28 (all pass), bridge (5), mobile www build OK.
+
 ## 2026-12-06 · Claude · `claude/v27-free-photos`
 
 - The owner has no card for Google billing and chose free photo sources: own photos, Wikimedia and Mapillary.

@@ -110,3 +110,5 @@ jobs:
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v26.py
       - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v27.html python test-browser-v26.py
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v27.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v28.html python test-browser-v27.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v28.py
