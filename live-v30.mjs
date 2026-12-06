@@ -334,7 +334,7 @@ function hacOutlets(b,pos,limit){const list=b.outlets.map(o=>({o,km:hacDist(o,po
  if(list.length>limit){const more=safeElement('button','dsc-more','+'+(list.length-limit));more.type='button';more.onclick=()=>box.replaceWith(hacOutlets(b,pos,list.length));box.append(more)}return box}
 function hacCard(b){const c=safeElement('article','dsc-card'+(b.status==='certified'?'':' dsc-card-warn'));c.dataset.slug=b.slug;
  const top=safeElement('div','dsc-card-top'),nm=safeElement('div','dsc-name');nm.append(safeElement('strong','',b.name));if(b.company)nm.append(safeElement('small','',b.company));top.append(nm,hacBadge(b.status));c.append(top);
- const catNames=b.cats.map(s=>hac.data.cats[s]||s).slice(0,6);if(catNames.length)c.append(safeElement('p','dsc-cats',catNames.join(' · ')));
+ const catNames=[...new Set(b.cats.map(s=>hac.data.cats[s]||s))].slice(0,6);if(catNames.length)c.append(safeElement('p','dsc-cats',catNames.join(' · ')));
  if(b.excluded.length)c.append(safeElement('p','dsc-excl',u('dscExcluded')+' '+b.excluded.join(', ')));
  if(b.outlets.length)c.append(hacOutlets(b,usablePosition(),3));
  const links=safeElement('div','dsc-links');links.append(hacLink(u('dscViewHac'),'https://www.hac.lk/en/brand/'+b.slug));
@@ -348,7 +348,8 @@ function hacSourceLine(){const el=$('dscSource');if(!el)return;el.replaceChildre
 function hacPaint(){if(typeof hac==='undefined'||!hac)return;const i=$('dscInput');if(i){i.placeholder=u('dscPlaceholder');i.setAttribute('aria-label',u('dscPlaceholder'))}hacSourceLine();if(hac.mode==='home'&&hac.data&&hac.paintedLang!==state.lang)hacHome()}
 async function hacOpen(){if(hac.opened&&hac.data)return;hac.opened=true;if(!hac.data)hacStatus(u('dscLoading'));await hacLoad();if(hac.mode==='home'||!hac.data)hacStatus(hac.data?'':u('dscUnavailable'));hacSourceLine();if(hac.mode==='home')hacHome()}
 function hacHome(){hac.mode='home';hac.paintedLang=state.lang;hacActive('');if(!hac.data){hacResults([]);return}const nodes=[];
- const ch=hac.data.changes.filter(x=>['added','status','delisted','relisted'].includes(x.t)).slice(0,8);
+ const bulk={};for(const x of hac.data.changes)if(x.t==='added'&&typeof x.at==='string')bulk[x.at]=(bulk[x.at]||0)+1;
+ const ch=hac.data.changes.filter(x=>['added','status','delisted','relisted'].includes(x.t)&&!(x.t==='added'&&bulk[x.at]>=30)).slice(0,8);
  if(ch.length){const box=safeElement('div','dsc-recent');box.append(safeElement('h3','',u('dscRecent')));
   for(const x of ch){const b=hac.data.brands.find(y=>y.slug===x.s);if(!b)continue;const label=x.t==='delisted'?u('dscRemoved'):x.t==='status'?(x.v==='cancelled'?u('dscNowCancelled'):x.v==='certified'?u('dscCertified'):u('dscUnknown')):u('dscAdded');
    const row=safeElement('button','dsc-recent-row');row.type='button';row.append(safeElement('span','',b.name),safeElement('small','',label));row.onclick=()=>{hac.mode='search';hacResults([hacCard(b)])};box.append(row)}

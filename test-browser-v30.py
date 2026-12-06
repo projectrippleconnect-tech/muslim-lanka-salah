@@ -1,15 +1,19 @@
 """Headless Chrome test of v30: the Qibla compass starts and turns by itself (Android Chrome style), or on the first
 tap anywhere (iPhone style); headings are corrected from magnetic to true north; the Hijri line is a real Hijri date."""
-import http.server, threading, os, re
+import http.server, threading, os, re, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HTML = Path(os.getenv('APP_HTML', 'live-v30.html')).read_bytes()
 SW = Path('prayer-sw-v22.js').read_bytes()
+BULK = '2026-12-06T08:39:08+00:00'
+HAC = json.dumps({'format': 1, 'synced_at': '2026-12-06T10:19:46Z', 'categories': {'oils': 'Oils', 'coconut-oil': 'Coconut Oil'},
+  'brands': [{'s': 'b%02d' % i, 'n': 'Brand %02d' % i, 'c': 'Co', 'st': 'certified', 'cat': ['oils', 'coconut-oil', 'oils', 'coconut-oil'], 'o': [], 'x': []} for i in range(40)],
+  'changes': [{'s': 'b%02d' % i, 't': 'added', 'v': {}, 'at': BULK} for i in range(35)] + [{'s': 'b39', 't': 'status', 'v': 'cancelled', 'at': '2026-12-07T21:05:00+00:00'}, {'s': 'b38', 't': 'added', 'v': {}, 'at': '2026-12-07T21:05:00+00:00'}]}).encode()
 
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        body, ct = (HTML, 'text/html; charset=utf-8') if self.path == '/' else (SW, 'application/javascript') if self.path == '/?asset=sw' else (b'{}', 'application/json')
+        body, ct = (HTML, 'text/html; charset=utf-8') if self.path == '/' else (SW, 'application/javascript') if self.path == '/?asset=sw' else (HAC, 'application/json') if self.path.startswith('/?api=hac') else (b'{}', 'application/json')
         self.send_response(200); self.send_header('Content-Type', ct); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
 
@@ -77,6 +81,18 @@ with sync_playwright() as p:
     label = page.inner_text(LABEL)
     check('iPhone compass runs live and aligns on TRUE Qibla', 'aligned' in label.lower() and 'is-static' not in page.get_attribute('#heroQibla', 'class'), label)
     check('no page errors (iPhone)', not errors, errors); ctx.close()
+
+    # --- Discover: a bulk import is not shown as recent changes; categories shown once ---
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}); page = ctx.new_page(); errors = []
+    page.on('pageerror', lambda e: errors.append(str(e))); page.goto(url, wait_until='load')
+    page.click('.nav-button[data-tab="discover"]')
+    page.wait_for_function("document.querySelector('.dsc-browse')", timeout=10000)
+    rows = page.locator('.dsc-recent .dsc-recent-row').all_inner_texts()
+    check('recent changes hide the 35-brand bulk import and keep the real ones', len(rows) == 2 and any('Brand 39' in r for r in rows) and any('Brand 38' in r for r in rows), rows)
+    page.locator('.dsc-recent .dsc-recent-row').first.click(); page.wait_for_timeout(300)
+    cats = page.inner_text('#dscResults .dsc-cats')
+    check('each category name appears once on a brand card', cats.count('Oils') == 1 and cats.count('Coconut Oil') == 1, cats)
+    check('no page errors (Discover)', not errors, errors); ctx.close()
 
     # --- Tamil and Sinhala Hijri line ---
     for lang, word in (('ta', 'ஹி.'), ('si', 'හි.')):

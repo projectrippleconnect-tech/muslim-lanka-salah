@@ -89,6 +89,13 @@ function hijriLabel(now=new Date()){if(!mlRemote.hijri.enabled||state.display?.h
 '''
 swap(OLD_HIJRI, NEW_HIJRI)
 
+# ---- Discover polish found in the hardening pass ----
+# a bulk import (first full copy: 621 brands at one timestamp) is not "recent changes"
+swap(" const ch=hac.data.changes.filter(x=>['added','status','delisted','relisted'].includes(x.t)).slice(0,8);",
+     " const bulk={};for(const x of hac.data.changes)if(x.t==='added'&&typeof x.at==='string')bulk[x.at]=(bulk[x.at]||0)+1;\n const ch=hac.data.changes.filter(x=>['added','status','delisted','relisted'].includes(x.t)&&!(x.t==='added'&&bulk[x.at]>=30)).slice(0,8);")
+# HAC lists a sub-category under its parent too: show each category name once
+swap("const catNames=b.cats.map(s=>hac.data.cats[s]||s).slice(0,6);", "const catNames=[...new Set(b.cats.map(s=>hac.data.cats[s]||s))].slice(0,6);")
+
 base = base[:m.start(1)] + json.dumps(h, ensure_ascii=False) + base[m.end(1):]
 assert base.count('const salahHtml=') == 1
 Path('release/index.ts').write_text(base)
