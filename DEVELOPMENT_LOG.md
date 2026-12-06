@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/hardening-report`
+
+- Production hardening test of the v23 candidate: [`docs/HARDENING-v23.md`](docs/HARDENING-v23.md). All CI layers pass; live v21 probes all correct (404/400/405, HSTS preload, nosniff, CSP); no Vercel runtime errors in 7 days; Supabase advisors INFO only.
+- Local load test of the real handler: 2,000 mixed requests at 50 concurrency, 0 errors, ~1,500 req/s, p50 23 ms, p95 68 ms (no network).
+- **Verdict:** ready for staging; production needs the owner-approved steps in `docs/RELEASE-v23.md`, plus real-phone and real-network checks.
+
 ## 2026-12-06 · Claude · `claude/v23-admin-settings`
 
 - Integrated ChatGPT's v22 (PR #2) through PR #6, at the owner's request.
