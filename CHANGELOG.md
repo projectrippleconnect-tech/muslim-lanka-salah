@@ -4,6 +4,16 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v34 candidate: Rijal Al-Fajr 2.0 (built, on stage for checking, not in production):**
+
+- **A daily card that follows the time of day.** Before Fajr it shows the time and a countdown, and you can't record yet. During Fajr it says "It is Fajr time" until sunrise. After sunrise it gently asks "Have you prayed Fajr today?" At night it helps you prepare for tomorrow's Fajr. All times come from your ACJU zone.
+- **Optional details:** before or after sunrise (or prefer not to say), at the masjid or elsewhere.
+- **This week at a glance**, plus this week, current streak and total. More statistics show your weekly, monthly and yearly consistency, with a plain definition.
+- **Journeys:** First Step (7), Building Consistency (15), Building a Habit (30), Commitment Journey (40), Dedication Journey (100), Year of Fajr (365), Lifetime, or your own goal. You can pause, extend, end, restart and see past journeys. A journey that starts later now says "Starts tomorrow" instead of "started".
+- **Calendar** (tap to open): a tap opens a small editor, so scrolling never changes a day by accident. Milestones go up to 1000.
+- **More Fajr reminders:** wake-up 15/30/45/60 minutes or your own, at Fajr, the night before, bedtime, and one before sunrise if you haven't recorded. You can send a test notification. Reminders are a help, not a guarantee.
+- **Backup:** export your records to a file and import them again. Everything still stays on your phone only.
+
 **v33 candidate (built, not deployed):**
 
 - **Restaurant directions fixed.** Some of HAC's own map pins are wrong (for example Caravan Fresh Thihariya was pinned about 50 km away). Directions now search Google Maps by the restaurant's name and address, so they lead to the real place. The list also says the distances are approximate straight-line distances; the road is longer.

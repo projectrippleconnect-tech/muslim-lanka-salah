@@ -4,6 +4,37 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/rijal-al-fajr-2`: v34 Rijal Al-Fajr 2.0
+
+- **Owner brief:** "MUSLIM LANKA — RIJAL AL-FAJR 2.0" (premium redesign, time-aware states, journeys, statistics, calendar, milestones, reminders, privacy/backup, EN/TA/SI, staging only).
+- **Audit findings (v33):**
+  - The tracker allowed recording today at any time, including before Fajr.
+  - A future challenge was described as "started {date}" in the picker.
+  - The calendar toggled a day on a single tap, which made accidental changes easy while scrolling.
+  - There was no backup.
+  - Bedtime and follow-up reminders did not exist.
+  - Older releases' `fjClean` drops unknown fields on write, so new data had to live outside `ml.fajr.v1`.
+- **v34** (`build-v34.py` over `release/index-v33.ts`):
+  - The tracker is rewritten in `v34/fajr.js`, `v34/fajr.css` and `v34/strings.json`, and swapped in for the v31–v33 block.
+  - The new Today card is compact (~88px vs ~135px).
+  - Storage is split: `ml.fajr.v1` keeps the v2 shape; `ml.fajr.x1` holds timing, journeys (pauses), history, tracking start and reminders, so a rollback to v33 loses nothing.
+  - Daily states A/B/C/D/E/Z use `activeEntry` (ACJU, confirmed zone) and Asia/Colombo.
+  - Journeys are date windows with pause/extend/end/restart and history.
+  - Consistency counts from the later of the period start and the first day of tracking.
+  - The calendar is collapsed, and a tap opens an editor.
+  - Milestones go up to 1000.
+  - Wake-up and at-Fajr reminders reuse `state.preferences.fajr`. Night-before, bedtime and follow-up reminders are new: on the web they use a foreground scheduler, and on Android they go through `fjNativeEvents` (`mobile/scripts/build-www.mjs` now adds them to `nativePlan`, with their own discreet title and body).
+  - Backup export/import is validated, plus delete all and a privacy page.
+  - No server, database or Supabase change. Masjid platform untouched.
+- **Not done, documented in `docs/RIJAL-AL-FAJR.md`:**
+  - No biometric/PIN lock: it is not possible from a web page, and a PIN in the same storage would be false security.
+  - No dark theme in the app: the tracker uses `--fj-*` variables ready for one.
+  - Reminders are best effort.
+- **Tests:**
+  - `test-v34.mjs` 22: server unchanged; nothing outside the tracker changed; no network or other storage in tracker code; strings in 3 languages with matching placeholders; no religious claims; states A–E/Z at boundary minutes; no premature or future records; v2 compatibility both ways; rollback adoption; corrupt storage; journey maths incl. pauses, future starts and lifetime; stats definitions; backup validation; reminder events.
+  - `test-browser-v34.py` 78: real Chrome with a fixed clock through B→C→D→E→A, Z, v33 data, week strip, calendar colours and Monday start, editor, journeys incl. custom/finished/restart, milestones, reminders saved into the app's settings, export/import/delete, privacy page, hide, owner switch, midnight, TA/SI, 320×568 and 412×915, no data in requests, no JS errors.
+  - Also run: browser v29 and zone picker on v34; v32/v33 suites on their own pages; test-v30…v33, zone picker; regression; mobile 11 + 5.
+
 ## 2026-12-06 · Claude · `claude/fajr-first-milestone`: v33 first-milestone wording + restaurant directions
 
 - **Owner request:** fix the Rijal Al-Fajr milestone line, which read "Next: 1 days (1 to go)" with nothing recorded.
