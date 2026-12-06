@@ -60,13 +60,13 @@ class SalahAlarmScheduler(private val context: Context) {
     val input=store.getString("input",null) ?: return@synchronized clear()
     replace(input)
   }
-  fun consume(id:String,time:Long):Boolean = synchronized(lock) {
+  fun consume(id:String,time:Long):DeliveryPolicy.Outcome = synchronized(lock) {
     val ids=store.getStringSet("ids",emptySet()).orEmpty()
-    if(store.getInt("revision",0)!=22||!ids.contains(id)||!optedIn()||!notificationAllowed()||!exactAllowed())return@synchronized false
+    if(store.getInt("revision",0)!=22||!ids.contains(id)||!optedIn()||!notificationAllowed()||!exactAllowed())return@synchronized DeliveryPolicy.Outcome.DROP
     val age=System.currentTimeMillis()-time
-    if(!store.edit().putStringSet("ids",ids-id).commit())return@synchronized false
-    // Stale or early deliveries are not represented as current prayer reminders.
-    age in 0..90_000L
+    if(!store.edit().putStringSet("ids",ids-id).commit())return@synchronized DeliveryPolicy.Outcome.DROP
+    // Early or very stale deliveries are not shown; moderately late at-time alerts are shown as delayed (audit M1).
+    DeliveryPolicy.classify(age)
   }
   fun replace(input:String):String = synchronized(lock) {
     cancel()

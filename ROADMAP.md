@@ -14,7 +14,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## In progress
 
-- 🟨 v22: fresh GPS, reliable Qibla, travel-zone prompts (`chatgpt/salah-v22-gps`, PR #2)
+- ✅ v22: fresh GPS, reliable Qibla, travel-zone prompts (ChatGPT, PR #2/#6). Production approval pending.
+- 🟨 v23: admin settings, App settings, M1, M6, M8, L1 (`claude/v23-admin-settings`). Release runbook: `docs/RELEASE-v23.md`
 
 ## Phase 1: Foundations (no effect on users)
 
@@ -22,11 +23,11 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ **H5** Split the app into source files with one build that reproduces the current release byte-for-byte, then remove dead code (`startQibla`, `openZones`, the `paint`/`tick` wrappers)
 - ⬜ **L4** Retire version-suffixed file names once H5 is done
 - ⬜ **M4** Complete the Tamil and Sinhala translations (web sheets and Android notifications) and add a missing-key test
-- ⬜ **L1** Fix the staff-function nonce (`replaceAll("-", "")`)
+- 🟨 **L1** Staff nonce fixed in the repo (ships with v23)
 
 ## Phase 2: Reliable reminders
 
-- ⬜ **M1** Android: show late alarms instead of dropping those more than 90 s late
+- 🟨 **M1** Android late alarms shown as delayed, up to 10 minutes (v23, in CI)
 - ⬜ **M2** Android: refresh the plan daily, and warn before reminders run out
 - ⬜ **M3** Android: version migration and an upgrade test (keeps reminders)
 - ⛔ **H2** Android release signing, device test checklist, internal Play test *(needs the owner's keystore, Play account and a test phone)*
@@ -36,14 +37,16 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ⬜ **H1** Web Push reminders for confirmed times
 - ⬜ **M5** Move the Vercel function to an Asian region and cache the large data (measure from Sri Lanka first)
-- ⬜ **M6** Make offline mode work on a custom domain
+- 🟨 **M6** Offline mode on any HTTPS host (v23)
 - ⬜ **H6** Yearly ACJU timetable pipeline, with 2028 data ready by Q4 2027
-- ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup
+- ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup (User-Agent updated in v23)
 - ⬜ **M9** Review the location disclosure for halal "nearby" search
+
+- ⬜ Fix `test-browser-v22.py` (`live is not defined`) or retire it in favour of `test-browser-v23.py`
 
 ## Waiting on the owner or outside parties
 
-- ⛔ **M7** Staff onboarding (two accounts with MFA) and catalogue content, or hide Discover until it has content
+- ⛔ **M7** Staff onboarding (two accounts with MFA) and catalogue content. v23 adds an admin switch to hide Discover meanwhile
 - ⛔ HAC halal certification feed *(HAC authorization; see `HAC_FEED_HANDOFF.md`)*
 - ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
 - ⛔ iOS app *(owner decision)*

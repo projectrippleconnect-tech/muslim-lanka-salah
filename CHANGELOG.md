@@ -4,6 +4,18 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v23 candidate** (built on v22; production is still v21):
+
+- **Admin controls** (staff portal → App settings; administrators with MFA only, every change audited):
+  - an announcement banner in English, Tamil and Sinhala, with an "important" style and an optional expiry date
+  - a Hijri date on/off switch and a default day offset (−2 to +2) to match ACJU moon sighting
+  - a switch to show or hide the Discover tab
+- **New App settings screen** (More → App settings): show or hide the Hijri date, adjust it by up to two days, and use 24-hour time.
+- Offline mode now works on any HTTPS host, including a future custom domain (audit M6).
+- Android: alarms the phone delivers up to 10 minutes late now show as delayed instead of being dropped; recorded Adhan plays only for on-time alerts (audit M1).
+- Fixed the staff portal nonce bug (audit L1); updated the Open Food Facts User-Agent (audit M8).
+- Fixed a hidden-element bug: buttons with `hidden` could still show because of `display:flex` styling.
+
 - v22 candidate: reject stale or invalid location fixes, re-request location when returning to the app, and prevent misleading Qibla illumination when GPS or compass quality is inadequate.
 - Suggest a new ACJU prayer zone when the device moves, without silently changing a confirmed timetable.
 - Offline worker v5 and updated Android debug candidate; production deployment pending owner approval.
