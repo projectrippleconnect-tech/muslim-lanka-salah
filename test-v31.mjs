@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
 const html = fs.readFileSync('live-v31.html', 'utf8'), mjs = fs.readFileSync('live-v31.mjs', 'utf8');
-const ts = fs.readFileSync('release/index.ts', 'utf8');
+const ts = fs.existsSync('release/index-v31.ts') ? fs.readFileSync('release/index-v31.ts', 'utf8') : fs.readFileSync('release/index.ts', 'utf8');  // after v31 ships, check its own copy
 
 const pick = name => { const m = mjs.match(new RegExp('function ' + name + '\\([\\s\\S]*?\\n(?=function |var |\\S)')); assert.ok(m, name); return m[0]; };
 const raw = vm.runInNewContext('var FJ_LENS=[7,30,40,100,365,0];' + ['fjDateOk', 'fjClean', 'fjShift', 'fjStats'].map(pick).join('\n') + ';({fjClean,fjShift,fjStats,fjDateOk})', { Object, Array, Date, Number, JSON, Math, String });
