@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/record-v35`: v36 deployed to production
+
+- **Owner approved in chat** ("I approve merging PR #40 and deploying v36 to production"). CI on PR #40 was all green; PR #40 merged (`447e697`).
+- `Deploy production` run 47681930788 (v29–v36 checks) → `muslim-lanka-web` **version 36**, byte-identical to `release/index.ts` (sha256 `09c27381…`).
+- Not checked in the live browser: the slider only shows with location, and the test browser has none. The slider is covered by `test-browser-v36.py` (20).
+- Rollback: `release/index-v35.ts`.
+
 ## 2026-12-06 · Claude · `claude/radius-slider`: v36 Nearby radius slider
 
 - **Owner request (screenshot of v35):** use a slider for the radius instead of the 5/10/25/50 km buttons, which wrapped onto two lines on the owner's phone.
@@ -14,6 +21,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
   - EN/TA/SI. Nothing else changed; no server or database change.
 - `test-v35.mjs` now checks against `release/index-v35.ts`. CI, regression, mobile build and deploy checks use v36.
 - **Tests:** `test-v36.mjs` 8, `test-browser-v36.py` 20 (one slider, 1–50 step 1; label and slider on one line, 36px+ tall; at one glance; drag to 1 and 50 km; keyboard; screen-reader text; remembered; a v35 25 km choice carries over; hidden without location and while searching; TA/SI; 320/360/412 widths; no data sent; no JS errors). All web CI steps run locally; browser v35/v34/v29 and mobile 5. Not deployed.
+
+## 2026-12-06 · Claude · `claude/record-v35`: v35 deployed to production
+
+- **Owner approved in chat** ("I approve merging PR #36 and deploying v35 to production").
+- First CI run on PR #36 failed: `test-v34.mjs` required the mobile build to read `live-v34.html`, and v35 moved it to `live-v35.html`. The check now accepts any later build; every web CI step was re-run locally, and the second CI run was all green.
+- PR #36 merged (`acd4466`). `Deploy production` run 47679027856 (v29–v35 checks) → `muslim-lanka-web` **version 35**, byte-identical to `release/index.ts` (sha256 `fe3dcdb8…`).
+- **Live check** (500×900, no location in the test browser): the three small tiles sit in one row; the status reads "Turn on location to see mosques near you, or search by name."; the search hint is "Search mosques by name"; there is no update button; the credit line ends "mapped places, not the official register". With location, the radius buttons and "{n} mosques within {r} km" were checked in `test-browser-v35.py`.
+- Stage was not deployed for v35 (owner approved production directly). Rollback: `release/index-v34.ts`.
 
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 
