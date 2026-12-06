@@ -4,6 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+- **Faster in Sri Lanka:** the Vercel proxy now runs in Seoul (`icn1`), next to the Supabase database, instead of Washington DC (`iad1`). Requests no longer cross the Pacific twice. Live since 2026-12-06 (deployment `dpl_2e4sytBFqN1xrvFNFDnHVydMrMAB`, a redeploy of the same bridge code).
 - Mobile app (`mobile/`, Capacitor) builds in CI for Android and iOS; not yet in the stores (owner accounts pending).
 
 ## v24 · 2026-12-06 (live)
