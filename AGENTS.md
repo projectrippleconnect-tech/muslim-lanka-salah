@@ -5,9 +5,9 @@ These rules apply to Claude Code, OpenAI Codex, ChatGPT and any human contributo
 ## 1. Golden rules
 
 1. **Continue the existing app. Never rebuild it.** v21 is the baseline. Preserve every completed feature unless the owner approves removing it.
-2. **Never push to `main`.** Work on your own branch and open a pull request.
+2. **`main` changes only through a pull request.** Work on your own branch and open a PR. The owner merges it, or an agent merges it after the owner approves that merge in writing in the current conversation (owner decision, 2026-12-06).
 3. **Never overwrite another agent's branch.** If you need their work, branch from theirs or ask in the PR.
-4. **Production changes need the owner's explicit written approval.** This covers the Vercel production deployment, the Supabase Edge Function `muslim-lanka-web`, and any production database change.
+4. **Production changes need the owner's explicit written approval.** This covers the Vercel production deployment, the Supabase Edge Functions, and any production database change. Once the owner approves a specific change in the current conversation, an agent may deploy or apply it itself (for example through `.github/workflows/deploy-stage.yml`), then records it in `DEVELOPMENT_LOG.md` and `CHANGELOG.md`.
 5. **The production database is read-only for agents** until the owner says otherwise. Schema changes go through a migration file in a PR and are applied only after approval.
 6. **No secrets in the repo, chat or logs.** Keys live in Supabase and Vercel environment settings. Never commit `.env` files, keystores or service-role keys.
 7. **Don't overclaim.** Never say a feature is "official", "live", "verified" or "real-time" unless it truly is. This applies above all to prayer times, halal status and mosque coverage, and follows v21's existing honesty rules.
@@ -34,7 +34,7 @@ Every PR must:
 - add an entry to `DEVELOPMENT_LOG.md`, plus `CHANGELOG.md` under *Unreleased* if users will notice the change
 - name its author agent in the title, e.g. `[claude] Fix Qibla stale-heading check`
 
-Another agent or the owner reviews it before merge. The owner merges.
+Another agent or the owner reviews it before merge. The owner merges, or approves an agent to merge (rule 2).
 
 ## 4. Testing and staging
 

@@ -15,7 +15,9 @@ Logos, certificate images and HAC's own text are not copied.
 
 ## How the job works
 
-`.github/workflows/hac-sync.yml` runs `scripts/hac-sync/sync.mjs` every night at 02:45 Colombo time. You can also run it by hand from GitHub → Actions → "HAC directory sync" → Run workflow.
+The nightly job runs **inside Supabase**: `pg_cron` (job `hac-directory-sync`, migration `20261206080958_hac_sync_schedule.sql`) calls the Edge Function `muslim-lanka-hac-sync` every night at 02:45 Colombo time. The function gets the database key from Supabase itself, so no secret is stored anywhere else. It runs at most once every 20 hours, whoever calls it. To run it by hand after 20 hours, open `https://tkcgbjttebqqgwdmzzhm.supabase.co/functions/v1/muslim-lanka-hac-sync`.
+
+The function is generated from the same tested code as the GitHub job (`node scripts/hac-sync/build-edge.mjs`; `test-hac-edge.mjs` fails if it's out of date). It's deployed by pushing to `claude/deploy-hac-sync`. `.github/workflows/hac-sync.yml` is now a manual backup, and the place to run `HAC_DISCOVERY=list`, which takes too long for an Edge Function.
 
 1. It reads the brand slugs in `data/hac/brand-slugs.txt`.
 2. It fetches each brand page, waiting 2.5 seconds between requests and identifying itself with a contact URL. Brand pages are allowed by HAC's `robots.txt`.
@@ -32,7 +34,11 @@ HAC's brand lists (A–Z, categories, cancelled brands) are filled in by a reque
 
 Either way, the job uses at most one request every 2.5 seconds, once a night.
 
-## Setup (one time, by the owner)
+## Setup
+
+Done on 2026-12-06: migration applied, sync function deployed, nightly schedule on, first sync accepted (4 brands, 107 outlets). The steps below are only needed for the GitHub backup job.
+
+### GitHub backup job (optional)
 
 1. ✅ **Migration applied 2026-12-06** (`supabase/migrations/20261206071551_hac_directory.sql`, owner approved). It creates `hac_brands`, `hac_outlets`, `hac_changes`, `hac_sync_runs`, `hac_ingest` (service role only) and `hac_directory_public` (read-only for the app). It's tested by `scripts/db-test.sh` (39 checks).
 2. **GitHub → Settings → Secrets and variables → Actions:**

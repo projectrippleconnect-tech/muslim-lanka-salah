@@ -53,7 +53,7 @@ Android ──► native-v21/  (WebView loads bundled assets/salah.html; Kotlin 
 | `mosque-snapshot-v20.json`, `extract-mosques-v20.py`, `nearby-v20.js` | OSM mosque directory (535 places) |
 | `build-v20.py`, `build-v21.py`, `build-native-v21.py` | Build steps that patch the previous release into the next |
 | `test-*.cjs`, `test-*.mjs`, `bridge-v20/test.mjs` | Test suites |
-| `HAC_FEED_HANDOFF.md`, `docs/HAC-SYNC.md` | HAC directory: nightly mirror of hac.lk (`scripts/hac-sync/`, `.github/workflows/hac-sync.yml`) |
+| `HAC_FEED_HANDOFF.md`, `docs/HAC-SYNC.md` | HAC directory: nightly mirror of hac.lk (`scripts/hac-sync/`, Supabase function `muslim-lanka-hac-sync` + pg_cron) |
 | `supabase/` | Exported migrations, schema snapshot and the staff/sources Edge Functions (see `supabase/README.md`) |
 | `docs/AUDIT-v21.md` | Technical audit of v21 |
 
@@ -70,6 +70,7 @@ node bridge-v20/test.mjs
 node test-native-bridge-v21.cjs
 node test-supabase-v21.mjs
 node test-hac-sync.mjs      # v29 HAC parser and nightly job
+node test-hac-edge.mjs      # v29 Supabase-hosted sync function
 node test-v29.mjs           # v29 ?api=hac endpoint
 python3 test-browser-v29.py # v29 Discover tab (needs Playwright + Chrome)
 ```

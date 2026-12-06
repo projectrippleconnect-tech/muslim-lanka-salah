@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Database | `supabase/migrations/20261206071551_hac_directory.sql` | project `tkcgbjttebqqgwdmzzhm` | ✅ applied 2026-12-06 (owner approved; server md5 = file md5 `331fb903…`) |
 | Web app + API | `release/index.ts` (v29, PR #22, branch `claude/v29-discover-hac`) | Edge Function `muslim-lanka-combined-stage` | ✅ function version 25, deployed 2026-12-06 by `deploy-stage.yml` |
-| Nightly sync | `.github/workflows/hac-sync.yml` | GitHub Actions | ⬜ needs `SUPABASE_URL` (variable) and `SUPABASE_SERVICE_ROLE_KEY` (secret), plus a merge to `main` for the schedule |
+| Nightly sync | `supabase/functions/muslim-lanka-hac-sync` + `20261206080958_hac_sync_schedule.sql` | Supabase (Edge Function + pg_cron, 02:45 Colombo) | ✅ deployed 2026-12-06; first sync accepted (4 brands, 107 outlets) |
 | Bridge | unchanged (v11) | Vercel | no change |
 | Production | `release/index.ts` | `muslim-lanka-web` | ⬜ needs the owner's written approval after stage checks |
 
@@ -24,7 +24,7 @@ Checks on stage:
 3. `?api=settings`, `?api=status`, `?api=mosques` and `?api=mosque-photo` behave as on v28.
 4. After the first sync (step 2): searching "burger" shows Burger King with 24 outlets. "Restaurants near me" lists outlets nearest first.
 
-## 2. First sync (owner)
+## 2. First sync (done 2026-12-06, from Supabase; GitHub variant below is optional)
 
 GitHub → Settings → Secrets and variables → Actions: variable `SUPABASE_URL=https://tkcgbjttebqqgwdmzzhm.supabase.co` and secret `SUPABASE_SERVICE_ROLE_KEY`. Then Actions → "HAC directory sync" → Run workflow. On the PR branch this needs the workflow on `main`, so it runs after the merge. The run summary should say "Sent to Supabase: accepted". Optional: `HAC_DISCOVERY=list` (see `docs/HAC-SYNC.md`).
 

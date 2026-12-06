@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v29 candidate (needs the HAC migration applied and the sync secrets set; see `docs/HAC-SYNC.md`):**
+**v29 candidate (on stage 2026-12-06 with the live HAC mirror; production pending owner approval):**
 
 - **Three tabs instead of four.** More is merged into Discover. The bottom bar is now Today, Nearby and Discover. Discover shows the halal directory first and "Your space" (reminders, timetable, Friday, language, app settings, stop using location) below it.
 - **Discover works.** It runs on a nightly copy of the public HAC website (hac.lk):
