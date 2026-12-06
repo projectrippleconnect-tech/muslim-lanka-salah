@@ -23,6 +23,8 @@ jobs:
       - run: node test-v25.mjs
       - run: node test-v26.mjs
       - run: node test-v27.mjs
+      - run: node test-v29.mjs
+      - run: node test-hac-sync.mjs
       - run: scripts/regression.sh
       - run: cd mobile && node scripts/build-www.mjs && node scripts/test-www.mjs
       - run: node test-live-v21.cjs
@@ -113,3 +115,5 @@ jobs:
       - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v28.html python test-browser-v27.py
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v28.py
       - run: cd mobile && node scripts/build-www.mjs && CHROMIUM_PATH="$(which google-chrome)" python scripts/test-www-browser.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v29.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v29.html python test-browser-v27.py

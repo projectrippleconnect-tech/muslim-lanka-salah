@@ -1,3 +1,9 @@
+# HAC data: status
+
+> **Update 2026-12-06 (owner decision):** the source is the public HAC website itself, mirrored nightly. See [`docs/HAC-SYNC.md`](docs/HAC-SYNC.md). The authorization request below was never sent; it stays here in case the owner later wants an official feed (it would replace the mirror and lift the robots.txt question).
+>
+> HAC's addresses moved: use `https://www.hac.lk/en/...` (the old `vn1.hac.lk` "suspended" pages are now "cancelled-brands" and "cancelled-companies").
+
 # HAC live feed – authorization and integration handoff
 Assumption: user said HSE; we have interpreted that as the Halal Assessment Council (HAC) of Sri Lanka, because Muslim Lanka Discover already uses HAC's official certification directory. If HSE is a different provider, clarify its exact organization and feed.
 

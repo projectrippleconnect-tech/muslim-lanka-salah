@@ -18,6 +18,8 @@ Not exported here:
 
 Both are about 600 KB and weren't downloaded again.
 
+**Not applied yet:** `migrations/20261206130000_hac_directory.sql` (v29 HAC directory mirror; tested by `scripts/db-test.sh`). Apply only with the owner's approval; see `docs/HAC-SYNC.md`.
+
 ## Important limits
 
 1. **The migrations can't rebuild the database by themselves.** The base catalog schema (`catalog_*`, `staff_members`, `submission_*`, `directory_entries`, `private.intake_keys`, `catalog_save`, triggers and so on) was created outside the migration history. The migrations assume it already exists. Use the schema snapshot as the reference.

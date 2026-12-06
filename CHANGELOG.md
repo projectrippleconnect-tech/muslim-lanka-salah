@@ -4,6 +4,17 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v29 candidate (needs the HAC migration applied and the sync secrets set; see `docs/HAC-SYNC.md`):**
+
+- **Three tabs instead of four.** More is merged into Discover. The bottom bar is now Today, Nearby and Discover. Discover shows the halal directory first and "Your space" (reminders, timetable, Friday, language, app settings, stop using location) below it.
+- **Discover works.** It runs on a nightly copy of the public HAC website (hac.lk):
+  - Search by brand, company or barcode.
+  - **Scan a product** with the camera, where the phone supports barcode reading. The product is identified with Open Food Facts and its brand is matched to HAC, clearly labelled as a brand-name match.
+  - **Restaurants near me** lists outlets of HAC-certified restaurants, nearest first, with directions. Distances are worked out on the phone.
+  - **Local alternative** lists other HAC-certified brands in the same HAC category.
+  - Cancelled brands, excluded items (such as soft drinks at Burger King), recent HAC changes and the date of the last update are shown. Not being listed is never shown as "not halal".
+- HAC links now point to www.hac.lk; HAC renamed its "suspended" pages to "cancelled".
+
 **Phone app (next store build):**
 
 - **Android 12 and later: on-time reminders.** If the phone blocks exact alarms (the default for new installs on Android 14+), the reminder card now says reminders may arrive a few minutes late and shows an **Allow exact alarms** button that opens the right system setting. Once allowed, reminders are rescheduled automatically. iOS is unaffected. The Tamil and Sinhala wording should be checked by a native speaker.

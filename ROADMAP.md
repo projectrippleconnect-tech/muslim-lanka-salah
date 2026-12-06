@@ -35,6 +35,11 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ App icons and store screenshots; serve the privacy policy at a public URL
 - ✅ **H3** ACJU times apply automatically (live in v24)
 
+## Discover and halal directory
+
+- 🟨 v29: More merged into Discover; HAC directory mirror (nightly), search, scan, restaurants near me, alternatives (`claude/v29-discover-hac`). ⛔ Owner: apply the migration, add `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` to GitHub Actions, decide on `HAC_DISCOVERY=list` (`docs/HAC-SYNC.md`)
+- ⬜ If HAC ever offers an official feed, replace the mirror with it (`HAC_FEED_HANDOFF.md`)
+
 ## Phase 3: Reach and speed
 
 - ⬜ **H1** Web Push reminders for confirmed times

@@ -24,9 +24,10 @@ function makeApp(platform, permission = 'granted', exact = 'granted') {
 }
 const at = Date.parse('2027-01-10T00:00:00+05:30');
 
-await test('native build is detected and Discover/SW patches are present', () => {
+await test('native build is detected; Discover reads the production API; SW patch present', () => {
   const { t } = makeApp('android'); assert.equal(t.ML_NATIVE, true);
-  assert.ok(html.includes("mlRemote.discover.enabled&&!ML_NATIVE") && html.includes('if(ML_NATIVE){offlineReady=true}'));
+  assert.ok(!html.includes("mlRemote.discover.enabled&&!ML_NATIVE") && html.includes('if(ML_NATIVE){offlineReady=true}'));
+  assert.ok(html.includes("(ML_NATIVE?ML_API:'')+'?api=hac'") && html.includes("(ML_NATIVE?ML_API:'')+'?api=lookup'"));
   assert.ok(html.includes("(ML_NATIVE?ML_API:'')+'?api=settings'"));
 });
 await test('Android: 14-day rolling plan from ACJU times, unique ids, all in the future', () => {

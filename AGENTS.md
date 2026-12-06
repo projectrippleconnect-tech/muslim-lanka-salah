@@ -69,5 +69,5 @@ Another agent or the owner reviews it before merge. The owner merges.
 - **Qibla:** the alignment glow appears only with a real location and a fresh, good-quality heading.
 - **Location:** never send GPS coordinates to any server.
 - **Mosques:** the dated OSM snapshot with ODbL attribution. Never call it complete, official or real-time.
-- **Halal (HAC):** no automated feed until HAC authorizes one (see `HAC_FEED_HANDOFF.md`). Never mark anything certified without evidence.
+- **Halal (HAC):** the owner decided on 2026-12-06 to mirror the public HAC website (hac.lk) nightly; see `docs/HAC-SYNC.md`. Copy facts only, never logos or HAC's text; link every entry back to HAC; show "certified" only when HAC's page says so; never present absence from the list as "not halal". Calling HAC's `/api/` listing is off unless the owner sets `HAC_DISCOVERY=list`.
 - **Audio:** never bundle copyrighted Adhan recordings. Only a recording the user supplies, played locally.

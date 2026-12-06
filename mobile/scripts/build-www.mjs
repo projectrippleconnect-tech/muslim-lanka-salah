@@ -4,13 +4,13 @@
 //     with the app closed. Rolling window: 14 days on Android, 6 days on iOS (iOS allows 64 pending).
 //     A final notice asks the user to open the app before the window runs out.
 //  2. Live settings and the mosque directory are read from the production API (CORS: *).
+//  3. The service worker is skipped (the app is bundled, so it already works offline).
 //  4. Android 12+: if the phone blocks exact alarms (default for new installs on Android 14+),
 //     the reminder card says reminders may be late and offers a button to the system setting.
-//  3. Discover is hidden (that site cannot be embedded) and the service worker is skipped
-//     (the app is bundled, so it already works offline).
+//  5. v29: Discover (HAC directory) reads ?api=hac and ?api=lookup from the production API too.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
-const source = process.env.APP_HTML || path.join(root, 'live-v28.html');
+const source = process.env.APP_HTML || path.join(root, 'live-v29.html');
 let h = fs.readFileSync(source, 'utf8');
 const swap = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`anchor x${n}: ${a.slice(0, 80)}`); h = h.replace(a, () => b); };
 const API = 'https://muslim-lanka-live.vercel.app/';
@@ -34,7 +34,8 @@ swap("$('alertDot').classList.toggle('good',confirmed&&permitted);$('alertStatus
   "const okN=ML_NATIVE?nativePermitted:permitted;$('alertDot').classList.toggle('good',confirmed&&okN);$('alertStatus').textContent=!state.zoneConfirmed?u('chooseZoneFirst'):!confirmed?u('noAlarm'):ML_NATIVE?(okN?(nativeExact?nw('on'):nw('exact')):nw('off')):permitted?u('webAlerts'):u('notificationsOff');if(ML_NATIVE)paintExact(Boolean(state.zoneConfirmed&&confirmed&&okN&&!nativeExact));");
 swap("fetch('?api=settings'", "fetch((ML_NATIVE?ML_API:'')+'?api=settings'");
 swap("fetch('?api=mosques'", "fetch((ML_NATIVE?ML_API:'')+'?api=mosques'");
-swap("const on=mlRemote.discover.enabled;", "const on=mlRemote.discover.enabled&&!ML_NATIVE;");
+swap("fetch('?api=hac'", "fetch((ML_NATIVE?ML_API:'')+'?api=hac'");
+swap("fetch('?api=lookup'", "fetch((ML_NATIVE?ML_API:'')+'?api=lookup'");
 swap("if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){",
   "if(ML_NATIVE){offlineReady=true}else if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){");
 // Location-pause flag and Android-WebView hooks keep working; remote fetches above are the only network use.
