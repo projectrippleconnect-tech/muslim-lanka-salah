@@ -4,6 +4,19 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
+
+- **Owner request (screenshots):** the Nearby mosques / Qibla bearing / Halal places cards should be small so everything shows at one glance; remove "Update map directory"; replace the long "Saved island-wide map directory · 535 · 2026-12-04 … within 25 km" text with something simple; have a radius.
+- **v35** (`build-v35.py` over `release/index-v34.ts`):
+  - Nearby header tightened; the three cards are one row of small tiles (icon + name; the subtitles and arrows are hidden).
+  - The "Update map directory" button is removed. The directory still refreshes quietly through the existing `loadMosques()`, as before.
+  - The status is one line: "{n} mosques within {r} km" (or "Nearest 25…"), "Turn on location to see mosques near you, or search by name.", or "No mosque found with that name."
+  - Radius buttons 5/10/25/50 km, default 10, saved on the phone as `ml.mosqueRadius`; up to the nearest 25 are listed.
+  - "Mapped places, not the official register" moved into the small OpenStreetMap credit line. The search hint is now "Search mosques by name". EN/TA/SI.
+  - No server or database change.
+- `test-live-v22.cjs` now sets the 25 km radius its old check expects. `test-nearby-v22.cjs` checks v22's status wording, which the owner asked to remove, so it now runs only on `live-v22.mjs` and not in the regression run against the newest build; `test-v35.mjs` covers the same behaviour. `test-v34.mjs` checks against `release/index-v34.ts`. CI, regression, mobile build and deploy checks use v35.
+- **Tests:** `test-v35.mjs` 11, `test-browser-v35.py` 24 (one row of tiles under 80px; tiles, status, search, radius and the first mosques above the bottom bar at 390×844; no update button; short status; radius filters and is remembered; capped at 25; search message; no location; TA/SI; 320×568, 360×640, 412×915; no data sent; no JS errors). Browser v34 (78), v29 (60) and the zone picker on v35, regression, unit v22/v30–v35, mobile 11 + 5. Not deployed.
+
 ## 2026-12-06 · Claude · `claude/record-v34`: v34 deployed to stage and production
 
 - **Stage:** `claude/stage-deploy` → `Deploy stage` run 47673134149 → `muslim-lanka-combined-stage` **version 32**, byte-identical to `release/index.ts` (sha256 `2ca8decc…`). Stage redirects browsers to live, so screens were checked in headless Chrome (`test-browser-v34.py` 78).

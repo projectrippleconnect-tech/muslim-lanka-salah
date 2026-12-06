@@ -2,7 +2,7 @@
 // statistics, backup validation, reminders). Browser behaviour is covered by test-browser-v34.py.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
-const html = fs.readFileSync('live-v34.html', 'utf8'), mjs = fs.readFileSync('live-v34.mjs', 'utf8'), ts = fs.readFileSync('release/index.ts', 'utf8');
+const html = fs.readFileSync('live-v34.html', 'utf8'), mjs = fs.readFileSync('live-v34.mjs', 'utf8'), ts = fs.readFileSync(fs.existsSync('release/index-v34.ts') ? 'release/index-v34.ts' : 'release/index.ts', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
 const STR = JSON.parse(fs.readFileSync('v34/strings.json', 'utf8'));
 
@@ -48,7 +48,7 @@ test('no verses, hadith or promised rewards in the tracker text', () => {
 });
 test('Android bridge schedules the extra Fajr reminders with their own wording', () => {
   const b = fs.readFileSync('mobile/scripts/build-www.mjs', 'utf8');
-  assert.ok(b.includes("live-v34.html") && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
+  assert.ok(/live-v(3[4-9]|[4-9]\d)\.html/.test(b) && b.includes("fjNativeEvents(d)") && b.includes('title:ev.title||') && b.includes('body:ev.body||'));
 });
 
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a === undefined ? null : a)), JSON.parse(JSON.stringify(b === undefined ? null : b)), m);
