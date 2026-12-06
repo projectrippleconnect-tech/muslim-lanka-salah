@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/my-fajr-phase1`: v30 My Fajr (Rijal Al-Fajr phase 1)
+
+- **Owner decision:** build Rijal Al-Fajr in phases, simplicity first (plan: `docs/RIJAL-AL-FAJR.md`). Phase 1 is personal and login-free.
+- **v30** (`build-v30.py` over `release/index-v29.ts`, the rollback copy): a "My Fajr" card at the end of Today, under the prayer times (nothing above it moved). "Did you pray Fajr today?" At masjid / At home (one tap, Undo), streak and total, 7/30/40 day challenges counted as days prayed since the start (a missed day never erases progress), a gentle missed-day line, "Fajr reminder" opens the existing reminder settings. Saved on the phone only (`ml.fajr.v1`, sanitised on read); no fetch anywhere in the module. EN/TA/SI. An earlier draft put the card above the prayer table; it pushed prayer times below the fold, so it moved.
+- **Owner switch:** client `mlRemote.fajr` (default on) and server `?api=settings` → `fajr:{enabled}` (missing row = on). Migration `20261207000000_app_settings_fajr_switch.sql` adds the key and validation. **Not applied; needs owner approval.** v30 works without it.
+- Version-pinned tests adjusted the way earlier releases did: `test-v23.mjs` ignores the new `fajr` block; `test-v29.mjs` compares its rollback check against `release/index-v29.ts` once v30 exists. CI, `scripts/regression.sh`, the mobile build and `mobile.yml` now default to v30.
+- **Tests:** `test-v30.mjs` 13 (switch, exact rollback diff, card position, no network in the module, strings, counting rules incl. leap days and a wrong phone clock), `test-browser-v30.py` 33 (one tap, undo, reload, challenges, missed day, completion, broken storage, reminder link, EN/TA/SI, no request carries Fajr data, owner switch, 320×568 screen, no JS errors), `test-browser-v29/27/26/25.py` on v30 (60/14/14/11), regression on v30, all CI unit suites, mobile 11 + browser 5, DB `scripts/db-test.sh` on Postgres 16 (28/28 incl. 4 new fajr checks, HAC 39/39). Tamil and Sinhala wording should be checked by a native speaker. Not deployed.
+
 ## 2026-12-06 · Claude · `claude/hac-full-list`: HAC full list, then production
 
 - **Owner decision: mirror HAC's full list and deploy.** The listing (`POST /api/get-brand-search-data`) needs numeric `type`, `letter`, `key_word` and `status` (2 = cancelled) fields, found in HAC's own page script. One reply already carries name, status (1 certified, 3 cancelled), categories, excluded items, outlets with coordinates and company records, so no brand page is fetched. `listingItemToBrand` keeps company names only (no emails or phones).

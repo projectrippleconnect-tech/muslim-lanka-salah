@@ -58,6 +58,13 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - 🟨 v26: real mosque photos via Google Places (built; migration, bridge and web deploy pending)
 
+## Rijal Al-Fajr (plan: `docs/RIJAL-AL-FAJR.md`)
+
+- 🟨 Phase 1, My Fajr: personal, login-free, on the phone only. v30 built and tested (`claude/my-fajr-phase1`). ⛔ Owner: approve stage, the `fajr` switch migration, then production; recruit about 100 testers
+- ⬜ Phase 2, My Masjid: follow masjids, announcements, Jama'ah times; admin with three buttons; optional accounts
+- ⬜ Phase 3, Masjid Fajr pilot (5–10 masjids): one-button sessions, rotating code, parent-assisted children
+- ⬜ Phase 4, small rewards (after scholar and legal review)
+
 ## Waiting on the owner or outside parties
 
 - ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app

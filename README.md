@@ -73,6 +73,8 @@ node test-hac-sync.mjs      # v29 HAC parser and nightly job
 node test-hac-edge.mjs      # v29 Supabase-hosted sync function
 node test-v29.mjs           # v29 ?api=hac endpoint
 python3 test-browser-v29.py # v29 Discover tab (needs Playwright + Chrome)
+node test-v30.mjs           # v30 My Fajr: switch and counting rules
+python3 test-browser-v30.py # v30 My Fajr card (needs Playwright + Chrome)
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.
