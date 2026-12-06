@@ -49,7 +49,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ⬜ Clear the advisor warning on `settings_save` (switch to invoker + RLS update policy), cosmetic
 
-- 🟨 v25: mosque map, thumbnails, turn-by-turn navigation (built; deploy + `MAPTILER_KEY` pending)
+- ✅ v25 **live**: mosque map, thumbnails, turn-by-turn navigation
 
 ## Waiting on the owner or outside parties
 
@@ -58,4 +58,3 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
 - ⛔ iOS app *(owner decision)*
 - ⛔ Staging previews: link Vercel to GitHub only with production auto-deploy turned off *(owner approval)*
-- ⛔ MapTiler account and the `MAPTILER_KEY` Supabase secret (`docs/MAPS-SETUP.md`)

@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/release-v25`: v25 live with maps
+
+- Claude deployed Vercel bridge v9 (CSP allows MapTiler images); the deployed files are SHA-1 identical to the repo. The owner created a MapTiler key (origins: `muslim-lanka-live.vercel.app`, `localhost`) and set the `MAPTILER_KEY` secret in the dashboard (the MCP secure prompt was paused by Supabase). ChatGPT deployed stage v25 (function v18/19) and then production (function v25).
+- Production checks: `?api=settings` returns `maps.enabled: true`; status operational; no Vercel runtime errors. The map key is public by design (it loads images in the browser) and is restricted by allowed origins.
+- Note: saving a secret bumps every function's version number without changing its source. Check `updated_at`/entrypoint, not only the version.
+
 ## 2026-12-06 · Claude · `claude/v25-mosque-maps`
 
 - Owner request: mosque thumbnails, direct navigation and a map; owner chose MapTiler.

@@ -4,7 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v25 candidate:**
+- Nothing yet.
+
+## v25 · 2026-12-06 (live)
+
+Production: `muslim-lanka-web` **function version 25** (app v25, commit `3306b93`), stage v19, Vercel bridge v9 (`dpl_3ksQ5yCtdqdFBwahojWpvBmUY5St`, Seoul). MapTiler enabled through the `MAPTILER_KEY` secret. Rollback: `release/index-v24.ts`.
+
 
 - **Mosques: turn-by-turn navigation.** The arrow opens Google Maps straight into navigation (walking within 1.5 km, otherwise driving). Only the destination is sent.
 - **Mosque map and thumbnails** (MapTiler): a small map preview beside each mosque, and a **Show map** view with drag, zoom and pins. Tap a pin for "Start navigation". Turns on when the owner adds the `MAPTILER_KEY` secret (`docs/MAPS-SETUP.md`); until then the app shows mosque icons.
