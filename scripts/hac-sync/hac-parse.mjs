@@ -125,3 +125,48 @@ export function parseListingPage(obj) {
 export function canon(s) {
   return String(s ?? '').normalize('NFKC').toLowerCase().replace(/\(items excluded\)/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
 }
+
+// One brand from HAC's listing response (POST /api/get-brand-search-data), as seen on 2026-12-06:
+// { name, permalink, status (1 certified, 3 suspended/cancelled), suspended_message, excludes (HTML list),
+//   brand_categories: [{ category, permalink, category_types: [{ type_name }], parent }],
+//   locations: [{ name, location, lat, lng }], company: {...} }. Facts only; no images, no HAC text.
+function htmlItems(s) {
+  const raw = String(s ?? '');
+  const lis = [...raw.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(m => cleanText(m[1], 80));
+  const list = lis.length ? lis : cleanText(raw, 400).split(/\s*(?:,|;)\s*/);
+  return list.filter(Boolean).slice(0, 30).map(x => x.slice(0, 80));
+}
+export function listingItemToBrand(x) {
+  if (!x || typeof x !== 'object') return null;
+  const slug = normSlug(x.permalink);
+  const name = cleanText(x.name ?? '', 160);
+  if (!slug || !name) return null;
+  const st = Number(x.status);
+  const status = st === 1 ? 'certified' : st === 3 ? 'cancelled' : 'unknown';
+  const categories = [], seen = new Set();
+  const addCat = (c, typeName) => {
+    const s = normSlug(c?.permalink); const type = String(typeName || '').toLowerCase();
+    if (!s || !['consumer', 'industrial'].includes(type) || seen.has(type + '/' + s)) return;
+    seen.add(type + '/' + s); categories.push({ type, slug: s, name: cleanText(c.category ?? '', 80) });
+  };
+  for (const c of Array.isArray(x.brand_categories) ? x.brand_categories : []) {
+    const types = (Array.isArray(c?.category_types) ? c.category_types : []).map(t => t?.type_name).filter(Boolean);
+    for (const t of types.length ? types : ['consumer']) { addCat(c, t); if (c?.parent) addCat(c.parent, t); }
+  }
+  const outlets = [];
+  for (const l of Array.isArray(x.locations) ? x.locations : []) {
+    const n = cleanText(l?.name ?? '', 160); if (!n) continue;
+    let lat = Number(l?.lat), lng = Number(l?.lng);
+    if (!(Number.isFinite(lat) && Number.isFinite(lng) && lat >= 5.5 && lat <= 10.2 && lng >= 79.3 && lng <= 82.2)) { lat = null; lng = null; }
+    else { lat = Math.round(lat * 1e6) / 1e6; lng = Math.round(lng * 1e6) / 1e6; }
+    outlets.push({ name: n, address: cleanText(l?.location ?? l?.address ?? '', 240), lat, lng });
+    if (outlets.length >= 500) break;
+  }
+  const c = x.company;
+  const company = cleanText(typeof c === 'string' ? c : c && typeof c === 'object' ? (c.company_name ?? c.name ?? c.title ?? '') : (x.company_name ?? ''), 200);
+  return {
+    slug, name, company, status, status_text: status === 'certified' ? 'Halal Certified' : status === 'cancelled' ? 'Cancelled' : '',
+    categories, outlets, excluded: x.excludes ? htmlItems(x.excludes) : [],
+    source_url: 'https://www.hac.lk/en/brand/' + slug,
+  };
+}

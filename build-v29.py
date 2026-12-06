@@ -114,6 +114,7 @@ DSC_CSS = (
     '.dsc-note{font-size:12px;color:#7b5a12;background:#fff7e3;border-radius:12px;padding:9px 11px;margin:0}.dsc-empty{font-size:13px;color:#4f675a;line-height:1.5;margin:0;padding:12px 14px;background:#f2f5f1;border-radius:14px}'
     '.dsc-select{font:inherit;font-size:15px;padding:11px 12px;border:1px solid #c9d8cd;border-radius:13px;background:#fff;color:#20392f;width:100%}.dsc-alt-list{display:flex;flex-direction:column;gap:10px}'
     '.dsc-source{font-size:11px;color:#6a7b70;margin:12px 2px 0;line-height:1.5}.dsc-source a{color:#4f675a}.dsc-stale{color:#9b3b33}'
+    '.dsc-browse .dsc-select{margin-bottom:6px}.dsc-rows{display:flex;flex-direction:column}.dsc-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid #f0f3f0;background:none;font:inherit;text-align:left;color:#23443a;cursor:pointer}.dsc-row-text{min-width:0}.dsc-row-text strong{display:block;font-size:14px}.dsc-row-text small{display:block;font-size:12px;color:#6a7d71}.dsc-rows .dsc-card{margin:6px 0}'
     '.dsc-space{margin:22px 2px 10px}.dsc-space h2{font-size:20px;margin:2px 0 0;color:#234f40}'
     '@media(max-width:350px){.dsc-act{min-height:78px;font-size:11px}}'
 )
@@ -145,7 +146,7 @@ STRINGS = {
         dscAltPick='Choose a category', dscAltCat='HAC-certified brands in {cat}', dscAltNone='No other certified brands in this category yet.',
         dscLookupFailed='The barcode lookup is unavailable right now.', dscCertifiedBrands='Certified brands', dscCancelledBrands='Cancelled brands', dscCancelledCompanies='Cancelled companies',
         dscRestNone='No HAC-certified restaurants in our copy yet.', dscProduct='Product', dscFindAlt='Find an alternative', dscRestTitle='HAC-certified restaurant outlets',
-        dscProductData='Product data: Open Food Facts (ODbL)'),
+        dscProductData='Product data: Open Food Facts (ODbL)', dscAll='All HAC brands', dscAllCats='All categories', dscOnlyCancelled='Cancelled by HAC', dscShowMore='Show more'),
     'ta': dict(
         dscEyebrow='கண்டறி', dscTitle='ஹலால் கோப்பகம்', dscScan='பொருளை ஸ்கேன் செய்', dscRest='அருகிலுள்ள உணவகங்கள்', dscAlt='உள்ளூர் மாற்று',
         dscPlaceholder='பிராண்ட், நிறுவனம் அல்லது பார்கோடு', dscSearch='தேடு', dscLoading='HAC கோப்பகம் ஏற்றப்படுகிறது…',
@@ -163,7 +164,7 @@ STRINGS = {
         dscAltPick='ஒரு வகையைத் தேர்ந்தெடுக்கவும்', dscAltCat='{cat} வகையில் HAC சான்றளித்த பிராண்டுகள்', dscAltNone='இந்த வகையில் வேறு சான்றளிக்கப்பட்ட பிராண்டுகள் இன்னும் இல்லை.',
         dscLookupFailed='பார்கோடு தேடல் இப்போது கிடைக்கவில்லை.', dscCertifiedBrands='சான்றளிக்கப்பட்ட பிராண்டுகள்', dscCancelledBrands='ரத்து செய்யப்பட்ட பிராண்டுகள்', dscCancelledCompanies='ரத்து செய்யப்பட்ட நிறுவனங்கள்',
         dscRestNone='எங்கள் நகலில் HAC சான்றளித்த உணவகங்கள் இன்னும் இல்லை.', dscProduct='பொருள்', dscFindAlt='மாற்றைக் கண்டறி', dscRestTitle='HAC சான்றளித்த உணவகக் கிளைகள்',
-        dscProductData='பொருள் தகவல்: Open Food Facts (ODbL)'),
+        dscProductData='பொருள் தகவல்: Open Food Facts (ODbL)', dscAll='அனைத்து HAC பிராண்டுகளும்', dscAllCats='அனைத்து வகைகளும்', dscOnlyCancelled='HAC ரத்து செய்தவை', dscShowMore='மேலும் காட்டு'),
     'si': dict(
         dscEyebrow='සොයන්න', dscTitle='හලාල් නාමාවලිය', dscScan='නිෂ්පාදනයක් ස්කෑන් කරන්න', dscRest='අසල අවන්හල්', dscAlt='දේශීය විකල්පයක්',
         dscPlaceholder='වෙළඳ නාමය, සමාගම හෝ බාර්කෝඩය', dscSearch='සොයන්න', dscLoading='HAC නාමාවලිය පූරණය වෙමින්…',
@@ -181,7 +182,7 @@ STRINGS = {
         dscAltPick='කාණ්ඩයක් තෝරන්න', dscAltCat='{cat} කාණ්ඩයේ HAC සහතික කළ වෙළඳ නාම', dscAltNone='මෙම කාණ්ඩයේ වෙනත් සහතික කළ වෙළඳ නාම තවම නැත.',
         dscLookupFailed='බාර්කෝඩ් සෙවීම දැන් ලබා ගත නොහැක.', dscCertifiedBrands='සහතික කළ වෙළඳ නාම', dscCancelledBrands='අවලංගු කළ වෙළඳ නාම', dscCancelledCompanies='අවලංගු කළ සමාගම්',
         dscRestNone='අපගේ පිටපතේ HAC සහතික කළ අවන්හල් තවම නැත.', dscProduct='නිෂ්පාදනය', dscFindAlt='විකල්පයක් සොයන්න', dscRestTitle='HAC සහතික කළ අවන්හල් ශාඛා',
-        dscProductData='නිෂ්පාදන දත්ත: Open Food Facts (ODbL)'),
+        dscProductData='නිෂ්පාදන දත්ත: Open Food Facts (ODbL)', dscAll='සියලු HAC වෙළඳ නාම', dscAllCats='සියලු කාණ්ඩ', dscOnlyCancelled='HAC අවලංගු කළ', dscShowMore='තව පෙන්වන්න'),
 }
 assert set(STRINGS['en']) == set(STRINGS['ta']) == set(STRINGS['si'])
 
@@ -230,15 +231,23 @@ function hacSourceLine(){const el=$('dscSource');if(!el)return;el.replaceChildre
  const listed=d.brands.filter(b=>b.status!=='delisted'),outlets=listed.reduce((n,b)=>n+b.outlets.length,0);
  el.append(document.createTextNode(' · '+hacFmt('dscCount',{b:listed.length,o:outlets})));
  if(Number.isFinite(d.synced)){let when='';try{when=new Intl.DateTimeFormat(state.lang==='en'?'en-GB':state.lang+'-LK',{day:'numeric',month:'short',timeZone:'Asia/Colombo'}).format(new Date(d.synced))}catch{}el.append(document.createTextNode(' · '+u('dscUpdated')+' '+when));if(Date.now()-d.synced>3*86400000)el.append(safeElement('strong','dsc-stale',' '+u('dscStale')))}}
-function hacPaint(){if(typeof hac==='undefined'||!hac)return;const i=$('dscInput');if(i){i.placeholder=u('dscPlaceholder');i.setAttribute('aria-label',u('dscPlaceholder'))}hacSourceLine();if(hac.mode==='home')hacHome()}
+function hacPaint(){if(typeof hac==='undefined'||!hac)return;const i=$('dscInput');if(i){i.placeholder=u('dscPlaceholder');i.setAttribute('aria-label',u('dscPlaceholder'))}hacSourceLine();if(hac.mode==='home'&&hac.data&&hac.paintedLang!==state.lang)hacHome()}
 async function hacOpen(){if(hac.opened&&hac.data)return;hac.opened=true;if(!hac.data)hacStatus(u('dscLoading'));await hacLoad();if(hac.mode==='home'||!hac.data)hacStatus(hac.data?'':u('dscUnavailable'));hacSourceLine();if(hac.mode==='home')hacHome()}
-function hacHome(){hac.mode='home';hacActive('');if(!hac.data){hacResults([]);return}const nodes=[];
+function hacHome(){hac.mode='home';hac.paintedLang=state.lang;hacActive('');if(!hac.data){hacResults([]);return}const nodes=[];
  const ch=hac.data.changes.filter(x=>['added','status','delisted','relisted'].includes(x.t)).slice(0,8);
  if(ch.length){const box=safeElement('div','dsc-recent');box.append(safeElement('h3','',u('dscRecent')));
   for(const x of ch){const b=hac.data.brands.find(y=>y.slug===x.s);if(!b)continue;const label=x.t==='delisted'?u('dscRemoved'):x.t==='status'?(x.v==='cancelled'?u('dscNowCancelled'):x.v==='certified'?u('dscCertified'):u('dscUnknown')):u('dscAdded');
    const row=safeElement('button','dsc-recent-row');row.type='button';row.append(safeElement('span','',b.name),safeElement('small','',label));row.onclick=()=>{hac.mode='search';hacResults([hacCard(b)])};box.append(row)}
   if(box.childElementCount>1)nodes.push(box)}
- hacResults(nodes)}
+ nodes.push(hacBrowse());hacResults(nodes)}
+function hacBrowse(){const d=hac.data,box=safeElement('div','dsc-card dsc-browse');box.append(safeElement('h3','',u('dscAll')+' ('+d.brands.filter(b=>b.status!=='delisted').length+')'));
+ const sel=document.createElement('select');sel.className='dsc-select';sel.setAttribute('aria-label',u('dscAllCats'));const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};add('',u('dscAllCats'));add('__cancelled',u('dscOnlyCancelled'));
+ const used=new Set();d.brands.forEach(b=>b.cats.forEach(c=>used.add(c)));[...used].map(c=>[c,d.cats[c]||c]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([v,t])=>add(v,t));sel.value=hac.browseCat||'';
+ const list=safeElement('div','dsc-rows');let shown=0;
+ const pick=()=>d.brands.filter(b=>b.status!=='delisted'&&(!sel.value||(sel.value==='__cancelled'?b.status==='cancelled':b.cats.includes(sel.value)))).sort((a,b)=>a.name.localeCompare(b.name));
+ const more=safeElement('button','dsc-more',u('dscShowMore'));more.type='button';
+ const render=(reset)=>{const all=pick();if(reset){list.replaceChildren();shown=0}for(const b of all.slice(shown,shown+60)){const row=safeElement('button','dsc-row');row.type='button';const t=safeElement('span','dsc-row-text');t.append(safeElement('strong','',b.name));if(b.company)t.append(safeElement('small','',b.company));row.append(t,hacBadge(b.status));row.onclick=()=>row.replaceWith(hacCard(b));list.append(row)}shown=Math.min(all.length,shown+60);more.hidden=shown>=all.length;more.textContent=u('dscShowMore')+' ('+(all.length-shown)+')'};
+ sel.onchange=()=>{hac.browseCat=sel.value;render(true)};more.onclick=()=>render(false);box.append(sel,list,more);render(true);return box}
 function hacSearchBrands(q){const k=hacCanon(q);if(k.length<2||!hac.data)return [];const score=b=>b.key===k?0:b.key.startsWith(k)?1:b.key.includes(k)?2:b.ckey.includes(k)?3:9;
  return hac.data.brands.map(b=>[score(b),b]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(a[1].status==='delisted')-(b[1].status==='delisted')||a[1].name.localeCompare(b[1].name)).slice(0,30).map(x=>x[1])}
 async function hacSearch(){const q=($('dscInput').value||'').trim();if(!q)return;hacActive('');await hacLoad();if(!hac.data){hacStatus(u('dscUnavailable'));return}

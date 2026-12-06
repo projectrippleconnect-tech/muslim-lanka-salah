@@ -5,38 +5,63 @@ import fs from 'node:fs';
 const strip = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const parse = strip(fs.readFileSync('scripts/hac-sync/hac-parse.mjs', 'utf8'));
 const core = strip(fs.readFileSync('scripts/hac-sync/hac-core.mjs', 'utf8'));
-const slugs = fs.readFileSync('data/hac/brand-slugs.txt', 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
 const handler = `
-// ---- Supabase Edge Function wrapper ----
-// Called nightly by pg_cron (migration ..._hac_sync_schedule.sql). Anyone may call it, but it starts at most
-// one sync per 20 hours (it checks hac_sync_runs) and at most one attempt per hour per instance, so
-// repeated calls can never hammer hac.lk. The service key comes from Supabase itself and never leaves it.
-const SEED_SLUGS = ${JSON.stringify(slugs)};
-let running = false, lastAttempt = 0;
+// ---- Supabase Edge Function wrapper: full HAC list in batches (owner decision 2026-12-06) ----
+// pg_cron calls this every 5 minutes in a nightly window (migration ..._hac_listing_batches.sql). Each call takes
+// a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
+// finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
+// is more than 20 hours old, so extra calls are harmless. The service key comes from Supabase itself.
+const BUDGET = 35, DELAY = 2000;
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
+function rest(url, key) {
+  const call = async (path, init = {}) => {
+    const r = await fetch(new URL(path, url), { ...init, headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json', ...(init.headers || {}) }, signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw Error(path.split('?')[0] + ' ' + r.status);
+    const t = await r.text(); return t ? JSON.parse(t) : null;
+  };
+  const store = {
+    async currentRun() {
+      const rows = await call('/rest/v1/hac_listing_stage?select=run_key&order=run_key.desc&limit=1');
+      const k = rows?.[0]?.run_key || null;
+      if (k && Date.now() - Date.parse(k) > 12 * 3600000) { await store.clear(); return null; }
+      return k;
+    },
+    async startRun() { await store.clear(); },
+    async getPages(runKey) { return (await call('/rest/v1/hac_listing_stage?select=kind,page,last_page,total,brands&run_key=eq.' + encodeURIComponent(runKey))) || []; },
+    async savePage(row) { await call('/rest/v1/hac_listing_stage', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) }); },
+    async clear() { await call('/rest/v1/hac_listing_stage?run_key=neq.__none__', { method: 'DELETE', headers: { prefer: 'return=minimal' } }); },
+  };
+  return { call, store };
+}
+async function batch(url, key) {
+  const { call, store } = rest(url, key);
+  if (await call('/rest/v1/rpc/hac_sync_try_lock', { method: 'POST', body: JSON.stringify({ p_seconds: 170 }) }) !== true) return { status: 'busy' };
+  try {
+    if (!(await store.currentRun())) {
+      const last = await call('/rest/v1/hac_sync_runs?select=received_at&accepted=eq.true&discovery=eq.list&order=received_at.desc&limit=1');
+      const t = Date.parse(last?.[0]?.received_at || '');
+      if (Number.isFinite(t) && Date.now() - t < 20 * 3600000) return { status: 'skipped', reason: 'full list synced within the last 20 hours' };
+    }
+    const res = await runListingSync({ store, budget: BUDGET, delay: DELAY });
+    if (!res.done) return { status: res.error ? 'error' : 'in progress', pending: res.pending ?? null, error: res.error ?? null };
+    const sent = await ingestSnapshot({ env: { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key }, snapshot: res.snapshot });
+    await store.clear();
+    return { status: sent.ok ? 'synced' : 'refused', brands: res.snapshot.brands.length, complete: res.snapshot.complete, result: sent.result ?? sent.error ?? null };
+  } finally {
+    try { await call('/rest/v1/rpc/hac_sync_unlock', { method: 'POST', body: '{}' }); } catch {}
+  }
+}
 Deno.serve(async (req) => {
   if (req.method !== 'GET' && req.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
   const url = Deno.env.get('SUPABASE_URL'), key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return reply({ error: 'not configured' }, 500);
-  if (running) return reply({ status: 'already running' }, 202);
-  if (Date.now() - lastAttempt < 3600000) return reply({ status: 'skipped', reason: 'tried within the last hour' });
-  try {
-    const r = await fetch(new URL('/rest/v1/hac_sync_runs?select=received_at&order=received_at.desc&limit=1', url), { headers: { apikey: key, authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return reply({ error: 'cannot read sync history' }, 503);
-    const last = Date.parse((await r.json())?.[0]?.received_at || '');
-    if (Number.isFinite(last) && Date.now() - last < 20 * 3600000) return reply({ status: 'skipped', reason: 'synced within the last 20 hours', last: new Date(last).toISOString() });
-  } catch { return reply({ error: 'cannot read sync history' }, 503); }
-  running = true; lastAttempt = Date.now();
-  const job = runSync({ env: { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: key, HAC_DISCOVERY: Deno.env.get('HAC_DISCOVERY') || '' }, slugs: SEED_SLUGS })
-    .then(res => console.log('hac sync', JSON.stringify({ ok: res.ok, sent: res.sent, result: res.result ?? res.error ?? res.snapshot.refused ?? null, brands: res.snapshot.brands.length, missing: res.snapshot.missing, failed: res.snapshot.failed, errors: res.snapshot.errors.slice(0, 5) })))
-    .catch(e => console.error('hac sync failed', String(e && e.message || e)))
-    .finally(() => { running = false; });
+  const job = batch(url, key).then(r => { console.log('hac sync', JSON.stringify(r)); return r; }, e => { console.error('hac sync failed', String(e && e.message || e)); return { status: 'error', error: String(e && e.message || e) }; });
   const rt = globalThis.EdgeRuntime;
-  if (rt && typeof rt.waitUntil === 'function') { rt.waitUntil(job); return reply({ status: 'started' }, 202); }
-  await job; return reply({ status: 'finished' });
+  if (rt && typeof rt.waitUntil === 'function' && new URL(req.url).searchParams.get('wait') !== '1') { rt.waitUntil(job); return reply({ status: 'started' }, 202); }
+  return reply(await job);
 });
 `;
-const out = '// GENERATED by scripts/hac-sync/build-edge.mjs from hac-parse.mjs, hac-core.mjs and data/hac/brand-slugs.txt. Do not edit by hand.\n' + parse + '\n' + core + handler;
+const out = '// GENERATED by scripts/hac-sync/build-edge.mjs from hac-parse.mjs and hac-core.mjs. Do not edit by hand.\n' + parse + '\n' + core + handler;
 fs.mkdirSync('supabase/functions/muslim-lanka-hac-sync', { recursive: true });
 fs.writeFileSync('supabase/functions/muslim-lanka-hac-sync/index.ts', out);
 console.log('written supabase/functions/muslim-lanka-hac-sync/index.ts', out.length, 'bytes');

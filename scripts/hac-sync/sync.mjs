@@ -12,10 +12,21 @@
 // Without SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY it is a dry run: the snapshot is written to
 // HAC_OUT (default hac-snapshot.json) and nothing is sent.
 import fs from 'node:fs';
-import { runSync as runCore } from './hac-core.mjs';
+import { runSync as runCore, runListingSync, memoryStore, ingestSnapshot } from './hac-core.mjs';
 
-export function runSync(opts = {}) {
-  return runCore({ readFile: f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', env: process.env, ...opts });
+// HAC_DISCOVERY=list (owner decision 2026-12-06): the full list from HAC's listing, in one go.
+// Otherwise: only the brand pages named in data/hac/brand-slugs.txt.
+export async function runSync(opts = {}) {
+  const env = opts.env ?? process.env;
+  if (env.HAC_DISCOVERY === 'list') {
+    const res = await runListingSync({ fetchImpl: opts.fetchImpl, sleep: opts.sleep, store: memoryStore(), delay: Number(env.HAC_DELAY_MS ?? 2000), log: opts.log ?? console.log });
+    if (!res.done) {
+      const snapshot = { format: 1, discovery: 'list_failed', requested: 0, failed: 1, missing: [], brands: [], errors: [res.error || 'incomplete'], refused: res.error || 'incomplete' };
+      return { snapshot, sent: false, ok: false };
+    }
+    return ingestSnapshot({ fetchImpl: opts.fetchImpl, env, snapshot: res.snapshot });
+  }
+  return runCore({ readFile: f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '', env, ...opts });
 }
 
 if (import.meta.url === 'file://' + process.argv[1]) {

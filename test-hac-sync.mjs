@@ -1,6 +1,7 @@
 // v29: HAC parser and nightly sync, against saved real HAC pages and a fake site (no network).
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-import { parseBrandPage, parseListingPage, cleanText, canon, isNotFound } from './scripts/hac-sync/hac-parse.mjs';
+import { parseBrandPage, parseListingPage, cleanText, canon, isNotFound, listingItemToBrand } from './scripts/hac-sync/hac-parse.mjs';
+import { runListingSync, memoryStore } from './scripts/hac-sync/hac-core.mjs';
 import { runSync } from './scripts/hac-sync/sync.mjs';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
 const FX = name => fs.readFileSync('scripts/hac-sync/fixtures/' + name + '.html', 'utf8');
@@ -95,21 +96,65 @@ await test('too many failed pages: nothing is sent, last good data stays', async
   assert.equal(res.ok, false); assert.equal(res.sent, false); assert.match(res.snapshot.refused, /too many failures/);
   assert.equal(site.calls.filter(c => c.u.includes('hac_ingest')).length, 0);
 });
-await test('discovery mode (owner opt-in): finds new brands, adds company, a complete listing', async () => {
-  const listing = body => ({ results: { data: body.type === 'consumer' ? (body.page === 1 ? [{ permalink: 'burger-king', brand_name: 'Burger King', company: { company_name: 'Softlogic Restaurant (Pvt) Ltd' } }] : [{ permalink: 'carnival', brand_name: 'Carnival', company_name: 'Zai Tun' }]) : [], last_page: 2 } });
-  const site = fakeSite({ pages: { 'burger-king': BK, 'aasife-biriyani': AB, carnival: AB.replace(/Aasife Biriyani/g, 'Carnival') }, listing });
-  fs.writeFileSync(SLUGS, 'aasife-biriyani\n');
-  const res = await runSync({ fetchImpl: site.fetchImpl, env: { HAC_DISCOVERY: 'list', HAC_DELAY_MS: '0' }, slugFile: SLUGS, sleep: async () => {}, log: quiet });
-  assert.equal(res.snapshot.discovery, 'list'); assert.equal(res.snapshot.complete, true);
-  assert.deepEqual(res.snapshot.brands.map(b => b.slug).sort(), ['aasife-biriyani', 'burger-king', 'carnival']);
-  assert.equal(res.snapshot.brands.find(b => b.slug === 'burger-king').company, 'Softlogic Restaurant (Pvt) Ltd');
-  const post = site.calls.find(c => c.u.includes('/api/get-brand-search-data'));
-  assert.equal(post.init.headers['x-csrf-token'], 'tok1234567890'); assert.equal(post.init.headers['x-xsrf-token'], 'abc=');
+// Listing items shaped like HAC's real reply (2026-12-06).
+const item = (i, extra = {}) => ({ id: i, name: 'Brand ' + i, permalink: 'brand-' + i, status: 1, excludes: null, company: { company_name: 'Co ' + i },
+  brand_categories: [{ category: i % 2 ? 'Tea' : 'Biscuits', permalink: i % 2 ? 'tea' : 'biscuits', category_types: [{ type_name: 'Consumer' }], parent: null }],
+  locations: i === 1 ? [{ name: 'Outlet 1', location: 'Galle Rd, Colombo', lat: '6.9', lng: '79.85' }] : [], ...extra });
+function listingSite({ all = 60, cancelled = 6, failAt = null, shrink = false } = {}) {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const u = String(url); calls.push({ u, init });
+    if (u.endsWith('/rest/v1/rpc/hac_ingest')) { const b = JSON.parse(init.body); return new Response(JSON.stringify({ ok: true, brands: b.p_snapshot.brands.length, changes: 0 }), { status: 200 }); }
+    if (u.endsWith('/en/certified-brands/consumer')) return new Response('<meta name="csrf-token" content="tok1234567890">', { status: 200, headers: { 'set-cookie': 'XSRF-TOKEN=abc%3D; path=/' } });
+    if (u.includes('/api/get-brand-search-data')) {
+      const body = JSON.parse(init.body); if (failAt && body.page === failAt) return new Response('busy', { status: 503 });
+      const isC = body.status === 2, n = isC ? cancelled : all, per = 4, last = Math.max(1, Math.ceil(n / per));
+      const ids = Array.from({ length: n }, (_, k) => isC ? 1000 + k : k + 1).slice((body.page - 1) * per, body.page * per);
+      const data = ids.filter(i => !(shrink && i === 7)).map(i => isC ? item(i, { status: 3, name: 'Gone ' + i, permalink: 'gone-' + i }) : item(i, i === 2 ? { excludes: '<ol><li>Soft Drinks</li></ol>' } : {}));
+      return new Response(JSON.stringify({ results: { data, last_page: last, total: n, per_page: per, current_page: body.page } }), { status: 200 });
+    }
+    return new Response('?', { status: 404 });
+  };
+  return { fetchImpl, calls };
+}
+await test('listing item -> brand: status, company, categories, outlets, exclusions; no images', async () => {
+  const b = listingItemToBrand(item(2, { excludes: '<ol><li>Soft Drinks</li><li>Pepsi</li></ol>' }));
+  assert.equal(b.status, 'certified'); assert.equal(b.company, 'Co 2'); assert.deepEqual(b.excluded, ['Soft Drinks', 'Pepsi']);
+  assert.deepEqual(b.categories, [{ type: 'consumer', slug: 'biscuits', name: 'Biscuits' }]);
+  assert.equal(listingItemToBrand(item(3, { status: 3 })).status, 'cancelled'); assert.equal(listingItemToBrand(item(3, { status: 9 })).status, 'unknown');
+  assert.deepEqual(listingItemToBrand(item(1)).outlets, [{ name: 'Outlet 1', address: 'Galle Rd, Colombo', lat: 6.9, lng: 79.85 }]);
+  assert.equal(listingItemToBrand({ name: 'x', permalink: 'BAD SLUG' }), null);
+  assert.ok(!JSON.stringify(listingItemToBrand({ ...item(4), image_url: 'https://www.hac.lk/uploads/x.png' })).includes('uploads'));
 });
-await test('discovery failure falls back to the seed list and is never "complete"', async () => {
-  const site = fakeSite({ pages: { 'aasife-biriyani': AB } });
-  const res = await runSync({ fetchImpl: site.fetchImpl, env: { HAC_DISCOVERY: 'list', HAC_DELAY_MS: '0' }, slugFile: SLUGS, sleep: async () => {}, log: quiet });
-  assert.equal(res.snapshot.discovery, 'list_failed'); assert.equal(res.snapshot.complete, false); assert.equal(res.snapshot.brands.length, 1);
+await test('full list in one go (CLI): every brand, cancelled list wins, complete, sent once', async () => {
+  const site = listingSite();
+  const res = await runSync({ fetchImpl: site.fetchImpl, env: { HAC_DISCOVERY: 'list', HAC_DELAY_MS: '0', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' }, sleep: async () => {}, log: quiet });
+  assert.equal(res.ok, true); assert.equal(res.snapshot.discovery, 'list'); assert.equal(res.snapshot.complete, true);
+  assert.equal(res.snapshot.brands.length, 66); assert.equal(res.snapshot.brands.filter(b => b.status === 'cancelled').length, 6);
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 15 + 2);
+  const post = site.calls.find(c => c.u.includes('/api/')); assert.equal(post.init.headers['x-csrf-token'], 'tok1234567890'); assert.equal(post.init.headers['x-xsrf-token'], 'abc=');
+  assert.equal(site.calls.filter(c => c.u.endsWith('/rpc/hac_ingest')).length, 1);
+});
+await test('batched (Supabase function): progress is kept between calls and the last call assembles', async () => {
+  const site = listingSite(); const store = memoryStore(); let r, calls = 0;
+  do { r = await runListingSync({ fetchImpl: site.fetchImpl, store, budget: 5, delay: 0, sleep: async () => {} }); calls++; } while (!r.done && calls < 20);
+  assert.equal(r.done, true); assert.equal(r.snapshot.brands.length, 66); assert.equal(r.snapshot.complete, true); assert.ok(calls >= 4, calls);
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 17, 'no page fetched twice');
+});
+await test('a failed page stops the batch without losing progress; the next call resumes', async () => {
+  const store = memoryStore(); const bad = listingSite({ failAt: 3 });
+  const r1 = await runListingSync({ fetchImpl: bad.fetchImpl, store, delay: 0, sleep: async () => {} });
+  assert.equal(r1.done, false); assert.match(r1.error, /HTTP 503/);
+  const r2 = await runListingSync({ fetchImpl: listingSite().fetchImpl, store, delay: 0, sleep: async () => {} });
+  assert.equal(r2.done, true); assert.equal(r2.snapshot.brands.length, 66);
+});
+await test('fewer brands than HAC reported: not complete, so nothing can be delisted', async () => {
+  const r = await runListingSync({ fetchImpl: listingSite({ shrink: true }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
+  assert.equal(r.done, true); assert.equal(r.snapshot.complete, false); assert.match(r.snapshot.errors[0], /fewer brands/);
+});
+await test('a listing that suddenly reports almost nothing is refused', async () => {
+  const r = await runListingSync({ fetchImpl: listingSite({ all: 8 }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
+  assert.equal(r.done, false); assert.match(r.error, /refusing/);
 });
 await test('the real seed file lists the four HAC restaurant brands', async () => {
   const s = fs.readFileSync('data/hac/brand-slugs.txt', 'utf8').split('\n').filter(l => l && !l.startsWith('#'));
