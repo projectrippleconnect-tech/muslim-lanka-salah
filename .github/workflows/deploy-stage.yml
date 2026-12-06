@@ -1,0 +1,47 @@
+name: Deploy stage
+
+# Deploys release/index.ts to the STAGE Edge Function only (muslim-lanka-combined-stage).
+# Trigger: push a tag named stage-<anything> (for example stage-v29) on the commit to deploy,
+# or run it by hand from the Actions tab. Production (muslim-lanka-web) is never deployed here.
+# Needs the repository secret SUPABASE_ACCESS_TOKEN (owner, one time). See docs/RELEASE-v29.md.
+on:
+  push:
+    tags: ['stage-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-stage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FUNCTION: muslim-lanka-combined-stage
+      PROJECT: tkcgbjttebqqgwdmzzhm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the release before deploying
+        run: |
+          test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test "$FUNCTION" = "muslim-lanka-combined-stage"
+          node test-v29.mjs
+          echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy to stage
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          mkdir -p "deploy/supabase/functions/$FUNCTION"
+          cp release/index.ts "deploy/supabase/functions/$FUNCTION/index.ts"
+          cd deploy
+          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api
+          echo "Deployed release/index.ts to $FUNCTION" >> "$GITHUB_STEP_SUMMARY"
