@@ -138,6 +138,12 @@ js = js.replace('// ---- v31: Rijal Al-Fajr (private tracker; grows v30\'s My Fa
 h = h[:js_start] + js + h[js_end:]
 assert h.count('function fjRenderTab(') == 1 and 'openSheet(u(\'fjTitle\')' not in h
 
+
+# Zone picker: show only the localized title, accessible dropdown and explicit confirm button.
+swap("function openZonesNew(){const box=safeElement('div'),p=safeElement('p','settings-intro',u('zoneIntro')),label=safeElement('label','field',u('selectZone')),select=safeElement('select');select.id='zoneSelect';ZONES.forEach((z,i)=>{const opt=safeElement('option','',String(i+1).padStart(2,'0')+' · '+z[0]);opt.value=String(i+1);select.append(opt)});select.value=String(state.zone);label.append(select);const btn=safeElement('button','primary-button',u('useZone'));btn.onclick=()=>{state.zone=Number(select.value);state.zoneConfirmed=true;persist();closeSheet();paint();scheduleForeground();toast(u('again'))};box.append(p,label,btn);openSheet(u('selectZone'),box);}", "function openZonesNew(){const box=safeElement('div'),field=safeElement('div','field'),select=safeElement('select');select.id='zoneSelect';select.setAttribute('aria-label',u('selectZone'));ZONES.forEach((z,i)=>{const opt=safeElement('option','',String(i+1).padStart(2,'0')+' · '+z[0]);opt.value=String(i+1);select.append(opt)});select.value=String(state.zone);field.append(select);const btn=safeElement('button','primary-button',u('useZone'));btn.onclick=()=>{state.zone=Number(select.value);state.zoneConfirmed=true;persist();closeSheet();paint();scheduleForeground();toast(u('again'))};box.append(field,btn);openSheet(u('selectZone'),box);}")
+swap("function locationSheet(){openZonesNew();const body=$('sheetBody');const b=safeElement('button','secondary-button',u('chooseLocation'));b.onclick=()=>{startGps(true);startSensor(true)};body.prepend(b);const hint=safeElement('p','settings-intro',u('zoneConfirm'));hint.id='zoneHint';const suggested=suggestedZone();if(suggested!==null)$('zoneSelect').value=String(suggested);body.insertBefore(hint,b.nextSibling);updateCompass()}", "function locationSheet(){openZonesNew()}")
+swap(" const zoneHint=$('zoneHint');if(zoneHint)zoneHint.textContent=suggested===null?u('zoneConfirm'):u('citySuggestion')+': '+ZONES[suggested-1][0]+' · '+u('zoneConfirm');\n", "")
+
 # ---------------------------------------------------------------- write (server unchanged)
 m2 = re.search(r'const salahHtml=(".*");\n', base)
 assert json.loads(m2.group(1)) == json.loads(m.group(1))

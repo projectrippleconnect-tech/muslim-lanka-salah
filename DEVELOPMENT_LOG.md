@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/compact-acju-zone-picker`: compact ACJU zone picker
+
+- Owner requested only the ACJU zone dropdown, without the explanatory wording. The picker shows one localized title, an accessible dropdown containing all 13 unchanged zones, and the existing explicit confirmation button. No GPS prompt, reference-city text, extra paragraphs or repeated label in this sheet. Location remains available elsewhere; selection and prayer-confirmation rules unchanged.
+- Updated the v32 build and synchronized extracted HTML/JS plus `release/index.ts`. Server code and storage format unchanged. The previous exact v32 remains at `b4d1646e` for rollback. Separate security-hardening PR #29 must be rebased/combined before release if it lands first.
+- Tests: Node syntax check, release HTML/JS consistency, three localized picker/confirmation/persistence tests passed locally. Added browser regression to CI; local Chromium executable missing, so full real-browser and suite checks are pending. No stage or production deployment.
+
 ## 2026-12-06 · Claude · `claude/fajr-tab-compact-hero`: v32 Fajr tab and compact Today
 
 - **Owner request:** Rijal Al-Fajr as its own bottom tab; a much smaller next-prayer card so all prayer times show at a glance; a smoother feel.
