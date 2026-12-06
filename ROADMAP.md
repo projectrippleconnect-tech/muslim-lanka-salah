@@ -60,6 +60,10 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - 🟨 v26: real mosque photos via Google Places (built; migration, bridge and web deploy pending)
 
+## Nearby
+
+- 🟨 v35 compact Nearby (small tiles, radius 5/10/25/50 km, one-line status, no "Update map directory"): built on `claude/compact-nearby`. ⛔ Owner: approve merge and production
+
 ## Rijal Al-Fajr (private tracker; plan: `docs/RIJAL-AL-FAJR.md`)
 
 - ✅ v30 My Fajr (live 6 Dec 2026)

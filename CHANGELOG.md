@@ -4,6 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v35 candidate: simpler Nearby tab (built, not deployed):**
+
+- **Everything at a glance.** Nearby mosques, Qibla bearing and Halal places are now three small tiles in one row, so the mosque list starts right below them.
+- **Choose how far:** 5, 10, 25 or 50 km (10 km to start). Your choice is remembered.
+- **Shorter text:** one line such as "12 mosques within 10 km". The "Update map directory" button is gone; the mosque list still updates quietly by itself.
+
 **v34 (live 6 Dec 2026): Rijal Al-Fajr 2.0.** Production `muslim-lanka-web` function version 34, stage version 32. No database change. Rollback: `release/index-v33.ts`.
 
 - **A daily card that follows the time of day.** Before Fajr it shows the time and a countdown, and you can't record yet. During Fajr it says "It is Fajr time" until sunrise. After sunrise it gently asks "Have you prayed Fajr today?" At night it helps you prepare for tomorrow's Fajr. All times come from your ACJU zone.
