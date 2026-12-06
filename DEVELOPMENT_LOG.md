@@ -4,6 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/repo-structure-v2`: tidy the repository layout (no app change)
+
+- **Owner request:** review the repo structure as a senior full-stack developer and reorganise it; owner approved merging in chat.
+- **What moved** (`git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
+- **Not moved:** `release/` (deploy workflows and rollback steps use it), `bridge-v20/` (Vercel deploys from it), `mobile/`, `supabase/`, `scripts/`.
+- **Path references rewritten** in build scripts, tests, workflows, `mobile/scripts/build-www.mjs`, `scripts/regression.sh` and current docs. Strings that end up inside the release were not touched. History (this log, CHANGELOG, audits, old release notes) keeps the old names.
+- **One test list:** `scripts/test-unit.sh` and `scripts/test-browser.sh`; CI and the new root `package.json` (`npm test`, `npm run test:browser`, `npm run build`) call them. README layout and test sections rewritten, plus a checklist for starting the next release.
+- **For every agent from now on:** new build scripts go in `tools/build/`, snapshots in `app/snapshots/`, tests in `tests/unit|browser/`, and new suites are listed in `scripts/test-*.sh` (not in `ci.yml`).
+- **Tests:** all CI suites pass through the new scripts; `npm run build` regenerates `release/index.ts` and the newest snapshot byte-identical to `main`. Nothing deployed.
+
 ## 2026-12-06 · Claude · `claude/record-v35`: v36 deployed to production
 
 - **Owner approved in chat** ("I approve merging PR #40 and deploying v36 to production"). CI on PR #40 was all green; PR #40 merged (`447e697`).

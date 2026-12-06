@@ -24,8 +24,8 @@ jobs:
       - name: Test before deploying
         run: |
           test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
-          node test-hac-sync.mjs
-          node test-hac-edge.mjs
+          node tests/unit/test-hac-sync.mjs
+          node tests/unit/test-hac-edge.mjs
           echo "index.ts sha256: $(sha256sum supabase/functions/$FUNCTION/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: supabase/setup-cli@v1
         with:

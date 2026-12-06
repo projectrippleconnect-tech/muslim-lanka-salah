@@ -8,7 +8,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ✅ Shared repo, docs and CI (PR #1)
 - ✅ Full v21 audit (`docs/AUDIT-v21.md`, PR #4)
-- ✅ The standard Gradle build of `native-v21` compiles, and its 7 unit tests pass in CI. Next: make the CI job blocking.
+- ✅ The standard Gradle build of `native/android-v21` compiles, and its 7 unit tests pass in CI. Next: make the CI job blocking.
 - ⬜ Protect `main` on GitHub: require a PR and passing CI *(owner sets this; may need a paid GitHub plan for a private repo)*
 - ⬜ Add `package.json` scripts so `npm test` runs every suite
 
@@ -40,7 +40,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ HAC map pins: some are wrong upstream (Thihariya; pairs in Horana, Negombo, Chilaw, Kochchikade, Piliyandala). Tell HAC; optionally add a reviewed corrections list so distances and sorting are right too
 
 - 🟨 v29: More merged into Discover; HAC directory mirror (nightly in Supabase), search, scan, restaurants near me, alternatives. Merged; on stage with real data. ⛔ Owner: approve production; decide on `HAC_DISCOVERY=list` (`docs/HAC-SYNC.md`)
-- ⬜ If HAC ever offers an official feed, replace the mirror with it (`HAC_FEED_HANDOFF.md`)
+- ⬜ If HAC ever offers an official feed, replace the mirror with it (`docs/HAC_FEED_HANDOFF.md`)
 
 ## Phase 3: Reach and speed
 
@@ -52,7 +52,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup (User-Agent updated in v23)
 - ⬜ **M9** Review the location disclosure for halal "nearby" search
 
-- ⬜ Fix `test-browser-v22.py` (`live is not defined`) or retire it in favour of `test-browser-v23.py`
+- ⬜ Fix `tests/browser/test-browser-v22.py` (`live is not defined`) or retire it in favour of `tests/browser/test-browser-v23.py`
 
 - ⬜ Clear the advisor warning on `settings_save` (switch to invoker + RLS update policy), cosmetic
 
@@ -78,7 +78,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 ## Waiting on the owner or outside parties
 
 - ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app
-- ⛔ HAC halal certification feed *(HAC authorization; see `HAC_FEED_HANDOFF.md`)*
+- ⛔ HAC halal certification feed *(HAC authorization; see `docs/HAC_FEED_HANDOFF.md`)*
 - ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
 - ⛔ iOS app *(owner decision)*
 - ⛔ Staging previews: link Vercel to GitHub only with production auto-deploy turned off *(owner approval)*
