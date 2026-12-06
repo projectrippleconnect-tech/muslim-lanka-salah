@@ -4,7 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v23 candidate** (built on v22; production is still v21):
+- Nothing yet.
+
+## v23 · 2026-12-06 (live)
+
+Production: Supabase Edge Function `muslim-lanka-web` **function version 22** (app v23, from commit `6250627`), staff portal `muslim-lanka-staff` v5, stage `muslim-lanka-combined-stage` v16, migration `20261206020848_app_settings_admin_controls`. Deployed by ChatGPT; verified by Claude. Includes v22 (fresh GPS, reliable Qibla, travel-zone prompts). Rollback: `release/index-v22.ts` or `release/v21-rollback.ts`.
+
 
 - **Admin controls** (staff portal → App settings; administrators with MFA only, every change audited):
   - an announcement banner in English, Tamil and Sinhala, with an "important" style and an optional expiry date
