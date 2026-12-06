@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v31 candidate (built, not deployed): Rijal Al-Fajr · رجال الفجر**
+**v31 (live 6 Dec 2026): Rijal Al-Fajr · رجال الفجر.** Production `muslim-lanka-web` function version 30, stage version 30. No database change. Rollback: `release/index-v30.ts`.
 
 - **My Fajr becomes Rijal Al-Fajr, a private Fajr tracker.** On Today: one big "Mark Fajr as completed" button, then "Alhamdulillah! Fajr completed." You can say where (at the masjid or elsewhere) if you like, or undo.
 - **A tracker page** with your total, current and longest streak, a month calendar (tap a past day to add or correct it), monthly progress and private milestones (1, 7, 15, 30, 40, 100, 365).

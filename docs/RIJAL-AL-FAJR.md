@@ -18,7 +18,7 @@ The broader masjid platform (Models E/F, phases 2 and later) is **shelved**. See
 
 One main action per screen. Big buttons, plain words. No login. Tamil, Sinhala and English. Core Salah (prayer times, Qibla, Nearby, Discover) never changes or slows down. If in doubt, leave it out.
 
-## What users get (v31)
+## What users get (v31, live 6 December 2026)
 
 **Today card** (under the prayer times, which never move)
 - "Rijal Al-Fajr · رجال الفجر", streak and total
