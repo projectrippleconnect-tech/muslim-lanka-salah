@@ -1,7 +1,7 @@
 -- Muslim Lanka v30: owner switch for "My Fajr" (Rijal Al-Fajr phase 1). app_settings key "fajr" = {"enabled": true|false}.
 -- Additive: widens the allowed keys, teaches settings_save to validate the new key, adds the default row (on).
 -- The Edge Function treats a missing row as "on", so v30 can be deployed before or after this.
--- NOT APPLIED: needs the owner's written approval (AGENTS.md rule 5).
+-- Applied 2026-12-06 with the owner's written approval (AGENTS.md rule 5).
 begin;
 
 alter table public.app_settings drop constraint app_settings_key_check;

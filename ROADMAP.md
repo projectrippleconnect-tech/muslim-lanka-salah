@@ -60,7 +60,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Rijal Al-Fajr (plan: `docs/RIJAL-AL-FAJR.md`)
 
-- 🟨 Phase 1, My Fajr: personal, login-free, on the phone only. v30 built and tested (`claude/my-fajr-phase1`). ⛔ Owner: approve stage, the `fajr` switch migration, then production; recruit about 100 testers
+- ✅ Phase 1, My Fajr: personal, login-free, on the phone only. **Live in v30** (6 Dec 2026). Next: about 100 testers for 30 days; Tamil/Sinhala wording check by a native speaker
 - ⬜ Phase 2, My Masjid: follow masjids, announcements, Jama'ah times; admin with three buttons; optional accounts
 - ⬜ Phase 3, Masjid Fajr pilot (5–10 masjids): one-button sessions, rotating code, parent-assisted children
 - ⬜ Phase 4, small rewards (after scholar and legal review)

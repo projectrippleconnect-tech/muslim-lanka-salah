@@ -10,7 +10,7 @@ Owner decision 2026-12-06: build Rijal Al-Fajr in phases, simplicity first. Phas
   * Self-reported and saved on this phone only (localStorage key ml.fajr.v1). Nothing is sent to any server.
     No accounts, no GPS, no masjids, no prizes, no rankings, no sharing.
   * Owner switch: app_settings key "fajr" = {"enabled": false} hides the card. A missing key means "on",
-    so this release works before or after migration 20261207000000_app_settings_fajr_switch.sql.
+    so this release works before or after migration 20261206125023_app_settings_fajr_switch.sql.
 Server: ?api=settings also returns fajr:{enabled}. Nothing else on the server changes.
 Rollback: release/index-v29.ts.
 """
