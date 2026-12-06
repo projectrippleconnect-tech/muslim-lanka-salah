@@ -18,7 +18,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Phase 1: Foundations (no effect on users)
 
-- ⬜ **H4** Export the deployed Edge Functions (staff v4, sources v2, combined-stage v15) and the 8 migrations into `supabase/`. Document what stage v15 contains.
+- ⬜ **H4** Export the deployed Edge Functions (staff v4, sources v2, combined-stage v15) and the 8 migrations into `supabase/`. (Stage v15 = ChatGPT's v22 candidate, PR #2.)
 - ⬜ **H5** Split the app into source files with one build that reproduces the current release byte-for-byte, then remove dead code (`startQibla`, `openZones`, the `paint`/`tick` wrappers)
 - ⬜ **L4** Retire version-suffixed file names once H5 is done
 - ⬜ **M4** Complete the Tamil and Sinhala translations (web sheets and Android notifications) and add a missing-key test
