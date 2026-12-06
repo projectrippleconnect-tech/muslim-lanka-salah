@@ -73,3 +73,7 @@ To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradle
 ## Releases
 
 Production releases need the owner's written approval. See "Release process" in [`AGENTS.md`](AGENTS.md).
+
+## v22 GPS candidate (not yet live)
+
+See [README-v22.md](README-v22.md) for the candidate, tests, and manual-device acceptance steps. Run the same v22-suffixed JS suites, plus `node test-gps-v22.cjs`, and `gradle testDebugUnitTest --no-daemon` from `native-v22/`. Current approved production remains v21 until owner approval.
