@@ -12,7 +12,7 @@
 
 Deploy `release/index.ts` from the head of `claude/v29-discover-hac` to `muslim-lanka-combined-stage`, with `verify_jwt: false` and entrypoint `index.ts`. Transfer it straight from GitHub; don't edit it.
 
-- **Automated:** `.github/workflows/deploy-stage.yml`. Once the owner has added the repository secret `SUPABASE_ACCESS_TOKEN` (a Supabase personal access token), pushing a tag `stage-v29` on the commit deploys it to stage only. The workflow can't touch production.
+- **Automated:** `.github/workflows/deploy-stage.yml`. Once the owner has added the repository secret `SUPABASE_ACCESS_TOKEN` (a Supabase personal access token), pushing the commit to the branch `claude/stage-deploy` (or a tag `stage-*`) deploys it to stage only. The workflow can't touch production.
 - **By hand:** ChatGPT, as for v23–v28.
 
 SHA-256 of `release/index.ts` (v29): `91fe228f58fff207014e255371ed659878dbe3361d165cd1219323b2ef308b52`

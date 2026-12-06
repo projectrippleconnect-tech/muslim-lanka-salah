@@ -1,11 +1,12 @@
 name: Deploy stage
 
 # Deploys release/index.ts to the STAGE Edge Function only (muslim-lanka-combined-stage).
-# Trigger: push a tag named stage-<anything> (for example stage-v29) on the commit to deploy,
+# Trigger: push the commit to deploy to the branch claude/stage-deploy (or a tag stage-*),
 # or run it by hand from the Actions tab. Production (muslim-lanka-web) is never deployed here.
 # Needs the repository secret SUPABASE_ACCESS_TOKEN (owner, one time). See docs/RELEASE-v29.md.
 on:
   push:
+    branches: ['claude/stage-deploy']
     tags: ['stage-*']
   workflow_dispatch:
 
