@@ -11,7 +11,7 @@ const handler = `
 // a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
 // finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
 // is more than 20 hours old (an incomplete run retries in the next window), so extra calls are harmless. The service key comes from Supabase itself.
-const BUDGET = 35, DELAY = 2000; // ~330 pages per full run, about 10 calls
+const BUDGET = 35, DELAY = 2000; // ~160 pages per full run, about 5 calls
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
 function rest(url, key) {
   const call = async (path, init = {}) => {

@@ -55,7 +55,7 @@ await test('repeated calls finish the list and send one complete snapshot, then 
   do { r = await w.call(); k++; } while (r.body.status === 'in progress' && k < 20);
   assert.equal(r.body.status, 'synced'); assert.equal(r.body.brands, 208); assert.equal(r.body.complete, true);
   assert.equal(w.db.ingested.length, 1); assert.equal(w.db.ingested[0].brands.filter(b => b.status === 'cancelled').length, 8);
-  assert.equal(w.db.stage.length, 0); assert.equal(w.calls.filter(c => c.u.includes('/api/get-brand-search-data')).length, 50 + 25 + 25 + 2);
+  assert.equal(w.db.stage.length, 0); assert.equal(w.calls.filter(c => c.u.includes('/api/get-brand-search-data')).length, 50 + 2);
   const again = await w.call(); assert.equal(again.body.status, 'skipped');
 });
 await test('a recent full-list sync means no HAC requests; a recent seed sync does not block', async () => {

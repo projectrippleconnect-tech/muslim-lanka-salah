@@ -134,7 +134,7 @@ await test('full list in one go (CLI): every brand, cancelled list wins, complet
   const res = await runSync({ fetchImpl: site.fetchImpl, env: { HAC_DISCOVERY: 'list', HAC_DELAY_MS: '0', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' }, sleep: async () => {}, log: quiet });
   assert.equal(res.ok, true); assert.equal(res.snapshot.discovery, 'list'); assert.equal(res.snapshot.complete, true);
   assert.equal(res.snapshot.brands.length, 66); assert.equal(res.snapshot.brands.filter(b => b.status === 'cancelled').length, 6);
-  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 15 + 8 + 8 + 2);
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 15 + 2);
   const post = site.calls.find(c => c.u.includes('/api/')); assert.equal(post.init.headers['x-csrf-token'], 'tok1234567890'); assert.equal(post.init.headers['x-xsrf-token'], 'abc=');
   assert.equal(site.calls.filter(c => c.u.endsWith('/rpc/hac_ingest')).length, 1);
 });
@@ -142,7 +142,7 @@ await test('batched (Supabase function): progress is kept between calls and the 
   const site = listingSite(); const store = memoryStore(); let r, calls = 0;
   do { r = await runListingSync({ fetchImpl: site.fetchImpl, store, budget: 5, delay: 0, sleep: async () => {} }); calls++; } while (!r.done && calls < 20);
   assert.equal(r.done, true); assert.equal(r.snapshot.brands.length, 66); assert.equal(r.snapshot.complete, true); assert.ok(calls >= 4, calls);
-  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 33, 'no page fetched twice');
+  assert.equal(site.calls.filter(c => c.u.includes('/api/')).length, 17, 'no page fetched twice');
 });
 await test('a failed page stops the batch without losing progress; the next call resumes', async () => {
   const store = memoryStore(); const bad = listingSite({ failAt: 3 });
@@ -155,9 +155,16 @@ await test('fewer brands than HAC reported: not complete, so nothing can be deli
   const r = await runListingSync({ fetchImpl: listingSite({ shrink: true }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
   assert.equal(r.done, true); assert.equal(r.snapshot.complete, false); assert.match(r.snapshot.errors[0], /fewer brands/);
 });
-await test('a brand the main list skips is still found through the consumer/industrial lists: complete', async () => {
-  const r = await runListingSync({ fetchImpl: listingSite({ skipInAll: 9 }).fetchImpl, store: memoryStore(), delay: 0, sleep: async () => {} });
-  assert.equal(r.done, true); assert.equal(r.snapshot.complete, true); assert.ok(r.snapshot.brands.some(b => b.slug === 'brand-9'));
+await test('HAC counting a brand twice (duplicate rows) is still complete: every row arrived', async () => {
+  const dup = listingSite(); const f = async (url, init = {}) => {
+    const r = await dup.fetchImpl(url, init);
+    if (!String(url).includes('/api/')) return r;
+    const j = await r.json(); const b = JSON.parse(init.body);
+    if (!b.status && b.page === 2) j.results.data[1] = j.results.data[0]; // a repeated row, as HAC does
+    return new Response(JSON.stringify(j), { status: 200 });
+  };
+  const r = await runListingSync({ fetchImpl: f, store: memoryStore(), delay: 0, sleep: async () => {} });
+  assert.equal(r.done, true); assert.equal(r.snapshot.complete, true); assert.equal(r.snapshot.brands.length, 65);
 });
 await test('company: names only, from HAC\'s list of company records', async () => {
   const b = listingItemToBrand({ ...item(5), company: [{ name: 'Akbar Brothers (Pvt) Ltd', email: 'x@y.lk', phone: '011' }, { name: 'Akbar Brothers (Pvt) Ltd' }] });

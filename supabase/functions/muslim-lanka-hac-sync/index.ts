@@ -267,9 +267,10 @@ async function ingestSnapshot({ fetchImpl = fetch, env = {}, snapshot }) {
 // in `store`; the call that fetches the last page returns the complete snapshot. Kinds: every listed brand,
 // and the cancelled list (status 2). A snapshot is "complete" (allowed to remove brands) only when it holds
 // at least as many brands as HAC reported in total for each list.
-// HAC's paging is not stable (a few brands repeat and others are skipped within one list), so the same
-// brands are read through several lists and combined: every brand, consumer, industrial, and cancelled.
-const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'consumer', body: { type: 1 } }, { kind: 'industrial', body: { type: 2 } }, { kind: 'cancelled', body: { status: 2 } }];
+// HAC's reported totals count some brands twice (the same brand appears on two rows, checked 2026-12-06:
+// reading the consumer and industrial lists as well found no extra brand). So completeness means "every page
+// and every row arrived", not "unique brands = total". Lists: every brand, and the cancelled list.
+const LISTING_KINDS = [{ kind: 'all', body: {} }, { kind: 'cancelled', body: { status: 2 } }];
 function memoryStore() {
   const pages = new Map(); let run = null;
   return {
@@ -334,10 +335,8 @@ async function runListingSync({ fetchImpl = fetch, sleep = ms => new Promise(r =
     else if (!bySlug.has(b.slug)) bySlug.set(b.slug, b);
   }
   const brands = [...bySlug.values()];
-  const slugsOf = kinds => new Set(st.filter(k => kinds.includes(k.kind)).flatMap(k => k.rows.flatMap(r => (r.brands || []).map(b => b.slug))));
-  const totalOf = kind => st.find(k => k.kind === kind)?.total;
-  const counts = { listed: slugsOf(['all', 'consumer', 'industrial']).size, cancelled: slugsOf(['cancelled']).size };
-  const complete = Number.isInteger(totalOf('all')) && Number.isInteger(totalOf('cancelled')) && counts.listed >= totalOf('all') && counts.cancelled >= totalOf('cancelled');
+  const counts = Object.fromEntries(st.map(k => [k.kind, { rows: k.rows.reduce((n, r) => n + (r.brands || []).length, 0), unique: new Set(k.rows.flatMap(r => (r.brands || []).map(b => b.slug))).size, total: k.total }]));
+  const complete = st.every(k => Number.isInteger(k.total) && counts[k.kind].rows >= k.total);
   const snapshot = { format: 1, source: BASE, started_at: runKey, finished_at: new Date().toISOString(), complete, discovery: 'list', requested: brands.length, failed: 0, missing: [], brands, errors: complete ? [] : ['collected fewer brands than HAC reported: ' + JSON.stringify({ counts, totals: Object.fromEntries(st.map(k => [k.kind, k.total])) })], coverage: counts };
   log('HAC listing complete: ' + brands.length + ' brands (' + (complete ? 'complete' : 'incomplete') + ')');
   return { done: true, snapshot, requests, runKey };
@@ -348,7 +347,7 @@ async function runListingSync({ fetchImpl = fetch, sleep = ms => new Promise(r =
 // a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
 // finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
 // is more than 20 hours old (an incomplete run retries in the next window), so extra calls are harmless. The service key comes from Supabase itself.
-const BUDGET = 35, DELAY = 2000; // ~330 pages per full run, about 10 calls
+const BUDGET = 35, DELAY = 2000; // ~160 pages per full run, about 5 calls
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
 function rest(url, key) {
   const call = async (path, init = {}) => {
