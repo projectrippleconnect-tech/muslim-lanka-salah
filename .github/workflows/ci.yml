@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node test-supabase-v21.mjs
       - run: node test-live-v21.cjs
       - run: node test-acju-v21.cjs
       - run: node test-nearby-v21.cjs
