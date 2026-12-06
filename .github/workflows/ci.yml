@@ -20,6 +20,7 @@ jobs:
       - run: node test-supabase-v21.mjs
       - run: node test-v23.mjs
       - run: node test-v24.mjs
+      - run: node test-v25.mjs
       - run: scripts/regression.sh
       - run: cd mobile && node scripts/build-www.mjs && node scripts/test-www.mjs
       - run: node test-live-v21.cjs
@@ -94,7 +95,7 @@ jobs:
       - run: scripts/db-test.sh
 
   browser-tests:
-    name: Headless Chrome tests (v23)
+    name: Headless Chrome tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,3 +104,4 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright==1.63.0
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v23.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v25.py

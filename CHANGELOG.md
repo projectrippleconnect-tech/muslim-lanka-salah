@@ -4,6 +4,13 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v25 candidate:**
+
+- **Mosques: turn-by-turn navigation.** The arrow opens Google Maps straight into navigation (walking within 1.5 km, otherwise driving). Only the destination is sent.
+- **Mosque map and thumbnails** (MapTiler): a small map preview beside each mosque, and a **Show map** view with drag, zoom and pins. Tap a pin for "Start navigation". Turns on when the owner adds the `MAPTILER_KEY` secret (`docs/MAPS-SETUP.md`); until then the app shows mosque icons.
+- The top bar now reads "ACJU times · choose your zone" (it used to say "confirm zone and times").
+- Vercel bridge v9: the security policy allows MapTiler images only.
+
 - **Faster in Sri Lanka:** the Vercel proxy now runs in Seoul (`icn1`), next to the Supabase database, instead of Washington DC (`iad1`). Requests no longer cross the Pacific twice. Live since 2026-12-06 (deployment `dpl_2e4sytBFqN1xrvFNFDnHVydMrMAB`, a redeploy of the same bridge code).
 - Mobile app (`mobile/`, Capacitor) builds in CI for Android and iOS; not yet in the stores (owner accounts pending).
 

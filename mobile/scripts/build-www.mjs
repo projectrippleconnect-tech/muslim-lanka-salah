@@ -8,7 +8,7 @@
 //     (the app is bundled, so it already works offline).
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
-const source = process.env.APP_HTML || path.join(root, 'live-v24.html');
+const source = process.env.APP_HTML || path.join(root, 'live-v25.html');
 let h = fs.readFileSync(source, 'utf8');
 const swap = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`anchor x${n}: ${a.slice(0, 80)}`); h = h.replace(a, () => b); };
 const API = 'https://muslim-lanka-live.vercel.app/';

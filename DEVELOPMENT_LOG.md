@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/v25-mosque-maps`
+
+- Owner request: mosque thumbnails, direct navigation and a map; owner chose MapTiler.
+- **v25** (`build-v25.py` over `release/index-v24.ts`): a tiny built-in Web Mercator tile renderer (no external script, no CSP script changes) for thumbnails and a pannable/zoomable map with pins and a navigation card; `navigateUrl()` with `dir_action=navigate`; a `maps` block in `?api=settings`, built server-side from the `MAPTILER_KEY` secret and validated client-side (https MapTiler templates only); CSP `img-src` adds `https://api.maptiler.com` (Edge Function + bridge v9). Status text fixed in EN/TA/SI.
+- Bugs caught by tests: pointer capture swallowed taps on map pins (fixed: drag starts after 6 px); a build loop replaced the wrong language's status text (fixed: exact replacements).
+- **Tests:** `test-v25.mjs` (7), `test-browser-v25.py` (11, headless Chrome with intercepted tiles), v23 browser suite on v25 (17), regression of v22–v24 suites on v25, bridge (5), mobile build on v25 (8).
+
 ## 2026-12-06 · Claude · `claude/vercel-region-icn1`
 
 - Audit **M5** (owner approved): set the Vercel project function region to `icn1` (Seoul, same region as Supabase `ap-northeast-2`) and redeployed the unchanged production bridge (`dpl_6Lic…` → `dpl_2e4sytBFqN1xrvFNFDnHVydMrMAB`). Checked live: settings, status and manifest return 200, `x-vercel-id` shows `icn1`. Added `"regions":["icn1"]` to `bridge-v20/vercel.json` so CLI deploys keep it.
