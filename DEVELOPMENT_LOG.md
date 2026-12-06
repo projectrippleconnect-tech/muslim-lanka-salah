@@ -6,12 +6,39 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ## 2026-12-06 · Claude · `claude/repo-structure-v2`: tidy the repository layout (no app change)
 
-- **Owner request:** review the repo structure as a senior full-stack developer and reorganise it.
-- **What moved** (154 files, `git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
+- **Owner request:** review the repo structure as a senior full-stack developer and reorganise it; owner approved merging in chat.
+- **What moved** (`git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
 - **Not moved:** `release/` (deploy workflows and rollback steps use it), `bridge-v20/` (Vercel deploys from it), `mobile/`, `supabase/`, `scripts/`.
 - **Path references rewritten** in build scripts, tests, workflows, `mobile/scripts/build-www.mjs`, `scripts/regression.sh` and current docs. Strings that end up inside the release were not touched. History (this log, CHANGELOG, audits, old release notes) keeps the old names.
-- **One test list:** `scripts/test-unit.sh` and `scripts/test-browser.sh`; CI and the new root `package.json` (`npm test`, `npm run test:browser`, `npm run build`) call them. README layout and test sections rewritten, plus a checklist for starting v36.
-- **Tests:** see the PR. `npm run build` must regenerate `release/index.ts`, `live-v35.html` and `live-v35.mjs` byte-identical to `main`. Android and database jobs left to CI. Nothing deployed.
+- **One test list:** `scripts/test-unit.sh` and `scripts/test-browser.sh`; CI and the new root `package.json` (`npm test`, `npm run test:browser`, `npm run build`) call them. README layout and test sections rewritten, plus a checklist for starting the next release.
+- **For every agent from now on:** new build scripts go in `tools/build/`, snapshots in `app/snapshots/`, tests in `tests/unit|browser/`, and new suites are listed in `scripts/test-*.sh` (not in `ci.yml`).
+- **Tests:** all CI suites pass through the new scripts; `npm run build` regenerates `release/index.ts` and the newest snapshot byte-identical to `main`. Nothing deployed.
+
+## 2026-12-06 · Claude · `claude/record-v35`: v36 deployed to production
+
+- **Owner approved in chat** ("I approve merging PR #40 and deploying v36 to production"). CI on PR #40 was all green; PR #40 merged (`447e697`).
+- `Deploy production` run 47681930788 (v29–v36 checks) → `muslim-lanka-web` **version 36**, byte-identical to `release/index.ts` (sha256 `09c27381…`).
+- Not checked in the live browser: the slider only shows with location, and the test browser has none. The slider is covered by `test-browser-v36.py` (20).
+- Rollback: `release/index-v35.ts`.
+
+## 2026-12-06 · Claude · `claude/radius-slider`: v36 Nearby radius slider
+
+- **Owner request (screenshot of v35):** use a slider for the radius instead of the 5/10/25/50 km buttons, which wrapped onto two lines on the owner's phone.
+- **v36** (`build-v36.py` over `release/index-v35.ts`):
+  - One range input from 1 to 50 km in 1 km steps, with "Within {r} km" beside it on one line. The list and status update as it moves.
+  - The choice is saved as `ml.mosqueRadius`, the same key as v35, so a saved 5/10/25/50 carries over. The default is 10.
+  - The slider is built once per language, so dragging never loses the thumb. It has an `aria-valuetext` of "{r} km".
+  - EN/TA/SI. Nothing else changed; no server or database change.
+- `test-v35.mjs` now checks against `release/index-v35.ts`. CI, regression, mobile build and deploy checks use v36.
+- **Tests:** `test-v36.mjs` 8, `test-browser-v36.py` 20 (one slider, 1–50 step 1; label and slider on one line, 36px+ tall; at one glance; drag to 1 and 50 km; keyboard; screen-reader text; remembered; a v35 25 km choice carries over; hidden without location and while searching; TA/SI; 320/360/412 widths; no data sent; no JS errors). All web CI steps run locally; browser v35/v34/v29 and mobile 5. Not deployed.
+
+## 2026-12-06 · Claude · `claude/record-v35`: v35 deployed to production
+
+- **Owner approved in chat** ("I approve merging PR #36 and deploying v35 to production").
+- First CI run on PR #36 failed: `test-v34.mjs` required the mobile build to read `live-v34.html`, and v35 moved it to `live-v35.html`. The check now accepts any later build; every web CI step was re-run locally, and the second CI run was all green.
+- PR #36 merged (`acd4466`). `Deploy production` run 47679027856 (v29–v35 checks) → `muslim-lanka-web` **version 35**, byte-identical to `release/index.ts` (sha256 `fe3dcdb8…`).
+- **Live check** (500×900, no location in the test browser): the three small tiles sit in one row; the status reads "Turn on location to see mosques near you, or search by name."; the search hint is "Search mosques by name"; there is no update button; the credit line ends "mapped places, not the official register". With location, the radius buttons and "{n} mosques within {r} km" were checked in `test-browser-v35.py`.
+- Stage was not deployed for v35 (owner approved production directly). Rollback: `release/index-v34.ts`.
 
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 

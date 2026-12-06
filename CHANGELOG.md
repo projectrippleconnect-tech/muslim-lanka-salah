@@ -4,7 +4,11 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v35 candidate: simpler Nearby tab (built, not deployed):**
+**v36 (live 6 Dec 2026): distance slider in Nearby.** Production `muslim-lanka-web` function version 36 (workflow run 47681930788). No database change. Rollback: `release/index-v35.ts`.
+
+- The 5 / 10 / 25 / 50 km buttons are now one slider from 1 to 50 km. It shows "Within 10 km" next to it, the list updates as you slide, and your choice is remembered.
+
+**v35 (live 6 Dec 2026): simpler Nearby tab.** Production `muslim-lanka-web` function version 35 (workflow run 47679027856). No database change. Rollback: `release/index-v34.ts`.
 
 - **Everything at a glance.** Nearby mosques, Qibla bearing and Halal places are now three small tiles in one row, so the mosque list starts right below them.
 - **Choose how far:** 5, 10, 25 or 50 km (10 km to start). Your choice is remembered.
