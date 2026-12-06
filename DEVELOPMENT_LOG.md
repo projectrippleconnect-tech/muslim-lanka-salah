@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/repo-structure`: tidy the repository layout (no app change)
+
+- **Owner request:** review the repo structure as a senior full-stack developer and reorganise it.
+- **What moved** (149 files, `git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
+- **Not moved:** `release/` (deploy workflows and rollback steps use it), `bridge-v20/` (Vercel deploys from it), `mobile/`, `supabase/`, `scripts/`.
+- **Path references rewritten** in build scripts, tests, workflows, `mobile/scripts/build-www.mjs`, `scripts/regression.sh` and current docs. Strings that end up inside the release were not touched. History (this log, CHANGELOG, audits, old release notes) keeps the old names.
+- **One test list:** `scripts/test-unit.sh` and `scripts/test-browser.sh`; CI and the new root `package.json` (`npm test`, `npm run test:browser`, `npm run build`) call them. README layout and test sections rewritten, plus a checklist for starting v35. README now says v34 is the current release.
+- **Tests:** before the move, all 52 CI web and browser steps passed on `main`; after it, the same suites pass through the new scripts. `npm run build` regenerates `release/index.ts` (sha256 `2ca8decc…`), `live-v34.html` and `live-v34.mjs` byte-identical to `main`; `build-native-v22.py` also produces no change. Android and database jobs not run locally (left to CI). Nothing deployed.
+
 ## 2026-12-06 · Claude · `claude/record-v34`: v34 deployed to stage and production
 
 - **Stage:** `claude/stage-deploy` → `Deploy stage` run 47673134149 → `muslim-lanka-combined-stage` **version 32**, byte-identical to `release/index.ts` (sha256 `2ca8decc…`). Stage redirects browsers to live, so screens were checked in headless Chrome (`test-browser-v34.py` 78).

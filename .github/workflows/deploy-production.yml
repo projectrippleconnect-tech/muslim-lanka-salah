@@ -31,12 +31,12 @@ jobs:
         run: |
           test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
           test "$FUNCTION" = "muslim-lanka-web"
-          node test-v29.mjs
-          node test-v30.mjs
-          node test-v31.mjs
-          node test-v32.mjs
-          node test-v33.mjs
-          node test-v34.mjs
+          node tests/unit/test-v29.mjs
+          node tests/unit/test-v30.mjs
+          node tests/unit/test-v31.mjs
+          node tests/unit/test-v32.mjs
+          node tests/unit/test-v33.mjs
+          node tests/unit/test-v34.mjs
           echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: supabase/setup-cli@v1
         with:
