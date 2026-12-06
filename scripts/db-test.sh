@@ -25,3 +25,11 @@ echo "$hac"
 htotal=$(echo "$hac" | grep -c '|' || true); hfails=$(echo "$hac" | grep -c '|FAIL$' || true)
 echo "HAC TOTAL $((htotal-hfails))/$htotal"
 [ "$htotal" -ge 39 ] && [ "$hfails" -eq 0 ]
+
+# v31: My Masjid
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207100000_my_masjid.sql
+mm=$(psql -d ml_test -At -F'|' -f supabase/tests/my_masjid.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$mm"
+mtotal=$(echo "$mm" | grep -c '|' || true); mfails=$(echo "$mm" | grep -c '|FAIL$' || true)
+echo "MY MASJID TOTAL $((mtotal-mfails))/$mtotal"
+[ "$mtotal" -ge 49 ] && [ "$mfails" -eq 0 ]
