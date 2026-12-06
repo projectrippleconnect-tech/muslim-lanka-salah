@@ -10,7 +10,7 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Committed the v21 release package from ChatGPT/Codex to `main` **without changes**, as the baseline (52 files).
 - Added the shared collaboration docs (README, AGENTS, CLAUDE, DEVELOPMENT_LOG, ROADMAP, CHANGELOG), a `.gitignore`, and a GitHub Actions workflow that runs the existing test suites on every PR.
 - Checked the connections: Vercel `muslim-lanka-live` (production `dpl_6LicGoEWMh2fjsQyHdu3FsS5gB6y`; not linked to Git), Supabase `Muslim Lanka` (`tkcgbjttebqqgwdmzzhm`, ACTIVE_HEALTHY, 9 public tables, all with RLS on and all empty), GitHub. Nothing in production was changed.
-- **Tests:** all 6 JS suites pass locally on Node 22 (41 checks). The Android Gradle tests were not run here.
+- **Tests:** all 6 JS suites pass locally on Node 22 (41 checks). In GitHub Actions, both the JS suites and the standard Gradle Android unit tests (`testDebugUnitTest`) pass. This is the first verified standard Gradle build.
 
 ## 2026-12-06 · ChatGPT/Codex · v21 release (before the repo existed)
 

@@ -15,7 +15,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ⛔ Physical Android device acceptance: GPS, illuminated Qibla, reminders, reboot handling, recorded Adhan *(needs a real device)*
 - ⛔ Android release signing and Play Store submission *(needs the owner's developer account and consent)*
-- ⬜ A standard Gradle build of `native-v21` (only the direct D8/AAPT2 script has been verified so far)
+- ✅ The standard Gradle build of `native-v21` compiles, and its 7 unit tests pass in CI (2026-12-06). Next: make the CI job blocking.
 - ⛔ HAC halal certification feed *(needs HAC authorization; see `HAC_FEED_HANDOFF.md`)*
 - ⬜ A scheduled refresh of the Geofabrik OSM mosque extract *(owner approves the schedule)*
 - ⬜ iOS app *(owner to decide whether it's needed)*
