@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/masjid-facility-icons`: v36 Masjid categories and facilities
+
+- Owner approved four custom symbols (hijab, vehicle parking, wheelchair access, hijab + WC) and prominent Jumu’ah Masjid / Taqiyah categories. Built over Claude’s v35 compact Nearby PR #36 to preserve that change.
+- Mapped-name classification uses explicit terms only; tap the badge for the source explanation. Reviewed category and available facility metadata may be added by exact OSM URL, with separate evidence and review date per fact. Unknowns are never marked available; the 535-entry snapshot supplies no verified facilities. Added a small localized legend and documentation in `docs/MASJID-FACILITIES.md`.
+- The generated v36 release, HTML and script are synchronized; v35 is preserved as the rollback. Server source outside the embedded app is unchanged. No production DB, GPS, remote analytics, account, reminder or private Fajr change.
+- Tests: Node syntax, 10 v36 unit/DOM tests and 11 v35 unit tests passed locally. EN/TA/SI 320px Chromium suite added to CI; local Chromium executable is missing, so real-browser and full CI results are pending. No deployment.
+
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 
 - **Owner request (screenshots):** the Nearby mosques / Qibla bearing / Halal places cards should be small so everything shows at one glance; remove "Update map directory"; replace the long "Saved island-wide map directory · 535 · 2026-12-04 … within 25 km" text with something simple; have a radius.
