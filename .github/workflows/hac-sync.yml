@@ -1,12 +1,14 @@
 name: HAC directory sync
 
-# Manual backup of the HAC mirror. The nightly run is hosted in Supabase (function muslim-lanka-hac-sync,
-# scheduled by pg_cron). Use this for a one-off run, or for HAC_DISCOVERY=list (too long for an Edge Function).
-# Owner decision 2026-12-06. Setup and switches: docs/HAC-SYNC.md
+# Manual releases only. Environment secrets must be isolated and protected by owner review.
+# Old repository-wide keys must be revoked before enabling this workflow.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/hac-sync-run']   # push here to run it (dry run unless the secrets exist)
+    inputs:
+      release_sha:
+        description: 'Exact approved 40-character commit SHA'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -17,22 +19,35 @@ concurrency:
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
+    environment: salah-production
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the approved main commit
+        env:
+          APPROVED_SHA: ${{ inputs.release_sha }}
+        run: |
+          [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$APPROVED_SHA" = "$(git rev-parse HEAD)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Fetch HAC brand pages and send one snapshot to Supabase
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY }}
           # Off unless the owner sets the repository variable HAC_DISCOVERY=list (see docs/HAC-SYNC.md).
           HAC_DISCOVERY: list   # owner decision 2026-12-06: mirror HAC's full list
           HAC_OUT: hac-snapshot.json
         run: |
-          node scripts/hac-sync/sync.mjs || true
+          test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          test "$SUPABASE_URL" = "https://tkcgbjttebqqgwdmzzhm.supabase.co"
+          node scripts/hac-sync/sync.mjs
           node -e "const s=require('./hac-snapshot.json');console.log('DISCOVERY',s.discovery,'requested',s.requested,'brands',s.brands.length,'missing',s.missing.length,'failed',s.failed,'outlets',s.brands.reduce((n,b)=>n+b.outlets.length,0),'cancelled',s.brands.filter(b=>b.status!=='certified').length);console.log('ERRORS',JSON.stringify(s.errors.slice(0,10)).slice(0,4000))"
       - name: Keep the snapshot for 14 days
         if: always()

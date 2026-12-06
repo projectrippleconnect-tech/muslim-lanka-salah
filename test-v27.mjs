@@ -11,6 +11,7 @@ function boot({ owner = false, tags = {}, wikidata = null, commons = undefined, 
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
     const u = String(url); calls.push({ u, init });
+    if (u.endsWith('/rest/v1/rpc/salah_take_budget')) return json(true);
     for (const f of fail) if (u.includes(f)) return new Response('boom', { status: 500 });
     if (u.includes('/storage/v1/object/public/mosque-photos/')) return owner ? new Response(null, { status: 200, headers: { 'content-type': 'image/jpeg', 'last-modified': 'Sun, 06 Dec 2026 05:00:00 GMT' } }) : new Response(null, { status: 400 });
     if (u.includes('/rest/v1/app_settings')) return json(settingsRows);

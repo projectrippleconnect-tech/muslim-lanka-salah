@@ -346,7 +346,7 @@ async function runListingSync({ fetchImpl = fetch, sleep = ms => new Promise(r =
 // pg_cron calls this every 5 minutes in a nightly window (migration ..._hac_listing_batches.sql). Each call takes
 // a lock, fetches up to 35 listing pages (2 s apart) and saves them in hac_listing_stage; the call that
 // finishes the list sends one snapshot to hac_ingest. A new run starts only if the last accepted full-list run
-// is more than 20 hours old (an incomplete run retries in the next window), so extra calls are harmless. The service key comes from Supabase itself.
+// is more than 20 hours old (an incomplete run retries in the next window), and only an authenticated scheduler may call it. The service key remains server-only.
 const BUDGET = 35, DELAY = 2000; // ~160 pages per full run, about 5 calls
 function reply(body, status = 200) { return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } }); }
 function rest(url, key) {
@@ -387,8 +387,18 @@ async function batch(url, key) {
     try { await call('/rest/v1/rpc/hac_sync_unlock', { method: 'POST', body: '{}' }); } catch {}
   }
 }
+// Dedicated 256-bit hex credential; never use a public/publishable key or a service-role key as this token.
+function authorizedScheduler(req) {
+  const expected = Deno.env.get('HAC_SYNC_SECRET') || '';
+  const supplied = req.headers.get('x-ml-hac-sync-secret') || '';
+  if (!/^[a-f0-9]{64}$/.test(expected) || !/^[a-f0-9]{64}$/.test(supplied)) return false;
+  let mismatch = 0;
+  for (let i = 0; i < 64; i++) mismatch |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
+  return mismatch === 0;
+}
 Deno.serve(async (req) => {
-  if (req.method !== 'GET' && req.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
+  if (req.method !== 'POST') return reply({ error: 'method not allowed' }, 405);
+  if (!authorizedScheduler(req)) return reply({ error: 'unauthorized' }, 401);
   const url = Deno.env.get('SUPABASE_URL'), key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return reply({ error: 'not configured' }, 500);
   const job = batch(url, key).then(r => { console.log('hac sync', JSON.stringify(r)); return r; }, e => { console.error('hac sync failed', String(e && e.message || e)); return { status: 'error', error: String(e && e.message || e) }; });

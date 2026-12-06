@@ -3,7 +3,7 @@
 A prayer-first companion for Muslims in Sri Lanka: ACJU-referenced prayer timetables, live Qibla, nearby mosques, offline use, and Adhan reminders. Available in English, Tamil and Sinhala.
 
 - **Live web app:** https://muslim-lanka-live.vercel.app/
-- **Current release:** v21 (6 December 2026). See [`README-v21.md`](README-v21.md) for the full release notes.
+- **Current source:** v32. v33 is a security candidate pending review and activation; see [security checklist](docs/SECURITY-HARDENING.md).
 - **Owner:** Muslim Lanka (projectrippleconnect-tech)
 
 ## Collaborators
@@ -36,13 +36,13 @@ Android ──► native-v21/  (WebView loads bundled assets/salah.html; Kotlin 
 - **The whole public web app is one Edge Function.** `release/index.ts` embeds the Salah HTML/JS (`const salahHtml=…`), ACJU timetable data, the mosque snapshot and the service worker.
 - **Vercel only proxies.** `bridge-v20/api/bridge.js` forwards `/` and two function paths to Supabase, and adds a nonce-bound Content-Security-Policy.
 - **Prayer times are local.** ACJU monthly and Ramadan references are bundled. Users confirm their zone, school and dates, and confirmed times are stored on the device.
-- **Location never leaves the device.** GPS is used for Qibla and to sort the mosque list.
+- **GPS calculations run on-device.** Qibla and mosque distances are local. Online maps and photos can reveal the displayed area to providers; v33 makes those optional and off by default. External navigation and legacy nearby API queries may disclose location.
 
 ## Repository layout (v21)
 
 | Path | What it is |
 |---|---|
-| `release/index.ts` | Production Edge Function source (v21) |
+| `release/index.ts` | Edge Function source (v33 candidate) |
 | `release/v20-rollback.ts`, `release/v19-rollback.ts` | Rollback sources |
 | `live-v21.html`, `live-v21.mjs` | Extracted app HTML and script, for reading and tests |
 | `prayer-sw-v21.js` | Service worker (offline cache `muslim-lanka-salah-public-v4`) |

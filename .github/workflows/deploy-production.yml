@@ -1,13 +1,14 @@
 name: Deploy production
 
-# Deploys release/index.ts to the PRODUCTION Edge Function muslim-lanka-web.
-# Only after the owner approves that release in writing (AGENTS.md rule 4). Trigger: push the approved
-# commit to claude/deploy-production. Rollback: push the previous release (release/index-vNN.ts copied to
-# release/index.ts) the same way, or redeploy from the dashboard.
+# Manual releases only. Environment secrets must be isolated and protected by owner review.
+# Old repository-wide keys must be revoked before enabling this workflow.
 on:
-  push:
-    branches: ['claude/deploy-production']
   workflow_dispatch:
+    inputs:
+      release_sha:
+        description: 'Exact approved 40-character commit SHA'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -18,31 +19,43 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: salah-production
     runs-on: ubuntu-latest
     env:
       FUNCTION: muslim-lanka-web
       PROJECT: tkcgbjttebqqgwdmzzhm
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the approved main commit
+        env:
+          APPROVED_SHA: ${{ inputs.release_sha }}
+        run: |
+          [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$APPROVED_SHA" = "$(git rev-parse HEAD)"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check the release before deploying
         run: |
-          test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
           test "$FUNCTION" = "muslim-lanka-web"
           node test-v29.mjs
           node test-v30.mjs
           node test-v31.mjs
           node test-v32.mjs
+          node test-v33.mjs
           echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - name: Deploy to stage
+      - name: Deploy to production
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.PRODUCTION_SUPABASE_ACCESS_TOKEN }}
         run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Missing environment-scoped access token"; exit 1; }
           mkdir -p "deploy/supabase/functions/$FUNCTION"
           cp release/index.ts "deploy/supabase/functions/$FUNCTION/index.ts"
           cd deploy
