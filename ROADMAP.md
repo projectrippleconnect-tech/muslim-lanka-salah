@@ -33,7 +33,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - 🟨 **H2** Shared Capacitor app for Play and the App Store (`mobile/`, CI builds). ⛔ Store accounts, signing and a real-phone test pass are owner tasks (`docs/STORE-SUBMISSION.md`)
 - ⬜ Android 14+ in-app prompt for "Alarms & reminders" (exact timing)
 - ⬜ App icons and store screenshots; serve the privacy policy at a public URL
-- 🟨 **H3** ACJU times apply automatically (v24 built and tested; deploy pending)
+- ✅ **H3** ACJU times apply automatically (live in v24)
 
 ## Phase 3: Reach and speed
 

@@ -4,7 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v24 candidate** (web) and **first shared mobile app** (Android + iOS):
+- Mobile app (`mobile/`, Capacitor) builds in CI for Android and iOS; not yet in the stores (owner accounts pending).
+
+## v24 · 2026-12-06 (live)
+
+Production: `muslim-lanka-web` **function version 23** (app v24, commit `7a5b204`), stage v17. Deployed by ChatGPT, verified by Claude. Rollback: `release/index-v23.ts`.
+
 
 - **Official ACJU times apply automatically** once a zone is chosen: no monthly confirmation needed for the timetable or reminders. A user's own adjusted times still win, and dates with no published ACJU timetable still show no times (owner decision, 2026-12-06).
 - **Mobile app (`mobile/`, Capacitor):** one codebase for Google Play and the App Store. Prayer reminders use the phone's own notifications, so they work with the app closed (14-day rolling plan on Android, 6 days on iPhone within Apple's limit, plus a reminder to reopen the app). Live settings and the mosque list come from the server; Discover is hidden in the app.

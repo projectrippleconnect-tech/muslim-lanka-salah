@@ -4,6 +4,11 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/release-v24`: v24 live
+
+- ChatGPT deployed stage v17, Claude verified it (healthy, no errors), and ChatGPT deployed production `muslim-lanka-web` function v23 (app v24). Production checks: status operational, no Vercel runtime errors, no edge 5xx.
+- iOS simulator and Android Capacitor builds both pass in CI (manual run `47600313497`).
+
 ## 2026-12-06 · Claude · `claude/v24-acju-auto`
 
 - Owner decisions: free public app with no user accounts (admin = the owner editing `app_settings` in the Supabase dashboard); one shared Capacitor app for both stores; ACJU times automatic.
