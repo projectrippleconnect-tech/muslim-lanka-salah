@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 psql -q -c "drop database if exists ml_test" -c "create database ml_test"
 psql -q -c "do \$\$begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if; if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if; end\$\$"
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/tests/supabase_auth_mock.sql
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206090000_app_settings_admin_controls.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206020848_app_settings_admin_controls.sql
 out=$(psql -d ml_test -At -F'|' -f supabase/tests/app_settings.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$out"
 total=$(echo "$out" | grep -c '|' || true); fails=$(echo "$out" | grep -c '|FAIL$' || true)

@@ -14,8 +14,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## In progress
 
-- ✅ v22: fresh GPS, reliable Qibla, travel-zone prompts (ChatGPT, PR #2/#6). Production approval pending.
-- 🟨 v23: admin settings, App settings, M1, M6, M8, L1 (`claude/v23-admin-settings`). Release runbook: `docs/RELEASE-v23.md`
+- ✅ v22: fresh GPS, reliable Qibla, travel-zone prompts (ChatGPT, PR #2/#6). Live as part of v23.
+- ✅ v23 **live** 2026-12-06: admin settings, App settings, M1 (Android, not released), M6, M8 (User-Agent), L1
 
 ## Phase 1: Foundations (no effect on users)
 
@@ -23,7 +23,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ **H5** Split the app into source files with one build that reproduces the current release byte-for-byte, then remove dead code (`startQibla`, `openZones`, the `paint`/`tick` wrappers)
 - ⬜ **L4** Retire version-suffixed file names once H5 is done
 - ⬜ **M4** Complete the Tamil and Sinhala translations (web sheets and Android notifications) and add a missing-key test
-- 🟨 **L1** Staff nonce fixed in the repo (ships with v23)
+- ✅ **L1** Staff nonce fixed (live, staff v5)
 
 ## Phase 2: Reliable reminders
 
@@ -37,12 +37,14 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 - ⬜ **H1** Web Push reminders for confirmed times
 - ⬜ **M5** Move the Vercel function to an Asian region and cache the large data (measure from Sri Lanka first)
-- 🟨 **M6** Offline mode on any HTTPS host (v23)
+- ✅ **M6** Offline mode on any HTTPS host (live)
 - ⬜ **H6** Yearly ACJU timetable pipeline, with 2028 data ready by Q4 2027
 - ⬜ **M8** Rate-limit the public search API and the Open Food Facts lookup (User-Agent updated in v23)
 - ⬜ **M9** Review the location disclosure for halal "nearby" search
 
 - ⬜ Fix `test-browser-v22.py` (`live is not defined`) or retire it in favour of `test-browser-v23.py`
+
+- ⬜ Clear the advisor warning on `settings_save` (switch to invoker + RLS update policy), cosmetic
 
 ## Waiting on the owner or outside parties
 

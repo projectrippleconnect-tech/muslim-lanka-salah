@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/release-v23`: v23 live
+
+- With owner approval: Claude applied migration `20261206020848_app_settings_admin_controls` (server md5 identical to the repo file). ChatGPT deployed stage v16 and staff v5, Claude verified them, then ChatGPT deployed production `muslim-lanka-web` function v22 (app v23).
+- **Post-deploy checks (production):** `?api=settings` returns 200 with `source: database`; `?api=status` operational; service worker served and recognises the v23 page; staff portal has the App settings tab and a clean nonce; no Vercel runtime errors and no edge 5xx since the deploy; security headers unchanged.
+- Renamed the repo migration file to its recorded version and added it to `CHECKSUMS.md5` (9 migrations).
+
 ## 2026-12-06 · ChatGPT · `chatgpt/v23-stage-staff-deployment`
 
 - Deployed v23 from `main` at commit `6250627ede3b85722076467a77d9dcbf26e52739`, following `docs/RELEASE-v23.md` and the owner's instructions. No changes to either release source file; both were transferred directly from GitHub.
@@ -24,7 +30,7 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Integrated ChatGPT's v22 (PR #2) through PR #6, at the owner's request.
 - **v23 candidate** (`build-v23.py`, a patch over `release/index-v22.ts`): admin-controlled settings (announcement, Hijri offset and visibility, Discover switch) served by a new sanitized, cached `?api=settings` endpoint; a user App settings sheet (Hijri on/off and offset, 24-hour clock); offline mode on any HTTPS host (M6); User-Agent update (M8).
 - Staff portal: App settings tab (administrators only) and the L1 nonce fix.
-- Migration `20261206090000_app_settings_admin_controls.sql`: public read-only table, private audit table, and a `SECURITY DEFINER` save function (admin + MFA, a reason, version locking, strict per-key validation). **Not applied.**
+- Migration `20261206020848_app_settings_admin_controls.sql`: public read-only table, private audit table, and a `SECURITY DEFINER` save function (admin + MFA, a reason, version locking, strict per-key validation). **Not applied.**
 - Android (`native-v22`): `DeliveryPolicy` (M1) with unit tests.
 - Bugs found and fixed by the new tests: (1) the build spliced the HTML at the wrong offset after an earlier patch above it, which corrupted `index.ts`; (2) `hidden` buttons stayed visible because of `display:flex` CSS; (3) prayer rows ignored the 24-hour setting.
 - Found: ChatGPT's `test-browser-v22.py` fails on v22 itself (`live is not defined`, because the module scope isn't global). It had never been run.

@@ -8,7 +8,7 @@ v23 is built on v22. Production is still **v21**. Nothing below has been run aga
 |---|---|---|
 | Web app + API (`?api=settings`) | `release/index.ts` (built by `python3 build-v23.py`) | Supabase Edge Function `muslim-lanka-combined-stage` first, then `muslim-lanka-web` |
 | Staff portal (App settings tab, L1 fix) | `supabase/functions/muslim-lanka-staff/index.ts` | Edge Function `muslim-lanka-staff` |
-| Settings table + audited save function | `supabase/migrations/20261206090000_app_settings_admin_controls.sql` | Production database |
+| Settings table + audited save function | `supabase/migrations/20261206020848_app_settings_admin_controls.sql` | Production database |
 | Android | `native-v22/` (M1 delivery policy) | Debug candidate only; no store release |
 
 Rollback sources: `release/index-v22.ts` (v22) and `release/v21-rollback.ts` (v21, currently live).
