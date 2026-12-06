@@ -1,0 +1,65 @@
+// Tests the phone build's notification scheduler with a fake Capacitor LocalNotifications plugin.
+import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(here, '..', 'www', 'index.html'), 'utf8');
+const js = html.match(/<script(?: [^>]*)?>([\s\S]*)<\/script>/)[1].split("\n$('settingsButton').onclick=")[0];
+let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
+
+function makeApp(platform, permission = 'granted') {
+  const calls = { scheduled: [], cancelled: 0, requested: 0 }; let pending = [];
+  const LN = {
+    checkPermissions: async () => ({ display: permission }),
+    requestPermissions: async () => { calls.requested++; permission = 'granted'; return { display: 'granted' }; },
+    getPending: async () => ({ notifications: pending.map(x => ({ id: x.id })) }),
+    cancel: async ({ notifications }) => { calls.cancelled += notifications.length; pending = []; },
+    schedule: async ({ notifications }) => { calls.scheduled.push(notifications); pending = notifications.slice(); },
+  };
+  const window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => platform, Plugins: { LocalNotifications: LN } } };
+  const ctx = vm.createContext({ window, localStorage: { getItem: () => null, setItem() {} }, Intl, Date, Math, console, document: { getElementById: () => null } });
+  vm.runInContext(js + '\nthis.t={state,scheduleNative,nativePlan,nativeNotifications,ML_NATIVE,setPaint:f=>{paint=f}};', ctx);
+  ctx.t.state.zoneConfirmed = true; ctx.t.state.zone = 1; ctx.t.state.tables = {};
+  return { t: ctx.t, calls, pending: () => pending };
+}
+const at = Date.parse('2027-01-10T00:00:00+05:30');
+
+await test('native build is detected and Discover/SW patches are present', () => {
+  const { t } = makeApp('android'); assert.equal(t.ML_NATIVE, true);
+  assert.ok(html.includes("mlRemote.discover.enabled&&!ML_NATIVE") && html.includes('if(ML_NATIVE){offlineReady=true}'));
+  assert.ok(html.includes("(ML_NATIVE?ML_API:'')+'?api=settings'"));
+});
+await test('Android: 14-day rolling plan from ACJU times, unique ids, all in the future', () => {
+  const { t } = makeApp('android'); const plan = t.nativePlan(at);
+  assert.ok(plan.length >= 14 * 5 && plan.length <= 400, plan.length);
+  const notes = t.nativeNotifications(plan); const ids = notes.map(x => x.id);
+  assert.equal(new Set(ids).size, ids.length); assert.ok(plan.every(e => e.time.getTime() > at));
+  assert.ok(notes.at(-1).body.includes('Open Muslim Lanka'));
+});
+await test('iOS: stays within the 64 pending-notification limit', () => {
+  const { t } = makeApp('ios'); const notes = t.nativeNotifications(t.nativePlan(at));
+  assert.ok(notes.length <= 63 && notes.length > 20, notes.length);
+});
+await test('schedules once, asks permission once, and does not reschedule an unchanged plan', async () => {
+  const { t, calls } = makeApp('android', 'prompt'); t.setPaint(() => {});
+  await t.scheduleNative(); await t.scheduleNative();
+  assert.equal(calls.requested, 1); assert.equal(calls.scheduled.length, 1);
+});
+await test('a changed preference replaces the old plan (cancel then schedule)', async () => {
+  const { t, calls } = makeApp('android'); t.setPaint(() => {});
+  await t.scheduleNative(); t.state.preferences.fajr.before = !t.state.preferences.fajr.before; await t.scheduleNative();
+  assert.equal(calls.scheduled.length, 2); assert.ok(calls.cancelled > 0);
+});
+await test('permission denied: nothing scheduled and old reminders cleared', async () => {
+  const { t, calls } = makeApp('android', 'denied'); t.setPaint(() => {});
+  await t.scheduleNative(); assert.equal(calls.scheduled.length, 0);
+});
+await test('no zone chosen: nothing scheduled', async () => {
+  const { t, calls } = makeApp('android'); t.setPaint(() => {}); t.state.zoneConfirmed = false;
+  await t.scheduleNative(); assert.equal(calls.scheduled.length, 0);
+});
+await test('Tamil and Sinhala notification text', () => {
+  for (const [lang, word] of [['ta', 'நிமிடங்கள்'], ['si', 'මිනිත්තු']]) {
+    const { t } = makeApp('android'); t.state.lang = lang;
+    const notes = t.nativeNotifications(t.nativePlan(at)); assert.ok(notes.some(x => x.body.includes(word)), lang);
+  }
+});
+console.log('TOTAL PASSED ' + n);

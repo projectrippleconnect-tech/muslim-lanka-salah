@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/v24-acju-auto`
+
+- Owner decisions: free public app with no user accounts (admin = the owner editing `app_settings` in the Supabase dashboard); one shared Capacitor app for both stores; ACJU times automatic.
+- **v24** (`build-v24.py` over `release/index-v23.ts`): `userEntry()` keeps the v23 rules; the new `activeEntry()` falls back to the ACJU reference when a zone is chosen. Display labels and the month review use `userEntry()`.
+- **Mobile** (`mobile/`): `build-www.mjs` builds the phone bundle from `live-v24.html` with a LocalNotifications scheduler, API URLs, Discover hidden and no service worker. `test-www.mjs` (8 checks with a fake plugin). CI workflow `mobile.yml` builds the Android debug APK on each change, and the iOS simulator build on demand.
+- **Tests:** `test-v24.mjs` (7), browser suite on v24 (17), regression of the v22 and v23 suites against v24 (48), mobile scheduler (8).
+
 ## 2026-12-06 · Claude · `claude/release-v23`: v23 live
 
 - With owner approval: Claude applied migration `20261206020848_app_settings_admin_controls` (server md5 identical to the repo file). ChatGPT deployed stage v16 and staff v5, Claude verified them, then ChatGPT deployed production `muslim-lanka-web` function v22 (app v23).

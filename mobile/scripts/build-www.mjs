@@ -1,0 +1,40 @@
+// Build mobile/www/index.html from the tested web app (../live-v24.html) for Capacitor (Android + iOS).
+// Phone-specific changes, each an exact single-occurrence patch (the build fails if an anchor moves):
+//  1. Prayer reminders through the phone's own scheduler (Capacitor LocalNotifications): they fire
+//     with the app closed. Rolling window: 14 days on Android, 6 days on iOS (iOS allows 64 pending).
+//     A final notice asks the user to open the app before the window runs out.
+//  2. Live settings and the mosque directory are read from the production API (CORS: *).
+//  3. Discover is hidden (that site cannot be embedded) and the service worker is skipped
+//     (the app is bundled, so it already works offline).
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
+const source = process.env.APP_HTML || path.join(root, 'live-v24.html');
+let h = fs.readFileSync(source, 'utf8');
+const swap = (a, b) => { const n = h.split(a).length - 1; if (n !== 1) throw Error(`anchor x${n}: ${a.slice(0, 80)}`); h = h.replace(a, () => b); };
+const API = 'https://muslim-lanka-live.vercel.app/';
+
+const NATIVE = String.raw`const ML_NATIVE=Boolean(window.Capacitor?.isNativePlatform?.());const ML_API='${API}';
+const NATIVE_WORDS={en:{now:'It is time for {p}',before:'{m} minutes until {p}',refresh:'Open Muslim Lanka to keep your prayer reminders going.',on:'Prayer reminders are on · they work with the app closed',off:'Allow notifications for Muslim Lanka in phone settings'},ta:{now:'{p} தொழுகை நேரம்',before:'{p} க்கு இன்னும் {m} நிமிடங்கள்',refresh:'தொழுகை நினைவூட்டல்கள் தொடர Muslim Lanka-வைத் திறக்கவும்.',on:'தொழுகை நினைவூட்டல்கள் இயக்கத்தில் உள்ளன',off:'தொலைபேசி அமைப்புகளில் Muslim Lanka அறிவிப்புகளை அனுமதிக்கவும்'},si:{now:'{p} සඳහා වේලාවයි',before:'{p} ට තව මිනිත්තු {m}',refresh:'යාච්ඤා සිහිකැඳවීම් දිගටම ලබා ගැනීමට Muslim Lanka විවෘත කරන්න.',on:'යාච්ඤා සිහිකැඳවීම් ක්‍රියාත්මකයි',off:'දුරකථන සැකසුම් තුළ Muslim Lanka දැනුම්දීම් සක්‍රීය කරන්න'}};
+function nw(k){return NATIVE_WORDS[state.lang]?.[k]||NATIVE_WORDS.en[k]}
+function nativeId(s){let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)%900000+1}
+let nativeSig='',nativePermitted=false,nativeBusy=false;
+function nativePlan(now=Date.now()){const ios=window.Capacitor?.getPlatform?.()==='ios',days=ios?6:14,max=ios?62:400,events=[];let d=localDateKey(new Date(now));for(let i=0;i<days;i++){const e=activeEntry(d);if(e)for(const ev of reminderEvents(d,e.times,state.preferences))if(ev.time.getTime()>now+30000)events.push(ev);d=nextDateKey(d)}events.sort((a,b)=>a.time-b.time);return events.slice(0,max)}
+function nativeNotifications(list){const out=list.map(ev=>({id:nativeId(ev.id),title:'Salah · '+pn(ev.prayer),body:(ev.kind==='adhan'?nw('now'):nw('before')).replace('{p}',pn(ev.prayer)).replace('{m}',String(ev.minutes)),schedule:{at:ev.time,allowWhileIdle:true},extra:{prayer:ev.prayer,kind:ev.kind}}));if(list.length)out.push({id:999999,title:'Muslim Lanka',body:nw('refresh'),schedule:{at:new Date(list[list.length-1].time.getTime()+60000),allowWhileIdle:true}});return out}
+async function scheduleNative(){const LN=window.Capacitor?.Plugins?.LocalNotifications;if(!LN||nativeBusy)return;nativeBusy=true;try{const list=nativePlan(),sig=JSON.stringify([state.lang,list.map(e=>e.id+'@'+e.time.getTime())]);let perm=await LN.checkPermissions();if(perm.display==='prompt'&&list.length)perm=await LN.requestPermissions();nativePermitted=perm.display==='granted';if(sig===nativeSig&&nativePermitted)return;const pending=await LN.getPending();if(pending.notifications?.length)await LN.cancel({notifications:pending.notifications.map(n=>({id:n.id}))});nativeSig='';if(nativePermitted&&list.length){await LN.schedule({notifications:nativeNotifications(list)});nativeSig=sig}}catch(e){nativeSig=''}finally{nativeBusy=false;try{paint()}catch{}}}
+`;
+swap("function viewData(){", NATIVE + "function viewData(){");
+swap("loadRemoteSettings();setInterval(()=>{if(!document.hidden)loadRemoteSettings()},900000);",
+  "loadRemoteSettings();setInterval(()=>{if(!document.hidden)loadRemoteSettings()},900000);if(ML_NATIVE){scheduleNative();setInterval(scheduleNative,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleNative()})}");
+// Reminder status line reflects the phone's notification permission, not the browser's.
+swap("$('alertDot').classList.toggle('good',confirmed&&permitted);$('alertStatus').textContent=!state.zoneConfirmed?u('chooseZoneFirst'):!confirmed?u('noAlarm'):permitted?u('webAlerts'):u('notificationsOff');",
+  "const okN=ML_NATIVE?nativePermitted:permitted;$('alertDot').classList.toggle('good',confirmed&&okN);$('alertStatus').textContent=!state.zoneConfirmed?u('chooseZoneFirst'):!confirmed?u('noAlarm'):ML_NATIVE?(okN?nw('on'):nw('off')):permitted?u('webAlerts'):u('notificationsOff');");
+swap("fetch('?api=settings'", "fetch((ML_NATIVE?ML_API:'')+'?api=settings'");
+swap("fetch('?api=mosques'", "fetch((ML_NATIVE?ML_API:'')+'?api=mosques'");
+swap("const on=mlRemote.discover.enabled;", "const on=mlRemote.discover.enabled&&!ML_NATIVE;");
+swap("if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){",
+  "if(ML_NATIVE){offlineReady=true}else if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){");
+// Location-pause flag and Android-WebView hooks keep working; remote fetches above are the only network use.
+
+const out = path.join(here, '..', 'www'); fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'index.html'), h);
+console.log('mobile www/index.html written from', path.basename(source), Math.round(h.length / 1024) + ' KB');

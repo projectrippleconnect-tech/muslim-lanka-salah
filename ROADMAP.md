@@ -30,8 +30,10 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - 🟨 **M1** Android late alarms shown as delayed, up to 10 minutes (v23, in CI)
 - ⬜ **M2** Android: refresh the plan daily, and warn before reminders run out
 - ⬜ **M3** Android: version migration and an upgrade test (keeps reminders)
-- ⛔ **H2** Android release signing, device test checklist, internal Play test *(needs the owner's keystore, Play account and a test phone)*
-- ⛔ **H3** Reduce timetable-confirmation friction *(needs the owner's decision on what counts as "confirmed")*
+- 🟨 **H2** Shared Capacitor app for Play and the App Store (`mobile/`, CI builds). ⛔ Store accounts, signing and a real-phone test pass are owner tasks (`docs/STORE-SUBMISSION.md`)
+- ⬜ Android 14+ in-app prompt for "Alarms & reminders" (exact timing)
+- ⬜ App icons and store screenshots; serve the privacy policy at a public URL
+- 🟨 **H3** ACJU times apply automatically (v24 built and tested; deploy pending)
 
 ## Phase 3: Reach and speed
 
@@ -48,7 +50,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Waiting on the owner or outside parties
 
-- ⛔ **M7** Staff onboarding (two accounts with MFA) and catalogue content. v23 adds an admin switch to hide Discover meanwhile
+- ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app
 - ⛔ HAC halal certification feed *(HAC authorization; see `HAC_FEED_HANDOFF.md`)*
 - ⛔ Schedule for refreshing the Geofabrik OSM mosque extract
 - ⛔ iOS app *(owner decision)*
