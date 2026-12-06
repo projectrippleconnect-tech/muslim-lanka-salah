@@ -1,0 +1,3 @@
+# Muslim Lanka Salah Android v22
+This is the Android test candidate for the live v22 prayer references and 535 mapped locations. It uses a bundled, restricted WebView, local sensor bridge and exact-alarm scheduler; optional user-selected recorded adhan is local and opt-in. No internet permission, audio upload, or embedded remote JS bridge. Discover links open a browser instead of remote content inside WebView. 
+Build normally with Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, Android SDK 36 and JDK17. Debug applicationId suffix .dev. The alternative direct APK build script in the top-level source package uses bundled Kotlin 2.0.21 with D8/AAPT2 and a test key. Seven Kotlin tests and APK signature checks passed; physical-device tests and production signing remain.

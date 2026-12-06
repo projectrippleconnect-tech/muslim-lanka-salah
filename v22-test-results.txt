@@ -1,0 +1,64 @@
+PASS all 5,148 day/zone reference rows are complete and chronological
+PASS true geographic Qibla direction and distance
+PASS Android absolute orientation and Apple compass
+PASS bad sensor quality, tilt or landscape cannot align
+PASS glow only with real location and valid orientation, hysteresis
+PASS no glow when sensor absent or stale
+PASS Nearby sorts mapped mosque records by straight-line distance without sharing GPS
+PASS closest representative city suggestion never changes configured zone
+PASS midnight crossover and absent future reference fail-closed
+PASS 2027 monthly reference coverage, all zones complete
+TOTAL PASSED 10
+PASS Complete 13 zones for every 2027 date, 403 Dec 2026 dates, no 2027 leap day
+PASS 494 published Ramadan dated rows; correct inclusive range; no false moon sighting inference
+PASS all five formerly conflicting Kurunegala files now source zone 06
+PASS old monthly confirmation with altered times quarantined, same exact times retained
+PASS no month-wide Ramadan confirmations, manual date confirmation preserved
+TOTAL PASSED 5
+PASS 535 unique source-linked coordinates and 433 names
+PASS useful island-wide browse without GPS or network
+PASS manual name search is local, case insensitive
+PASS GPS proximity ranking (15 closest within 25 km), no coordinate transmission
+PASS rejection of untrusted, duplicate, downgraded, and tiny payloads
+PASS failed explicit update retains usable snapshot
+PASS validated newer directory replaces and persists
+PASS stale API cannot downgrade saved data
+PASS missing results explicit, no fake locations
+TOTAL PASSED 9
+PASS install actual landing page, not an arbitrary successful HTML document
+PASS failed install never reports success
+PASS only own previous caches are removed
+PASS online refresh, offline and 503 fallback to verified saved prayer page
+PASS 4xx not masked; no cache fails explicitly
+PASS staff, api, Discover, asset, arbitrary query and POST never cached
+TOTAL 6
+PASS unconfirmed zone never schedules
+PASS unconfirmed and unrelated zone excluded
+PASS only user-confirmed dated records supplied to local bridge
+PASS same plan not rescheduled on each UI repaint
+PASS change preferences replaces plan
+PASS zone switch cancels old plan, opt out clears stored plan
+TOTAL PASSED 6
+PASS fresh real fix accepted, stale/future/missing timestamp rejected
+PASS geolocation event timestamp preserved, not promoted to receipt time
+PASS stale fix cannot glow even with exact-heading sensor
+PASS poor accuracy or a paused location never illuminates alignment
+PASS zone travel prompt is only a suggestion, low quality and overseas give none
+PASS future or stale heading cannot glow
+TOTAL PASSED 6
+PASS fixed-origin only, consumer and staff route
+PASS nonce-bound consumer CSP only grants same-origin worker
+PASS staff CSP unchanged and no worker access
+PASS unexpected/multiple nonces fail closed
+PASS mosque endpoint uses fixed origin with cache headers, not external provider
+5 tests passed
+JUnit version 4.13.2
+.......
+Time: 0.091
+
+OK (7 tests)
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+package: name='lk.muslimlanka.salah.dev' versionCode='22' versionName='22.0-dev' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+07c1eddfaf8a85369555d145a4780e9fd861e90cb3350ee029f5de95e936f890  Muslim_Lanka_Salah_v22_Android_Test.apk
