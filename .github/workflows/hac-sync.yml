@@ -33,7 +33,7 @@ jobs:
           HAC_OUT: hac-snapshot.json
         run: |
           node scripts/hac-sync/sync.mjs || true
-          node -e "const s=require('./hac-snapshot.json');console.log('DISCOVERY',s.discovery,'requested',s.requested,'brands',s.brands.length,'missing',s.missing.length,'failed',s.failed,'outlets',s.brands.reduce((n,b)=>n+b.outlets.length,0),'cancelled',s.brands.filter(b=>b.status!=='certified').length);console.log('ERRORS',JSON.stringify(s.errors.slice(0,10)))"
+          node -e "const s=require('./hac-snapshot.json');console.log('DISCOVERY',s.discovery,'requested',s.requested,'brands',s.brands.length,'missing',s.missing.length,'failed',s.failed,'outlets',s.brands.reduce((n,b)=>n+b.outlets.length,0),'cancelled',s.brands.filter(b=>b.status!=='certified').length);console.log('ERRORS',JSON.stringify(s.errors.slice(0,10)).slice(0,4000))"
           echo "=====SNAPSHOT"; gzip -9c hac-snapshot.json | base64 -w 0; echo; echo "=====END"
       - name: Keep the snapshot for 14 days
         if: always()

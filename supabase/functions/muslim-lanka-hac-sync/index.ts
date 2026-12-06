@@ -169,7 +169,9 @@ async function runSync({
         for (let pageNo = 1, last = 1; pageNo <= last && pageNo <= 200; pageNo++) {
           const r = await get('/api/get-brand-search-data', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest', 'x-csrf-token': token, 'x-xsrf-token': xsrf, cookie: cookies, referer: BASE + '/en/certified-brands/' + type }, body: JSON.stringify({ page: pageNo, lang: 'en', type }) });
           if (!r.ok) throw Error('listing HTTP ' + r.status);
-          const { items, lastPage } = parseListingPage(await r.json());
+          const body = await r.json();
+          const { items, lastPage } = parseListingPage(body);
+          if (!items.length && pageNo === 1) errors.push('listing ' + type + ' sample: ' + JSON.stringify(body).slice(0, 1500));
           last = lastPage;
           for (const it of items) if (!listed.has(it.slug)) listed.set(it.slug, it);
         }
