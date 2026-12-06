@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the migrations (app settings, mosque places, photos switch, HAC directory) to a scratch Postgres with Supabase-like roles and run their tests.
+# Apply the migrations (app settings, mosque places, photos switch, fajr switch, HAC directory) to a scratch Postgres with Supabase-like roles and run their tests.
 # Usage: PGHOST=... PGPORT=... PGUSER=postgres scripts/db-test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -10,6 +10,7 @@ psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206020848_app_
 psql -q -c "do \$\$begin if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if; end\$\$"
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206043754_mosque_place_matches.sql
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206060504_app_settings_photos_switch.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207000000_app_settings_fajr_switch.sql
 places=$(psql -d ml_test -At -f supabase/tests/mosque_places.test.sql 2>/dev/null | tail -1)
 echo "mosque places: $places"; [ "$places" = "t|t|t|t" ]
 out=$(psql -d ml_test -At -F'|' -f supabase/tests/app_settings.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)

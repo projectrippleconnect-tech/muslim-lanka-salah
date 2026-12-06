@@ -47,6 +47,18 @@ select (public.settings_save('photos','{"enabled":false}',1,'turn photos off for
 insert into public.results(name,ok) values('photos: valid switch saved', :'p2');
 reset role;
 select public.expect_fail('photos: unknown key still refused by table',$q$insert into public.app_settings(key,value) values('theme','{}')$q$);
+-- v30 fajr switch (only when the v30 migration has been applied)
+select exists(select 1 from public.app_settings where key='fajr') as has_fajr \gset
+\if :has_fajr
+set role authenticated;
+select public.expect_fail('fajr: bad value refused',$q$select public.settings_save('fajr','{"enabled":"no"}',1,'turn fajr off')$q$);
+select public.expect_fail('fajr: extra field refused',$q$select public.settings_save('fajr','{"enabled":false,"x":1}',1,'turn fajr off')$q$);
+select (public.settings_save('fajr','{"enabled":false}',1,'pause my fajr card')->>'version')='2' as f2 \gset
+insert into public.results(name,ok) values('fajr: valid switch saved', :'f2');
+reset role;
+select (select value from public.app_settings where key='fajr')='{"enabled":false}'::jsonb as f3 \gset
+insert into public.results(name,ok) values('fajr: value stored', :'f3');
+\endif
 \endif
 select name, case when ok then 'PASS' else 'FAIL' end from results order by id;
 select count(*) filter (where ok) as passed, count(*) as total from results;

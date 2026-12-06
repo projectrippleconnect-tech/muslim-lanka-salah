@@ -94,7 +94,8 @@ await test('settings API: safe defaults when the database or table is unavailabl
   fetchImpl = async () => new Response('{"message":"relation does not exist"}', { status: 404 });
   const r = await call('/?api=settings'); const b = await r.json();
   assert.equal(r.status, 200); assert.equal(b.source, 'defaults');
-  const { maps, photos, ...core } = b.settings; assert.ok(!maps || maps.enabled === false); assert.ok(!photos || typeof photos.enabled === 'boolean');  // later versions add maps/photos blocks (v27: photos on by default, free sources)
+  const { maps, photos, fajr, ...core } = b.settings; assert.ok(!fajr || fajr.enabled === true);  // v30 adds the fajr switch, on by default
+  assert.ok(!maps || maps.enabled === false); assert.ok(!photos || typeof photos.enabled === 'boolean');  // later versions add maps/photos blocks (v27: photos on by default, free sources)
   assert.deepEqual(core, { announcement: { enabled: false, level: 'info', text: { en: '', ta: '', si: '' }, expires_at: null }, hijri: { enabled: true, offset_days: 0 }, discover: { enabled: true } });
   assert.match(r.headers.get('cache-control'), /max-age=60/); assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
 });

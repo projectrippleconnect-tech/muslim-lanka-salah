@@ -55,7 +55,8 @@ await test('service worker check still recognises the page', async () => {
 await test('rollback copy is the exact v28 release and v29 only adds to the server', async () => {
   const v28 = fs.readFileSync('release/index-v28.ts', 'utf8');
   const strip = s => s.replace(/const salahHtml=".*";\n/, '');
-  const a = strip(v28), b = strip(ts);
+  const v29 = fs.existsSync('release/index-v29.ts') ? fs.readFileSync('release/index-v29.ts', 'utf8') : ts;  // after v29 ships, compare its own rollback copy
+  const a = strip(v28), b = strip(v29);
   assert.ok(b.includes('async function hacDirectory()') && !a.includes('hacDirectory'));
   assert.equal(b.replace(/let hacMemo=null;[\s\S]*?hacMemo=\{t:Date\.now\(\),d\};return d;\}\n/, '').replace(/ if\(u\.searchParams\.get\("api"\)==="hac"\)\{[\s\S]*?\n \}\n/, ''), a);
 });

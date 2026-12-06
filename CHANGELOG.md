@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v30 candidate (built, not deployed):**
+
+- **My Fajr.** A small card at the bottom of Today asks "Did you pray Fajr today?" One tap records **At masjid** or **At home**, and you can undo it. It shows your streak and total, and you can start a 7, 30 or 40 day challenge. Missing a day never wipes your progress. "Fajr reminder" opens the reminder settings. Everything stays on your phone: no account, no location, nothing sent. Prayer times and everything else on Today are unchanged. Tamil and Sinhala wording to be checked by a native speaker.
+
 **v29 (live 6 Dec 2026) (on stage 2026-12-06 with the live HAC mirror; production pending owner approval):**
 
 - **Three tabs instead of four.** More is merged into Discover. The bottom bar is now Today, Nearby and Discover. Discover shows the halal directory first and "Your space" (reminders, timetable, Friday, language, app settings, stop using location) below it.
