@@ -85,6 +85,8 @@ node test-v34.mjs           # v34 Rijal Al-Fajr 2.0: storage, states, journeys, 
 python3 test-browser-v34.py # v34 Rijal Al-Fajr 2.0 in EN/TA/SI at fixed Sri Lanka times (needs Playwright + Chrome)
 node test-v35.mjs           # v35 compact Nearby: radius, short status, no update button
 python3 test-browser-v35.py # v35 Nearby at one glance, radius 5/10/25/50 km, EN/TA/SI (needs Playwright + Chrome)
+node test-v36.mjs           # v36 Masjid facility evidence and categories
+python3 test-browser-v36.py # v36 Masjid facility icons in EN/TA/SI
 ```
 
 To run the Android unit tests, use JDK 17 and Android SDK 36, then run `./gradlew test` from `native-v21/`.

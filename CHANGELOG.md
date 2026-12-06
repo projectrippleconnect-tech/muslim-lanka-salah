@@ -4,6 +4,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v36 candidate: Masjid categories and facilities (not deployed).**
+
+- Compact Jumu’ah Masjid or Taqiyah badge where the mapped name explicitly identifies the category, with a tap-to-read source explanation. Unknown types remain uncategorized.
+- Four small custom facility icons: ladies’ prayer area, vehicle parking, wheelchair access and ladies’ washroom (hijab + WC). Tap for the label and reviewed source. Only positively confirmed facilities are displayed; existing map data has no facility evidence yet. A compact legend explains the symbols. EN/TA/SI.
+- No database, privacy, GPS or Fajr tracker changes.
+
 **v35 candidate: simpler Nearby tab (built, not deployed):**
 
 - **Everything at a glance.** Nearby mosques, Qibla bearing and Halal places are now three small tiles in one row, so the mosque list starts right below them.

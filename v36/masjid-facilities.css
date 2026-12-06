@@ -1,0 +1,9 @@
+.masjid-category{justify-self:start;max-width:100%;padding:3px 8px;border:1px solid #d8e8dc;border-radius:999px;background:#e5f0e8;color:#205b43;font-size:11px;font-weight:750;line-height:1.35;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.masjid-category.taqiyah{background:#f6eedc;border-color:#ebdbb5;color:#725622}
+.masjid-facilities{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:2px 0}
+.masjid-facility{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid #d5e5da;border-radius:10px;padding:0;background:#e5f0e8;color:#246c50;cursor:pointer}
+.masjid-facility svg{width:22px;height:22px;display:block}
+.masjid-facility:focus-visible,.masjid-category:focus-visible,.masjid-legend-link:focus-visible{outline:2px solid #246c50;outline-offset:2px}
+.masjid-legend-link{color:#246c50;font-size:11px;font-weight:650;border:0;background:transparent;text-decoration:underline;cursor:pointer;padding:5px 0}
+.masjid-facility-detail p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.masjid-legend-row{display:flex;gap:10px;align-items:center;margin:8px 0}
