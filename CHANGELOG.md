@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**Phone app (next store build):**
+
+- **Android 12 and later: on-time reminders.** If the phone blocks exact alarms (the default for new installs on Android 14+), the reminder card now says reminders may arrive a few minutes late and shows an **Allow exact alarms** button that opens the right system setting. Once allowed, reminders are rescheduled automatically. iOS is unaffected. The Tamil and Sinhala wording should be checked by a native speaker.
+
 **v28 candidate:**
 
 - **Cleaner Nearby and More tabs.** Removed the long source and privacy notes, the "Download mapped mosque data" link, the HAC disclaimer text and the "Your settings remain on this device" card. A small OpenStreetMap credit stays at the bottom of Nearby (the map data licence requires it). Nothing behind the scenes changed.

@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/android-exact-alarms`
+
+- Verified v28 from the other session: `build-v28.py` reproduces `release/index.ts` exactly, and every suite passes on v28 (regression, browser v23/v25/v27/v28).
+- Phone build (`mobile/scripts/build-www.mjs`): on Android, after notification permission, the app calls `checkExactNotificationSetting()`. If exact alarms are denied, it still schedules (inexact) but the status line says reminders may be late and adds an **Allow exact alarms** button (`changeExactNotificationSetting()`). The plan is rescheduled when the setting changes. iOS is skipped.
+- `mobile.yml` paths now point at live-v28.html.
+- **Tests:** `mobile/scripts/test-www.mjs` 11 (3 new), new `mobile/scripts/test-www-browser.py` 5 (headless Chrome, fake Capacitor, real UI path), added to CI.
+
 ## 2026-12-06 · Claude · `claude/release-v27`: v27 live
 
 - ChatGPT deployed v27: `muslim-lanka-web` is v27 and stage is v22, with new entrypoints. With the owner's approval, Claude deployed Vercel bridge v11 (files SHA-1 identical to the repo) and applied the photos-switch migration, recorded as `20261206060504`. The file was renamed to match and the checksums regenerated.

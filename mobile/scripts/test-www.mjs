@@ -5,7 +5,7 @@ const html = fs.readFileSync(path.join(here, '..', 'www', 'index.html'), 'utf8')
 const js = html.match(/<script(?: [^>]*)?>([\s\S]*)<\/script>/)[1].split("\n$('settingsButton').onclick=")[0];
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
 
-function makeApp(platform, permission = 'granted') {
+function makeApp(platform, permission = 'granted', exact = 'granted') {
   const calls = { scheduled: [], cancelled: 0, requested: 0 }; let pending = [];
   const LN = {
     checkPermissions: async () => ({ display: permission }),
@@ -13,10 +13,12 @@ function makeApp(platform, permission = 'granted') {
     getPending: async () => ({ notifications: pending.map(x => ({ id: x.id })) }),
     cancel: async ({ notifications }) => { calls.cancelled += notifications.length; pending = []; },
     schedule: async ({ notifications }) => { calls.scheduled.push(notifications); pending = notifications.slice(); },
+    checkExactNotificationSetting: async () => { calls.exactChecks = (calls.exactChecks || 0) + 1; return { exact_alarm: exact }; },
+    changeExactNotificationSetting: async () => { calls.opened = (calls.opened || 0) + 1; exact = 'granted'; return { exact_alarm: 'granted' }; },
   };
   const window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => platform, Plugins: { LocalNotifications: LN } } };
   const ctx = vm.createContext({ window, localStorage: { getItem: () => null, setItem() {} }, Intl, Date, Math, console, document: { getElementById: () => null } });
-  vm.runInContext(js + '\nthis.t={state,scheduleNative,nativePlan,nativeNotifications,ML_NATIVE,setPaint:f=>{paint=f}};', ctx);
+  vm.runInContext(js + '\nthis.t={state,scheduleNative,nativePlan,nativeNotifications,ML_NATIVE,openExactSetting,nativeState:()=>({nativeExact,nativePermitted}),setPaint:f=>{paint=f}};', ctx);
   ctx.t.state.zoneConfirmed = true; ctx.t.state.zone = 1; ctx.t.state.tables = {};
   return { t: ctx.t, calls, pending: () => pending };
 }
@@ -61,5 +63,19 @@ await test('Tamil and Sinhala notification text', () => {
     const { t } = makeApp('android'); t.state.lang = lang;
     const notes = t.nativeNotifications(t.nativePlan(at)); assert.ok(notes.some(x => x.body.includes(word)), lang);
   }
+});
+await test('Android exact alarms blocked: still schedules, flags late reminders, button opens the setting', async () => {
+  const { t, calls } = makeApp('android', 'granted', 'denied'); t.setPaint(() => {});
+  await t.scheduleNative(); assert.equal(calls.scheduled.length, 1); assert.equal(t.nativeState().nativeExact, false);
+  await t.openExactSetting(); assert.equal(calls.opened, 1);
+  await t.scheduleNative(); assert.equal(t.nativeState().nativeExact, true); assert.equal(calls.scheduled.length, 2);   // re-planned once allowed
+  assert.ok(html.includes("nw('exact')") && html.includes('exactAlarmButton'));
+});
+await test('iOS never checks exact alarms', async () => {
+  const { t, calls } = makeApp('ios', 'granted', 'denied'); t.setPaint(() => {});
+  await t.scheduleNative(); assert.ok(!calls.exactChecks); assert.equal(t.nativeState().nativeExact, true);
+});
+await test('exact-alarm text in all three languages', () => {
+  for (const w of ['Allow exact alarms', 'துல்லியமான அலாரங்களை', 'නිවැරදි එලාම්']) assert.ok(html.includes(w), w);
 });
 console.log('TOTAL PASSED ' + n);

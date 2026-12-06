@@ -112,3 +112,4 @@ jobs:
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v27.py
       - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v28.html python test-browser-v27.py
       - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v28.py
+      - run: cd mobile && node scripts/build-www.mjs && CHROMIUM_PATH="$(which google-chrome)" python scripts/test-www-browser.py
