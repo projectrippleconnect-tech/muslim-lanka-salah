@@ -8,7 +8,7 @@ execFileSync('node', ['scripts/hac-sync/build-edge.mjs']);
 const src = fs.readFileSync(file, 'utf8');
 
 const item = i => ({ name: 'Brand ' + i, permalink: 'brand-' + i, status: i > 900 ? 3 : 1, company: { company_name: 'Co' }, brand_categories: [{ category: 'Tea', permalink: 'tea', category_types: [{ type_name: 'Consumer' }] }], locations: [] });
-function world({ all = 200, cancelled = 8, history = [], locked = false, stage = [] } = {}) {
+function world({ all = 200, cancelled = 8, history = [], locked = false, stage = [], secret = 'a'.repeat(64) } = {}) {
   const db = { stage: [...stage], locked, history: [...history], ingested: [] }; const calls = [];
   const json = (b, s = 200) => new Response(s === 204 ? null : b === null ? '' : JSON.stringify(b), { status: s });
   const fetchImpl = async (url, init = {}) => {
@@ -37,10 +37,10 @@ function world({ all = 200, cancelled = 8, history = [], locked = false, stage =
     }
     return json('?', 404);
   };
-  let handler; const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc' };
+  let handler; const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', HAC_SYNC_SECRET: secret };
   const ctx = { Deno: { serve: h => { handler = h }, env: { get: k => env[k] } }, fetch: fetchImpl, Response, Request, URL, URLSearchParams, AbortSignal, JSON, Date, Math, Number, String, Array, Object, Set, Map, Promise, Error, RegExp, encodeURIComponent, decodeURIComponent, console: { log() {}, error() {} }, setTimeout: f => { f(); return 0; } };
   ctx.globalThis = ctx; vm.runInNewContext(src, ctx);
-  const call = async (m = 'POST') => { const r = await handler(new Request('https://f/?wait=1', { method: m })); return { status: r.status, body: await r.json() }; };
+  const call = async (m = 'POST', token = 'a'.repeat(64)) => { const headers = token === null ? {} : { 'x-ml-hac-sync-secret': token }; const r = await handler(new Request('https://f/?wait=1', { method: m, headers })); return { status: r.status, body: await r.json() }; };
   return { call, db, calls, hacCalls: () => calls.filter(c => c.u.includes('hac.lk')).length };
 }
 
@@ -77,5 +77,14 @@ await test('leftover progress older than 12 hours is discarded and a fresh run s
 await test('other methods refused; the key never appears in a response', async () => {
   const w = world(); assert.equal((await w.call('DELETE')).status, 405);
   assert.ok(!JSON.stringify((await world().call()).body).includes('svc'));
+});
+await test('GET, missing, malformed, incorrect, or unconfigured credentials do not touch DB or HAC', async () => {
+  const w = world();
+  assert.equal((await w.call('GET')).status, 405);
+  for (const token of [null, '', 'wrong', 'b'.repeat(64)]) assert.equal((await w.call('POST', token)).status, 401);
+  assert.equal(w.calls.length, 0);
+  const disabled = world({ secret: '' });
+  assert.equal((await disabled.call()).status, 401);
+  assert.equal(disabled.calls.length, 0);
 });
 console.log(n + ' passed');

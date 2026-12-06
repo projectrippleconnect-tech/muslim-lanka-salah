@@ -1,0 +1,31 @@
+# Salah v33 security candidate — activation checklist
+Status: proposed, not live. No production settings, credentials or data have been changed.
+Review the PR and wait for CI before approving merge. Approval to merge is separate from approval to deploy or apply production SQL (AGENTS.md).
+
+## 1. Protect the source and deployment credentials
+- Require PRs, independent owner approval, dismissal of stale approvals, passing required CI checks and no force-push or deletion on main. Restrict bypass permissions to a documented emergency process. Check GitHub's plan supports enforcement on this private repository.
+- In Settings → Environments, protect `salah-production` with required owner review, main-only deployments and prevent unintended bypass. Scope new `PRODUCTION_SUPABASE_ACCESS_TOKEN` and (only for the manual HAC backup) `PRODUCTION_SUPABASE_SERVICE_ROLE_KEY` to this environment. Set `SUPABASE_URL` there. Never enter the keys into chat, SQL, code or logs. If the private-repo plan cannot enforce review, do not provide the workflow with production credentials: deploy approved SHA via owner-controlled Supabase dashboard.
+- Revoke/rotate the legacy repository-wide secrets (including older workflows on deploy branches) after auditing their usages. Rotate Supabase keys using a coordinated procedure; service-role revocation may impact other deployments. Avoid using a broad PAT if a least-privilege deploy identity is available. Confirm old refs cannot access production secrets; watch audit logs.
+- Stage now refuses the production project ID. Provision a **separate** Supabase project and non-production data with isolated credentials, configure `salah-staging` and `STAGING_SUPABASE_PROJECT_REF`, and update the staging Vercel bridge separately. Do not test destructive operations on the current shared database.
+
+## 2. Authenticate HAC refreshes
+Generate one random 32-byte hex credential locally using a cryptographically secure generator (e.g. openssl rand -hex 32); store directly in Edge secret `HAC_SYNC_SECRET` and Supabase Vault secret `salah_hac_sync_secret`. Both must be the same 64 lower-case hex characters. Do not print or paste the actual token into a PR or SQL log.
+With explicit production approval:
+1. Configure both secrets and verify presence without reading values into logs.
+2. Apply `supabase/security/hac_scheduler_auth.sql` as a tracked migration. It preserves the established 02:30–04:25 Colombo schedule (every five minutes), and the credential is read from Vault only when making the request.
+3. Deploy the authenticated HAC function immediately (coordinate between sync windows). Confirm GET returns 405 and unauthenticated POST returns 401. Keep JWT verification off for this dedicated scheduler credential; never use the service-role key as a scheduler credential.
+4. Verify the next scheduled runs and existing data freshness. If failures occur, fix the credentials or disable the cron until corrected rather than deploying the old unauthenticated handler. Rotate both secret copies together.
+
+## 3. Enforce API budget before public release
+Apply `supabase/security/api_budget.sql` as a tracked migration first. CI tests this in isolated Postgres. Test in the isolated environment before authorizing production. The RPC can be called by service_role only; anonymous and authenticated clients have no table/RPC access. Two aggregate rows, no identifiers or location. Starting caps: photos 60/minute, 1,200/day; catalog lookup/nearby 120/minute, 10,000/day (UTC windows). Expensive uncached requests require a quota; a failed database call returns 503, limit reached returns 429. HEAD and invalid inputs don't spend quota. Quotas may need revisiting after legitimate traffic/load tests.
+This protects upstream API cost, not against exhaustive Edge invocation abuse, direct public PostgREST RPC calls, or a malicious client exhausting the shared quota. Per-client throttles, direct RPC review, provider restrictions and budget alerts are still required.
+
+## 4. Privacy and rollout
+v33 web and mobile source preserves v32 tracker history and device-only design. Maps and photos require opt-in; choosing external map/navigation links still opens an external provider. Review all three language translations; provide a publisher support contact and review retention/provider disclosures before publishing the privacy statement. The draft is linked from More/Privacy policy. No actual encryption of localStorage is claimed: device/browser access may expose records, and browser/platform storage behavior is outside app control. Native device-encrypted storage migration with loss/recovery tests and optional app lock remain follow-up work.
+Once stage tests and all approvals are recorded, deploy `release/index.ts` from the approved main SHA, smoke-test prayer times, Qibla, Nearby, photo/lookup (including 429), Fajr migrate/delete/hide and HAC freshness. Rebuild native package separately. Rollback public app to `release/index-v32.ts` only with owner approval; that restores old privacy behavior and removes quota enforcement, so prefer fixing forward. Do not roll back HAC to an unprotected function.
+
+## 5. Remaining infrastructure
+- Owner must authorize access to Vercel firewall; enable per-client limits for photos, lookup, and repeated abuse without trusting caller-controlled forwarding headers. Apply provider quotas and spend alerts. Verify direct Supabase access separately because Vercel cannot enforce limits on callers who bypass it.
+- Require MFA on owner/provider accounts and staff (existing staff write controls require MFA and administrator checks). Restrict MapTiler/Google keys to intended origins/APIs as provider allows.
+- Review Supabase advisor findings individually: public deliberate read-only HAC directory definer and MFA-checked administrator settings definer are not automatically exploitable. Don't blindly revoke public directory access or attempt relocation of the non-relocatable pg_net extension; review permissions and supported extension upgrade path.
+- Review HAC permission/terms with the source owner; the existing full-list integration uses an endpoint disallowed by robots.txt. This PR does not change the source or sync scope.

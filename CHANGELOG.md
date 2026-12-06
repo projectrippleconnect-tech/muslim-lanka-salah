@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v33 candidate (not deployed):** Authenticate HAC scheduler requests, add shared API budgets and bounded JSON parsing, opt-in map/photo requests, add a privacy policy draft, correct deletion failure messaging, and require manual reviewed releases. See [activation checklist](docs/SECURITY-HARDENING.md).
+
 **v32 candidate (built, not deployed):**
 
 - **Rijal Al-Fajr has its own tab** in the bottom bar (Today · Nearby · Discover · Fajr), with the day's "Mark Fajr as completed" at the top and the full tracker below.

@@ -1,7 +1,7 @@
 // v32: Rijal Al-Fajr tab + compact Today. Static checks on the built page and the release file.
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
-const html = fs.readFileSync('live-v32.html', 'utf8'), mjs = fs.readFileSync('live-v32.mjs', 'utf8'), ts = fs.readFileSync('release/index.ts', 'utf8');
+const html = fs.readFileSync('live-v32.html', 'utf8'), mjs = fs.readFileSync('live-v32.mjs', 'utf8'), ts = fs.readFileSync('release/index-v32.ts', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
 
 test('server is byte-identical to v31 apart from the embedded page', () => assert.equal(strip(ts), strip(fs.readFileSync('release/index-v31.ts', 'utf8'))));

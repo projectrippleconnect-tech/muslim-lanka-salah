@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/security-hardening-v33`: security hardening candidate
+
+- Rebased onto Claude v32, retaining new Fajr tab, compact Today, private tracker history and all previous release snapshots. Authenticated HAC scheduler, API budget, bounded JSON, map/photo opt-in, privacy draft and manual release gates.
+- Local tests: 8 HAC Edge, 17 v31, 13 v30, 10 v32 and 7 v33 passed; JS syntax and mobile build passed. Browser test could not run locally (missing Chromium executable); CI must verify browser and Postgres.
+- No production changes applied or deployed. See [activation checklist](docs/SECURITY-HARDENING.md).
+
+---
+
 ## 2026-12-06 · Claude · `claude/fajr-tab-compact-hero`: v32 Fajr tab and compact Today
 
 - **Owner request:** Rijal Al-Fajr as its own bottom tab; a much smaller next-prayer card so all prayer times show at a glance; a smoother feel.
