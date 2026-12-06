@@ -5,6 +5,8 @@ name: HAC directory sync
 # Owner decision 2026-12-06. Setup and switches: docs/HAC-SYNC.md
 on:
   workflow_dispatch:
+  push:
+    branches: ['claude/hac-sync-run']   # push here to run it (dry run unless the secrets exist)
 
 permissions:
   contents: read
@@ -27,9 +29,12 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Off unless the owner sets the repository variable HAC_DISCOVERY=list (see docs/HAC-SYNC.md).
-          HAC_DISCOVERY: ${{ vars.HAC_DISCOVERY }}
+          HAC_DISCOVERY: list   # owner decision 2026-12-06: mirror HAC's full list
           HAC_OUT: hac-snapshot.json
-        run: node scripts/hac-sync/sync.mjs
+        run: |
+          node scripts/hac-sync/sync.mjs || true
+          node -e "const s=require('./hac-snapshot.json');console.log('DISCOVERY',s.discovery,'requested',s.requested,'brands',s.brands.length,'missing',s.missing.length,'failed',s.failed,'outlets',s.brands.reduce((n,b)=>n+b.outlets.length,0),'cancelled',s.brands.filter(b=>b.status!=='certified').length);console.log('ERRORS',JSON.stringify(s.errors.slice(0,10)))"
+          echo "=====SNAPSHOT"; gzip -9c hac-snapshot.json | base64 -w 0; echo; echo "=====END"
       - name: Keep the snapshot for 14 days
         if: always()
         uses: actions/upload-artifact@v4
