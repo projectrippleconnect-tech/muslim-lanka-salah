@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · ChatGPT · `chatgpt/record-compact-zone-release`: v32 compact zone picker deployed
+
+- Owner separately approved merge/stage and then production in chat. PR #30 merged into `main` at `5a46c255306f5bbaa0c87cf79e8093fbe8c449b0`; CI run 47664034421 and mobile builds run 47664034383 passed on merged main (Android debug APK; iOS skipped). The candidate's compact picker browser tests passed for EN/TA/SI.
+- Stage `muslim-lanka-combined-stage` v31 ACTIVE; production `muslim-lanka-web` v32 ACTIVE. Both deployed from exact `release/index.ts` (Git blob `e978295ca3201080b859f73ede0def640bfa538f`), with existing JWT verification disabled. Downloaded both deployed sources and confirmed exact equality with GitHub. Stage health API returned operational and registry-connected; direct stage serves raw HTML, so interactive verification used CI and production.
+- Live public app smoke test: zone sheet contains only localized title, 13-zone dropdown, and Use this zone (plus close); no explanatory paragraph. Selecting Zone 02 left the header unchanged until confirmation; confirmed Jaffna timetable then persisted on reload. Six prayer rows and Fajr tab present. Browser test only; no physical-phone testing. No database, Vercel, or other Edge Function changes.
+- Rollback: exact prior `release/index.ts` at `b4d1646e89f20672eaf6ba50344eae41e715bcfb` (confirmed it matched pre-deploy production v31). PR #29 security candidate must reconcile this merged picker before its own release. Deployment details also recorded in PR #30 discussion.
+
 ## 2026-12-06 · ChatGPT · `chatgpt/compact-acju-zone-picker`: compact ACJU zone picker
 
 - Owner requested only the ACJU zone dropdown, without the explanatory wording. The picker shows one localized title, an accessible dropdown containing all 13 unchanged zones, and the existing explicit confirmation button. No GPS prompt, reference-city text, extra paragraphs or repeated label in this sheet. Location remains available elsewhere; selection and prayer-confirmation rules unchanged.
