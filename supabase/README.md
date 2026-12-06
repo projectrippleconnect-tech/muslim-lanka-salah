@@ -18,7 +18,7 @@ Not exported here:
 
 Both are about 600 KB and weren't downloaded again.
 
-**Not applied yet:** `migrations/20261206130000_hac_directory.sql` (v29 HAC directory mirror; tested by `scripts/db-test.sh`). Apply only with the owner's approval; see `docs/HAC-SYNC.md`.
+**Applied 2026-12-06 (owner approved):** `migrations/20261206071551_hac_directory.sql` (v29 HAC directory mirror; server md5 identical to the file; tested by `scripts/db-test.sh`). See `docs/HAC-SYNC.md`.
 
 ## Important limits
 

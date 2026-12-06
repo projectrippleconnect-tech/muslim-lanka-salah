@@ -1,4 +1,4 @@
--- Tests for 20261206130000_hac_directory.sql. Prints "name|PASS" or "name|FAIL" lines.
+-- Tests for 20261206071551_hac_directory.sql. Prints "name|PASS" or "name|FAIL" lines.
 \set ON_ERROR_STOP 0
 create table if not exists public.hac_results(id serial, name text, ok boolean);
 grant all on public.hac_results, public.hac_results_id_seq to public;

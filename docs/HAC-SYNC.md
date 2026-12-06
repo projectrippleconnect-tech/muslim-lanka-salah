@@ -34,7 +34,7 @@ Either way, the job uses at most one request every 2.5 seconds, once a night.
 
 ## Setup (one time, by the owner)
 
-1. **Approve and apply the migration** `supabase/migrations/20261206130000_hac_directory.sql`. It creates `hac_brands`, `hac_outlets`, `hac_changes`, `hac_sync_runs`, `hac_ingest` (service role only) and `hac_directory_public` (read-only for the app). It's tested by `scripts/db-test.sh` (39 checks).
+1. ✅ **Migration applied 2026-12-06** (`supabase/migrations/20261206071551_hac_directory.sql`, owner approved). It creates `hac_brands`, `hac_outlets`, `hac_changes`, `hac_sync_runs`, `hac_ingest` (service role only) and `hac_directory_public` (read-only for the app). It's tested by `scripts/db-test.sh` (39 checks).
 2. **GitHub → Settings → Secrets and variables → Actions:**
    - Variable `SUPABASE_URL` = `https://tkcgbjttebqqgwdmzzhm.supabase.co`
    - Secret `SUPABASE_SERVICE_ROLE_KEY` = the service role key (Supabase → Project settings → API). It only ever lives in GitHub's secret store.
@@ -60,7 +60,7 @@ Without the secrets the job is a dry run: it fetches and parses, then stops with
 | `scripts/hac-sync/sync.mjs` | The nightly job |
 | `scripts/hac-sync/fixtures/` | Saved HAC pages used by the tests |
 | `data/hac/brand-slugs.txt` | Brands refreshed every night |
-| `supabase/migrations/20261206130000_hac_directory.sql` | Tables and functions |
+| `supabase/migrations/20261206071551_hac_directory.sql` | Tables and functions |
 | `supabase/tests/hac_directory.test.sql` | Database tests |
 | `test-hac-sync.mjs` | Parser and job tests (fake HAC site) |
 | `test-v29.mjs`, `test-browser-v29.py` | `?api=hac` endpoint and app tests |

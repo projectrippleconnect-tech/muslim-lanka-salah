@@ -37,7 +37,7 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Discover and halal directory
 
-- 🟨 v29: More merged into Discover; HAC directory mirror (nightly), search, scan, restaurants near me, alternatives (`claude/v29-discover-hac`). ⛔ Owner: apply the migration, add `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` to GitHub Actions, decide on `HAC_DISCOVERY=list` (`docs/HAC-SYNC.md`)
+- 🟨 v29: More merged into Discover; HAC directory mirror (nightly), search, scan, restaurants near me, alternatives (`claude/v29-discover-hac`). Migration applied. ⛔ Stage deploy of `release/index.ts` (ChatGPT, as for v23–v28), then owner: add `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` to GitHub Actions, decide on `HAC_DISCOVERY=list` (`docs/HAC-SYNC.md`)
 - ⬜ If HAC ever offers an official feed, replace the mirror with it (`HAC_FEED_HANDOFF.md`)
 
 ## Phase 3: Reach and speed

@@ -18,7 +18,7 @@ total=$(echo "$out" | grep -c '|' || true); fails=$(echo "$out" | grep -c '|FAIL
 echo "TOTAL $((total-fails))/$total"
 [ "$total" -ge 20 ] && [ "$fails" -eq 0 ]
 # v29: HAC directory mirror
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206130000_hac_directory.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206071551_hac_directory.sql 2>/dev/null
 hac=$(psql -d ml_test -At -f supabase/tests/hac_directory.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$hac"
 htotal=$(echo "$hac" | grep -c '|' || true); hfails=$(echo "$hac" | grep -c '|FAIL$' || true)
