@@ -17,7 +17,7 @@ Logos, certificate images and HAC's own text are not copied.
 
 The nightly job runs **inside Supabase**: `pg_cron` (job `hac-directory-sync`, migration `20261206080958_hac_sync_schedule.sql`) calls the Edge Function `muslim-lanka-hac-sync` every night at 02:45 Colombo time. The function gets the database key from Supabase itself, so no secret is stored anywhere else. It runs at most once every 20 hours, whoever calls it. To run it by hand after 20 hours, open `https://tkcgbjttebqqgwdmzzhm.supabase.co/functions/v1/muslim-lanka-hac-sync`.
 
-The function is generated from the same tested code as the GitHub job (`node scripts/hac-sync/build-edge.mjs`; `test-hac-edge.mjs` fails if it's out of date). It's deployed by pushing to `claude/deploy-hac-sync`. `.github/workflows/hac-sync.yml` is now a manual backup, and the place to run `HAC_DISCOVERY=list`, which takes too long for an Edge Function.
+The function is generated from the same tested code as the GitHub job (`node scripts/hac-sync/build-edge.mjs`; `tests/unit/test-hac-edge.mjs` fails if it's out of date). It's deployed by pushing to `claude/deploy-hac-sync`. `.github/workflows/hac-sync.yml` is now a manual backup, and the place to run `HAC_DISCOVERY=list`, which takes too long for an Edge Function.
 
 1. It reads the brand slugs in `data/hac/brand-slugs.txt`.
 2. It fetches each brand page, waiting 2.5 seconds between requests and identifying itself with a contact URL. Brand pages are allowed by HAC's `robots.txt`.
@@ -67,5 +67,5 @@ Without the secrets the job is a dry run: it fetches and parses, then stops with
 | `data/hac/brand-slugs.txt` | Brands refreshed every night |
 | `supabase/migrations/20261206071551_hac_directory.sql` | Tables and functions |
 | `supabase/tests/hac_directory.test.sql` | Database tests |
-| `test-hac-sync.mjs` | Parser and job tests (fake HAC site) |
-| `test-v29.mjs`, `test-browser-v29.py` | `?api=hac` endpoint and app tests |
+| `tests/unit/test-hac-sync.mjs` | Parser and job tests (fake HAC site) |
+| `tests/unit/test-v29.mjs`, `tests/browser/test-browser-v29.py` | `?api=hac` endpoint and app tests |

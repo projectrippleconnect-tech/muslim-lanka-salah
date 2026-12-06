@@ -62,13 +62,13 @@ The tracker lives in its own **Fajr** tab (since v32). The owner can switch the 
 
 ## How it works
 
-- Code: `v34/fajr.js`, `v34/fajr.css`, `v34/strings.json` (EN/TA/SI), swapped into the page by `build-v34.py`.
+- Code: `app/features/fajr/fajr.js`, `app/features/fajr/fajr.css`, `app/features/fajr/strings.json` (EN/TA/SI), swapped into the page by `tools/build/build-v34.py`.
 - Storage on the phone only:
   - `ml.fajr.v1` keeps the v2 shape that v31–v33 read and rewrite: `{v:2, days:{"YYYY-MM-DD":"c"|"m"|"h"}, ch:{len,start}|null, hide}`. `ch` is written only for journeys older releases understand (7/30/40/100/365/lifetime, never paused).
   - `ml.fajr.x1` holds everything new: `{v:1, t:{date:"b"|"a"|"n"}, ch:{len,start,pz:[[from,to)],paused}, hist:[…], since, rem:{prep,prepAt,bed,bedAt,follow}, card, mirror}`.
   - Older releases never touch `ml.fajr.x1`, so a rollback loses nothing. If an older release starts or ends a journey, v34 notices (via `mirror`) and adopts it.
 - Every read is sanitised: unknown values, impossible dates and timing without a record are dropped, never the whole history.
-- Only the tracker reads these keys. It makes no network calls (checked by `test-v34.mjs`).
+- Only the tracker reads these keys. It makes no network calls (checked by `tests/unit/test-v34.mjs`).
 - Android store app: cloud backup and device-to-device transfer are switched off (`mobile/scripts/setup-native.sh`).
 - No server change: `release/index.ts` differs from v33 only in the embedded page.
 

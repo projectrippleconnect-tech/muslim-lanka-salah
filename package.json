@@ -1,0 +1,16 @@
+{
+  "name": "muslim-lanka-salah",
+  "private": true,
+  "description": "Muslim Lanka – Salah: repo-level commands. No npm dependencies; the mobile shell has its own package.json in mobile/.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "scripts/test-unit.sh",
+    "test:browser": "scripts/test-browser.sh",
+    "test:db": "scripts/db-test.sh",
+    "test:regression": "scripts/regression.sh",
+    "build": "python3 tools/build/build-v35.py",
+    "build:mobile": "cd mobile && node scripts/build-www.mjs"
+  }
+}

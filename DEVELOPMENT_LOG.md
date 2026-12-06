@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-06 · Claude · `claude/repo-structure`: tidy the repository layout (no app change)
+
+- **Owner request:** review the repo structure as a senior full-stack developer and reorganise it.
+- **What moved** (154 files, `git mv`, history kept): app snapshots → `app/snapshots/`; tracker source `v34/` → `app/features/fajr/`; service workers, Android bridge JS and nearby module → `app/…`; build scripts → `tools/build/`; Android projects → `native/android-v21|v22/`; ACJU and mosque data → `data/acju|mosques/`; their generators → `pipelines/`; tests → `tests/unit|browser/` (old saved results → `tests/results/`); release notes and the HAC handoff → `docs/`.
+- **Not moved:** `release/` (deploy workflows and rollback steps use it), `bridge-v20/` (Vercel deploys from it), `mobile/`, `supabase/`, `scripts/`.
+- **Path references rewritten** in build scripts, tests, workflows, `mobile/scripts/build-www.mjs`, `scripts/regression.sh` and current docs. Strings that end up inside the release were not touched. History (this log, CHANGELOG, audits, old release notes) keeps the old names.
+- **One test list:** `scripts/test-unit.sh` and `scripts/test-browser.sh`; CI and the new root `package.json` (`npm test`, `npm run test:browser`, `npm run build`) call them. README layout and test sections rewritten, plus a checklist for starting v36.
+- **Tests:** see the PR. `npm run build` must regenerate `release/index.ts`, `live-v35.html` and `live-v35.mjs` byte-identical to `main`. Android and database jobs left to CI. Nothing deployed.
+
 ## 2026-12-06 · Claude · `claude/compact-nearby`: v35 compact Nearby tab
 
 - **Owner request (screenshots):** the Nearby mosques / Qibla bearing / Halal places cards should be small so everything shows at one glance; remove "Update map directory"; replace the long "Saved island-wide map directory · 535 · 2026-12-04 … within 25 km" text with something simple; have a radius.

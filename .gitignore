@@ -26,3 +26,6 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Downloaded ACJU pages (re-fetched by pipelines/acju/download-current-acju.py)
+pipelines/acju/input/

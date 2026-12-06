@@ -17,36 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node test-supabase-v21.mjs
-      - run: node test-v23.mjs
-      - run: node test-v24.mjs
-      - run: node test-v25.mjs
-      - run: node test-v26.mjs
-      - run: node test-v27.mjs
-      - run: node test-v29.mjs
-      - run: node test-v30.mjs
-      - run: node test-v31.mjs
-      - run: node test-v32.mjs
-      - run: node test-zone-picker.mjs
-      - run: node test-v33.mjs
-      - run: node test-v34.mjs
-      - run: node test-v35.mjs
-      - run: node test-hac-sync.mjs
-      - run: node test-hac-edge.mjs
-      - run: scripts/regression.sh
-      - run: cd mobile && node scripts/build-www.mjs && node scripts/test-www.mjs
-      - run: node test-live-v21.cjs
-      - run: node test-acju-v21.cjs
-      - run: node test-nearby-v21.cjs
-      - run: node test-sw-v21.mjs
-      - run: node bridge-v20/test.mjs
-      - run: node test-native-bridge-v21.cjs
-      - run: node test-live-v22.cjs
-      - run: node test-acju-v22.cjs
-      - run: node test-nearby-v22.cjs
-      - run: node test-sw-v22.mjs
-      - run: node test-native-bridge-v22.cjs
-      - run: node test-gps-v22.cjs
+      - run: scripts/test-unit.sh
 
   android-tests:
     name: Android unit tests
@@ -56,7 +27,7 @@ jobs:
     continue-on-error: true
     defaults:
       run:
-        working-directory: native-v21
+        working-directory: native/android-v21
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -74,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: native-v22
+        working-directory: native/android-v22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -115,29 +86,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install playwright==1.63.0
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v23.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v25.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v26.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v27.html python test-browser-v26.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v27.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v28.html python test-browser-v27.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v28.py
-      - run: cd mobile && node scripts/build-www.mjs && CHROMIUM_PATH="$(which google-chrome)" python scripts/test-www-browser.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v29.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v29.html python test-browser-v27.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v30.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v30.html python test-browser-v29.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v31.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v31.html python test-browser-v29.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v32.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-zone-picker.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v33.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v33.html python test-browser-v32.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v33.html python test-browser-zone-picker.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v32.html python test-browser-v29.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v34.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v34.html python test-browser-v29.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v34.html python test-browser-zone-picker.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" python test-browser-v35.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v35.html python test-browser-v34.py
-      - run: CHROMIUM_PATH="$(which google-chrome)" APP_HTML=live-v35.html python test-browser-v29.py
+      - run: CHROMIUM_PATH="$(which google-chrome)" scripts/test-browser.sh
