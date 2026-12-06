@@ -1,0 +1,18 @@
+{
+  "source_file": "sri-lanka-261204.osm.pbf",
+  "source_replication_timestamp": "2026-12-04T21:21:30Z",
+  "generator": "osmium/1.16.0",
+  "tagged_objects": 546,
+  "coordinate_valid_objects": 546,
+  "deduplicated_locations": 535,
+  "merged_duplicate_objects": 11,
+  "unresolved_objects": [],
+  "skipped_reasons": {},
+  "kinds": {
+    "way": 286,
+    "node": 248,
+    "relation": 1
+  },
+  "named": 433,
+  "source_md5": "5ef2a89bf6565e656e578afb37188457"
+}

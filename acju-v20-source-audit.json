@@ -1,0 +1,1189 @@
+{
+  "source": "https://www.acju.lk/prayer-times/",
+  "checked": "2026-12-06",
+  "current_pdfs": [
+    {
+      "zone": 1,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-1.pdf",
+      "sha256": "ca1479dfd49933effda967b1ffc0e35c9163bf03ac87b87e0deb86a1159103cc",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-10.pdf",
+      "sha256": "91dbb0ea1a8961fac2e9533af11601f636e7d7425e78604ffd5134b5d987b806",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-11.pdf",
+      "sha256": "561a8dec019aa8f30cb9d3d9c5362b1411b76126df7f52dbf70569a92b065d27",
+      "records": 30
+    },
+    {
+      "zone": 1,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-12.pdf",
+      "sha256": "30a50eba3cf2dfb03b7bb7fe68503ca21cbce5e3c134ceb1d848c98cf1629b7b",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-2.pdf",
+      "sha256": "69e80e93930461f61e6b8af14a8a14be549ade5e7f6199c876e929a7e59a006b",
+      "records": 28
+    },
+    {
+      "zone": 1,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-3.pdf",
+      "sha256": "6df0b7c447aa4e4dfbe0f4fbe212c674c937e64bc7b52a3e134fb11a12acf91d",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-4.pdf",
+      "sha256": "01c6b61582b08954b42606bc79413212df276bc4e192a01d913ba502827690ed",
+      "records": 30
+    },
+    {
+      "zone": 1,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-5.pdf",
+      "sha256": "1ce33e4737c6a4840d4a01c9b69925f5604b11114956bf73ffcaee52f663739f",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-6.pdf",
+      "sha256": "1e971cbadcb17a18b4133b5402b8d1ac7c39b5ea971bcf940a87df3386954f97",
+      "records": 30
+    },
+    {
+      "zone": 1,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-7.pdf",
+      "sha256": "1ce26c7c8865d573cdaf4fd0a45f3fbbefc228b8f211c84debab3896c36cbad9",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-8.pdf",
+      "sha256": "515ae114b884c3dc3c9c69971ebea137858cdeba3b36f6f1b82e784530c9f2e7",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/01.-Colombo-9.pdf",
+      "sha256": "9fe5ac5ddbaf8a152c1e581ef690270ccaab4e497b5c26f27e561fba5afade1d",
+      "records": 30
+    },
+    {
+      "zone": 2,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-1.pdf",
+      "sha256": "af01ed4c3ddc96368aaebb586a34c30ce5791bf4574149ec1de9262aae8ebe9c",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-10.pdf",
+      "sha256": "35146f19fca32a365871ffb7308020f91efab0a1e1204a559b7864111bcf2673",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-11.pdf",
+      "sha256": "03c00d3d4d0c221cc88fbbaad8e6c359819fbbb51fc825128e12efde41d3175d",
+      "records": 30
+    },
+    {
+      "zone": 2,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-12.pdf",
+      "sha256": "bef11b0c3501d1a757ea0c3ba47c63bb528012297e28bfeef8a818150f674ff6",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-2.pdf",
+      "sha256": "6b8bed5010e80617738b0a71704afe3f44495391c507374a4000e86bbc8a1860",
+      "records": 28
+    },
+    {
+      "zone": 2,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-3.pdf",
+      "sha256": "8029beef4f1b88d0d727885353727e405151e71bbdbce64be61885a2ca715b54",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-4.pdf",
+      "sha256": "bee874f224fd5bbcd9d2a9af0ae2e9244ce8f2b4c19baea0aa9004bf2310c1e7",
+      "records": 30
+    },
+    {
+      "zone": 2,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-5.pdf",
+      "sha256": "c6580a371e170bae91e716abdd4e58996954159d53c63f1de9f5a85335793efe",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-6.pdf",
+      "sha256": "88e46d7848f771b2e68dcad18e7f2435f3216b6daa5ed51b5e94759fabcf990e",
+      "records": 30
+    },
+    {
+      "zone": 2,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-7.pdf",
+      "sha256": "01b7190ed5686a1fe2af550a81e58929783eeb294130e3ee9ae424999c2ff171",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-8.pdf",
+      "sha256": "92039cbe15f68ff1eec2cde28573394fbef88ba16ddfdac7c7e41f9ac1fa56ae",
+      "records": 31
+    },
+    {
+      "zone": 2,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/02.-Jaffna-9.pdf",
+      "sha256": "79339746f170415159a6177b5648414ab4fd014d1c2c93b36aecb44e9a5b7655",
+      "records": 30
+    },
+    {
+      "zone": 4,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-1.pdf",
+      "sha256": "e4876bf399d3f6f62318047190b1d66ba462e29bc71bb1248a0d3703e5d1ebaf",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-10.pdf",
+      "sha256": "5885ede3d560840e48b22e332cd731df2d2cc5ffc7347bbdd98fd98e8b0f1fc4",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-11.pdf",
+      "sha256": "33449a94446194527e3c83299c6eefc32ed380f611fb27b324cdf371ccb45975",
+      "records": 30
+    },
+    {
+      "zone": 4,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-12.pdf",
+      "sha256": "17456ff8897600cd05aa734f7edeb0dc4652ad496259dfc3cb52210ce34df30a",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-2.pdf",
+      "sha256": "7b14198d0a3076900f27baf4425ba7778cf390bd2c30a08f07ff14d14b7f6724",
+      "records": 28
+    },
+    {
+      "zone": 4,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-3.pdf",
+      "sha256": "7307e5494ec887535cb1a65600d866c198b79eb8b7b2b0d9cd6a9ba257e4c277",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-4.pdf",
+      "sha256": "44b0df54c4057ad35917b1a96602dd2d112f21b9eb111a31eae999751cdd71e9",
+      "records": 30
+    },
+    {
+      "zone": 4,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-5.pdf",
+      "sha256": "ddc9482098425d9a99d4560dbeea295c56c8091c142f4ed3b10163f7148756b0",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-6.pdf",
+      "sha256": "a55ce78656c142afe12e217fcba9cdca50e6deb0b64a439c1d8aad6cb2cc2a00",
+      "records": 30
+    },
+    {
+      "zone": 4,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-7.pdf",
+      "sha256": "e40366a4852e6713de3a7e4ed0c2f0486da25c2320edaa1dabf1df6222555c6d",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-8.pdf",
+      "sha256": "9143027c9e5e5498b0e902f8424e27fa4f77119fee0dc20666a641e49594407d",
+      "records": 31
+    },
+    {
+      "zone": 4,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/04.-Mannar-9.pdf",
+      "sha256": "84c72720082e4478dc70696f84b82336a79324fc9784788ddda746abd4ebd441",
+      "records": 30
+    },
+    {
+      "zone": 5,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-1.pdf",
+      "sha256": "f374f69c7110989a7c1aa13438d24bb0f8c62509601f24a4caea58c48a0b70fe",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-10.pdf",
+      "sha256": "1553c172987d3e7239ad873e379a44bdc730770862f99bab0579751c34e97afc",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-11.pdf",
+      "sha256": "9d69676addeaee0cce7c4fae36b92647f496901bfe1df1a0f994903d0341d9b4",
+      "records": 30
+    },
+    {
+      "zone": 5,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-12.pdf",
+      "sha256": "0f3c354841c9ea939c59cf0675f7fcdc13fbd822db90313feeb77ae777858c0c",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-2.pdf",
+      "sha256": "e77a3449940da0536c4a8fc2aa752a77b42920f55222724fefbdaaa0f2d451d3",
+      "records": 28
+    },
+    {
+      "zone": 5,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-3.pdf",
+      "sha256": "3b5336071cd4074f76c20d8f2ea4948bad11afd5a60eb3bb5bfb6d9db413c2b2",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-4.pdf",
+      "sha256": "89ee5a0d9ea08bbb740af935deeed3750a7eb74a3f8577220c4625c7bfffd1a4",
+      "records": 30
+    },
+    {
+      "zone": 5,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-5.pdf",
+      "sha256": "f57e7658d32a4df7714fa50d7a80595487ea408d801a8ff2b7e79afe47a82bef",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-6.pdf",
+      "sha256": "e0214d6e477819f39ba9ed42caf8edec81a1ab04984d3d6668ff296acfff87d1",
+      "records": 30
+    },
+    {
+      "zone": 5,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-7.pdf",
+      "sha256": "943dd339641101b983084954743d2748115d5f9b3060569eef12096a74096575",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-8.pdf",
+      "sha256": "67b1f9bb140d5fd39c1ad1be022a0116ccb3e8a08ae81b4c2b23a69cb13835a6",
+      "records": 31
+    },
+    {
+      "zone": 5,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/05.-Anuradhapura-9.pdf",
+      "sha256": "06e51a56b6105622e3cc55befaccd2cb7dab7f969ba548fe67476e2b53bde916",
+      "records": 30
+    },
+    {
+      "zone": 6,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-1.pdf",
+      "sha256": "d0e30a5a6d797030f59e4bfae9085a4384729523adbbfe0c1ec23b6c3562efec",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-10.pdf",
+      "sha256": "723fb6d5e3ae94101b0a4fbbe8b9f34b630d49725f73adbd8d5cb7027d57230b",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-11.pdf",
+      "sha256": "66b46fac0b489c3628f4e8726c2c881a4f9a3b1477d52ea07cf0f13d95808743",
+      "records": 30
+    },
+    {
+      "zone": 6,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-12.pdf",
+      "sha256": "661a55693fc69c24d98e7a412e7ba850b1e417660526804b41f019de71b3ac81",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-2.pdf",
+      "sha256": "7ef2dedeefc8005f1fbbcab02d9140f246e368403bae28a2f82d591721d1e3cf",
+      "records": 28
+    },
+    {
+      "zone": 6,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-3.pdf",
+      "sha256": "a890969160ab0f57f113be5216f884e561a84cce6f0c1d62c82013c3807ade7a",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-4.pdf",
+      "sha256": "b2c79ca95f39b2feb2930eae7443c6571e4b0afcc088f07479424d8b2c1eebb6",
+      "records": 30
+    },
+    {
+      "zone": 6,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-5.pdf",
+      "sha256": "aa178d9fee1e0f1e0fb874a12f52166c068e370b1230f60e9493d59e1485e521",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-6.pdf",
+      "sha256": "337f2572bed9dcef487b50e6401f7f121252d9ff0ae8af84fed1c4716a53c069",
+      "records": 30
+    },
+    {
+      "zone": 6,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-7.pdf",
+      "sha256": "009f2d05696b93b19e600275e721ddb8587ed241a4d400458068d815c765f043",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-8.pdf",
+      "sha256": "bfe370c5e7ad304d14b258dc51ef9b2a52335426f51815561769cbc91fc47dac",
+      "records": 31
+    },
+    {
+      "zone": 6,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/06.-Kurunegala-9.pdf",
+      "sha256": "1b246367a360f5350700774575b0768818d62d06435ca3c6126dc4dee2ebf307",
+      "records": 30
+    },
+    {
+      "zone": 7,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-1.pdf",
+      "sha256": "bf0128202db789ef02b1ec46a49bee1bbb0f8eb4d6e77ae59c73094af40aa328",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-10.pdf",
+      "sha256": "8480fe901aec5b09518c5634769b65bdac5f511d36b08533294b9237a6a1bded",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-11.pdf",
+      "sha256": "9a9cd4de974bb61119f2a749ab950a6cea1009b6399a796439837efe4b5235fe",
+      "records": 30
+    },
+    {
+      "zone": 7,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-12.pdf",
+      "sha256": "b89dc74e86e21fbc704cf9fc80781523bc07df357ec8b619bf3761a7533c5787",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-2.pdf",
+      "sha256": "74cfe4d13d8b7ead98c31324030785e17624368e013a00ecb03e00c2a5f9f8a2",
+      "records": 28
+    },
+    {
+      "zone": 7,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-3.pdf",
+      "sha256": "f37daff5f3c6263eff3ee293266f013a3df8dd3a434cdaf8ebba4ac0d70c474b",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-4.pdf",
+      "sha256": "c58b4f074f91f527338ee4d0f67abab86564d105a2fa4321851924960b1bef3d",
+      "records": 30
+    },
+    {
+      "zone": 7,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-5.pdf",
+      "sha256": "08c89695b444900914d89928e09746704619e77d0593c78bc4a3810ceafd3fbb",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-6.pdf",
+      "sha256": "d05bab1be658874d714ec6c3b7148f9d24a25e7044609c264645385ec119bc56",
+      "records": 30
+    },
+    {
+      "zone": 7,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-7.pdf",
+      "sha256": "b3ee58e87b5ee448e238a2bd08d7bcec0f2d2e147456d62a0fef1fc25972bd6a",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-8.pdf",
+      "sha256": "c4b0a76820be1ba40fd016ef1b036e3453c3c39c373694b362f19421df74f99c",
+      "records": 31
+    },
+    {
+      "zone": 7,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/07.-Kandy-9.pdf",
+      "sha256": "68791355e929432c45e3a3f811b38e6a94f95b44592c3fe18cee63770cbd9161",
+      "records": 30
+    },
+    {
+      "zone": 8,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-1.pdf",
+      "sha256": "498294d47e9b83eeaa1267275c32d1513d6dd25f566e9334bb846d7331fafd31",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-10.pdf",
+      "sha256": "336eeb5133a68da95232384913de09654eeadfbc14957d58b0dc47d7e7674369",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-11.pdf",
+      "sha256": "0ef3cef96d5d22215bab5f0662df476c2d64ee7af36b793fcdb659d83bcc342a",
+      "records": 30
+    },
+    {
+      "zone": 8,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-12.pdf",
+      "sha256": "274730d91c08d80d2d3ffc727a5f51851587bc09fa7f4edcad68b7069cb3b45f",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-2.pdf",
+      "sha256": "e005b3ab27dc27f8f46925b7e3915b39a304bcfea92cc5863d15c381bb49fae1",
+      "records": 28
+    },
+    {
+      "zone": 8,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-3.pdf",
+      "sha256": "ad760d970148af4d8246d58f6a907908fc19aacf156513b6a1e230c6b5f876c4",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-4.pdf",
+      "sha256": "41a4667cb489f82873f9a1f507e33977effeeff65bf5a9609db41b5138780898",
+      "records": 30
+    },
+    {
+      "zone": 8,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-5.pdf",
+      "sha256": "8d100736fa60d66cb2dd4dfddaa382cf9cc854548224dd5ac38a1787a4902d8c",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-6.pdf",
+      "sha256": "e9d4815c1e3efcc8f55497fc1195d7dbdc486781692dfb984a3cb5002b93fb0a",
+      "records": 30
+    },
+    {
+      "zone": 8,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-7.pdf",
+      "sha256": "f9ecd57d00ac12945975404e372d07e1b516589ce82a12895519901ead5aec4b",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-8.pdf",
+      "sha256": "c458500b95019b7b3b507b5c70cb3f19f74401910f50d4c7aba4fa7e93c45ed2",
+      "records": 31
+    },
+    {
+      "zone": 8,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/08.-Batticoloa-9.pdf",
+      "sha256": "a094f2a21b1db274931c47776d8589b7f3d17d57d87af4bf6fb59602d0f5ff07",
+      "records": 30
+    },
+    {
+      "zone": 9,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__01_001.pdf",
+      "sha256": "3f9235f270efe7330e7a7e13174c1c8aac23d9682d10b7b820bfd6766dd653f1",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__02_002.pdf",
+      "sha256": "8affb17e144f46b67c84d9ecb326cda68b00ed4766b735a80b457efc31537ea6",
+      "records": 28
+    },
+    {
+      "zone": 9,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__03_003.pdf",
+      "sha256": "5664d11ce3f2c5e45c2c1164b67c950ae28af581742aae811b513acbfaa50865",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__04_004.pdf",
+      "sha256": "035638c94a6332414174b92954971da40804d27d36c41ca6d65902fabe05883f",
+      "records": 30
+    },
+    {
+      "zone": 9,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__05_005.pdf",
+      "sha256": "47581fc85708d6ce776902c848d9a5b4a4f1e61c26fe2780ba4454379d6deb17",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__06_006.pdf",
+      "sha256": "4b1475a8751ba36ce0111127f5dae78501b867ec84bb8dc08772d45cf32bc0f0",
+      "records": 30
+    },
+    {
+      "zone": 9,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__07_007.pdf",
+      "sha256": "dbbbe8d9a7d5807ab6f788d2f21bb0565981bf4a8122ebbe73fef8890f03b73d",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__08_008.pdf",
+      "sha256": "d0d5e03fe39808359283069082821076013e24712be5cf0aff4d186d7b40f693",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__09_009.pdf",
+      "sha256": "809e43c1b182208deb49e90563137bf6dd1150d8655232f04e5407b9f4e0b1a2",
+      "records": 30
+    },
+    {
+      "zone": 9,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__10_010.pdf",
+      "sha256": "b1d016045f3f50668f7a2c279e3d4a5497b04d703553b55571a957020f70014c",
+      "records": 31
+    },
+    {
+      "zone": 9,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__11_011.pdf",
+      "sha256": "35e16b80e4b28203f20c6c64f09c718016509139e390680afe66c14d7d6bfd1a",
+      "records": 30
+    },
+    {
+      "zone": 9,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/09.-Trincomalee-District-Sri-lanka-Hanafi__12_012.pdf",
+      "sha256": "90e9be128c0a8530e845f2fbf6909c8d5c23bd9aefe97cdb20f6f701718a455e",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-1.pdf",
+      "sha256": "3d947988b73c5c9e60d95c54c96b389e97189d8f934af3eba066d6bf0e835bcf",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-10.pdf",
+      "sha256": "f4b40d9bcf0111ef774a3ad46e5322a5b1cd8e7b0a85ff377a44e6b1ee7621f8",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-11.pdf",
+      "sha256": "86c8e03a5a8a39d158a999a507d3f34512b9c37ff54ab73780162d4bdf06a9f3",
+      "records": 30
+    },
+    {
+      "zone": 10,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-12.pdf",
+      "sha256": "701de3a60c70a3759832f7f96dc76c0c9c10e3a5487e37c1ea76c90d1076aead",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-2.pdf",
+      "sha256": "7d96e73f16203e44f092ac1ef8885062d1ab9df4f7a093444db4c60063e3a85d",
+      "records": 28
+    },
+    {
+      "zone": 10,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-3.pdf",
+      "sha256": "c728e7ed889f23c8d1f645bd4a580d2057303963e5c54f325e3dc86e2e6c859a",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-4.pdf",
+      "sha256": "78bdcd8f7be7cba33c8c474ca1bb25608fd2e2f6dbc3cbfccf25b7439efbb79b",
+      "records": 30
+    },
+    {
+      "zone": 10,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-5.pdf",
+      "sha256": "9b0b581c0cb3c1941c1fcdb4fedb945c32539700cb9792f8849fdc0c2991b967",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-6.pdf",
+      "sha256": "4ce41208e238a37ad16b957339937f7061062c09df5b618279e09da671bce47d",
+      "records": 30
+    },
+    {
+      "zone": 10,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-7.pdf",
+      "sha256": "198e5b5232f8c92fbf58243de9bc9b359302e30479e950349c5b2b354a029498",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-8.pdf",
+      "sha256": "a359db91974c670b5662104e986d04302f34ae9ae6a22e8fa4b9a804b8d2dfd5",
+      "records": 31
+    },
+    {
+      "zone": 10,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/10.-Badulla-9.pdf",
+      "sha256": "889c4e016567fc8b42ce8e33edff88505ad58e35fa15f4edaf9980b1f2c15168",
+      "records": 30
+    },
+    {
+      "zone": 11,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-1.pdf",
+      "sha256": "562b8977d93a92a881805e5cbb6eb6a21a736de9f23bca4694ce5c025ccd117a",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-10.pdf",
+      "sha256": "55c91ec74f07dec6319081af657bb97d86cc62009afad27a87c5ce32f7ca3289",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-11.pdf",
+      "sha256": "4f179fbf95c66956e379ab5f51fedcef9983fd9c89fee3e655f9b5ebcb29b11f",
+      "records": 30
+    },
+    {
+      "zone": 11,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-12.pdf",
+      "sha256": "caf3a574f12d8af7578c29954eb90b45d8acfdbaa555e25e378dca12e1454b50",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-2.pdf",
+      "sha256": "da12e1d22389f1b54756a8c692747a0cf49e53b8f219baa4b88a128cb269ab21",
+      "records": 28
+    },
+    {
+      "zone": 11,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-3.pdf",
+      "sha256": "218d49ea5a2d2339da85d203269404672855138610dc32a51fe320da522caa22",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-4.pdf",
+      "sha256": "5e2c6c89c83fa1e620559ced9d5254a486aeefadfc5825eea7c295752acf60c4",
+      "records": 30
+    },
+    {
+      "zone": 11,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-5.pdf",
+      "sha256": "24eb888752e619774529f15cf5959ab1b7ccc6fa9fdcf39a4f03377311241f8f",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-6.pdf",
+      "sha256": "9f33426c17c0e41790bfd17b3a24a34df3479b6cfa48f9d42b9c79f2248af9d8",
+      "records": 30
+    },
+    {
+      "zone": 11,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-7.pdf",
+      "sha256": "a70f4d112c26f3f9a39ec8cfbcb1a5372b6eb9f752657cda37072381cbde6c15",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-8.pdf",
+      "sha256": "822a94c7f0a41311ebb203b84b6e8f17d7ad6be90ccdd85ad24c6d79709dbabb",
+      "records": 31
+    },
+    {
+      "zone": 11,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/11.-Ratnapura-9.pdf",
+      "sha256": "ae7bdd8fd42f0fc6de6ea0c81e030ff0a15abc346504a040c8935dda36647b07",
+      "records": 30
+    },
+    {
+      "zone": 12,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__01_001.pdf",
+      "sha256": "13d04e6df3699fb876c41be540593185db016f420d73df5d47c95d25f4ea77bb",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__02_002.pdf",
+      "sha256": "4a532b509aa15f5eb7c712ef4bf36eaf89769e91015d2b476b76a5099aeb2df3",
+      "records": 28
+    },
+    {
+      "zone": 12,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__03_003.pdf",
+      "sha256": "ea1102e985bc20158c8a2946476e6b3ab240f43bbb348b21e2dcb7b58b26bb16",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__04_004.pdf",
+      "sha256": "441e51b9c94c364e8dd52cc09cb1492b38fbfb6d142a97f1969c67be1c7e7a72",
+      "records": 30
+    },
+    {
+      "zone": 12,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__05_005.pdf",
+      "sha256": "5a34c73f68fa50b62981d4db676498e8161fcaa82b7c9a2a9f930fd32c5c7389",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__06_006.pdf",
+      "sha256": "8761c883e643c917f7c238e9a9c02387aa7889162a1e5c5e8c89c2f3f7a04cf1",
+      "records": 30
+    },
+    {
+      "zone": 12,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__07_007.pdf",
+      "sha256": "3a9a1475045440322f7451c3b9fec8a92fa80c6a0b09d0e9ad5f1a2f407b1a9f",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__08_008.pdf",
+      "sha256": "c10166d6f92dafc00129e0831a640bba10ff7620afcb3de4c29193afd25447a5",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__09_009.pdf",
+      "sha256": "8a719a9cb99367f702a87f1107b2d27fc7c219f1a98c6a8603fe4d292892d800",
+      "records": 30
+    },
+    {
+      "zone": 12,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__10_010.pdf",
+      "sha256": "b75b02b2b1a60cb6af9a7561ff72e01df1261d9c71fffa31d775a29e0cefa1c7",
+      "records": 31
+    },
+    {
+      "zone": 12,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__11_011.pdf",
+      "sha256": "4c7901123a8141fb8f475acddcdf050f21bc8d80ff4dfba9e8c6623e4c422be6",
+      "records": 30
+    },
+    {
+      "zone": 12,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/12.-Galle-District-Matara-District-Sri-lanka-Hanafi__12_012.pdf",
+      "sha256": "17b5c34e79d2154152afbb7db14bc7195c01dfc45cbccd309c63c004ded68ae1",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-1.pdf",
+      "sha256": "dc91b1f9dbf13d51c2e020cbb00bb6620165e0a7d1a14ec75084cad02ca3fda0",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-10.pdf",
+      "sha256": "fa32a1c01b510ba8ef44b2d2c4af25b6b6d9ff2c300906db9e8b6a835700fe41",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-11.pdf",
+      "sha256": "d645e6cec2abcb286aedcfcb285ca7cafa397fc3f075498db524912d79b885a1",
+      "records": 30
+    },
+    {
+      "zone": 13,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-12.pdf",
+      "sha256": "6534529c716106063343602785c172819e4790431da8af771b76189bc2f73cd1",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-2.pdf",
+      "sha256": "059fe69203a9e1f2d8debcb2f2a8ed7a11a0bcf0d124643ead0d592889dbee32",
+      "records": 28
+    },
+    {
+      "zone": 13,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-3.pdf",
+      "sha256": "2942e822ba98a718e82fa54a7ae975b367580211b4e70ec2dc0140ab0be67b0e",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-4.pdf",
+      "sha256": "ad1cabc20c91507f7fe7422f04ac99b047946b0c662c77efd8847bb6826e726f",
+      "records": 30
+    },
+    {
+      "zone": 13,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-5.pdf",
+      "sha256": "86530a4d42597341688fb83eef2e2e608dafeb5ecffd05fd39aac338cafb7c32",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-6.pdf",
+      "sha256": "ee45107e92b0cbe62bc1c6bac5d7690037ae8757dcb34ab7ab0ffb4dffb67813",
+      "records": 30
+    },
+    {
+      "zone": 13,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-7.pdf",
+      "sha256": "cc16aa7f654028d029c6a01606616608b406c6483f2cff3542c49e79894cbb29",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-8.pdf",
+      "sha256": "b12670120748939dfbda4478807bfcdaf10cba7913da4812db3c8cda5e35bf5f",
+      "records": 31
+    },
+    {
+      "zone": 13,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/10/13.-Hambantota-9.pdf",
+      "sha256": "39cea4d95e45c40bc7d83b7ff55d263e0de62ca1481f691c8f6cdb7b771945da",
+      "records": 30
+    },
+    {
+      "zone": 3,
+      "month": 1,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_01_001.pdf",
+      "sha256": "69b8bab9e799dfcd5ac0dfc92838b54727dad6c22716107cb97e1b0734495ea7",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 2,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_02_002.pdf",
+      "sha256": "7d93ef80ac84c67a74cc00da11bf60d0d4c00b853190bbd008a2f62146a4ed9d",
+      "records": 28
+    },
+    {
+      "zone": 3,
+      "month": 3,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_03_003.pdf",
+      "sha256": "d98c00da2f143ef8c84b66462ac7a0ec707b4019dcd520442634310758e6021f",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 4,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_04_004.pdf",
+      "sha256": "f8bc16293516ab548d8999829bbbebf63f4cd89ddfb97de590d44880c9e15703",
+      "records": 30
+    },
+    {
+      "zone": 3,
+      "month": 5,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_05_005.pdf",
+      "sha256": "b410a16dd24c452d651f13e119d22cbf3c07855d81231078c7d1955c0a93bc18",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 6,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_06_006.pdf",
+      "sha256": "c973e5183f2fc0334183af2deee6fcacb45a79adff2d3404fd298406d18f8250",
+      "records": 30
+    },
+    {
+      "zone": 3,
+      "month": 7,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_07_007.pdf",
+      "sha256": "73b0f8f589463068d2044fc53723b3a674e258fa75dbfb0be01eaa1bc023d48e",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 8,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_08_008.pdf",
+      "sha256": "c0531d99fd4316a5c771daa4977cabd7bb2053894c1462d5ba7f82f9d32a3a67",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 9,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_09_009.pdf",
+      "sha256": "af0d9425b53fa82b02a2e3bc585912f676093117f1f173fd503e1a6a207fa123",
+      "records": 30
+    },
+    {
+      "zone": 3,
+      "month": 10,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_10_010.pdf",
+      "sha256": "1ee84f0a8fd9e941c548edda1f398727f1f7fe155dfc143ac0df4f8190374d13",
+      "records": 31
+    },
+    {
+      "zone": 3,
+      "month": 11,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_11_011.pdf",
+      "sha256": "6f98ed602fe37a24360ee866a1941c3296ff7c5e9ebe5f547713062af520bca0",
+      "records": 30
+    },
+    {
+      "zone": 3,
+      "month": 12,
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/03.-Mullaitivu-District-Except-Nallur-Kilinochchi-District-Vavuniya-District-Sri-lanka-Hanafi_12_012.pdf",
+      "sha256": "7b89e09839bb407e10eb4e17ef7efcfaa394004fe2917fde2f37788a734c22ca",
+      "records": 31
+    },
+    {
+      "zone": 1,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_001.pdf",
+      "sha256": "0d7bc444e83b67c44437b3f42f24cdbe0e20ccbab2689456ecc110d4de16fc9e",
+      "records": 38
+    },
+    {
+      "zone": 2,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_002.pdf",
+      "sha256": "e2ae6c201ee56792e3fceb111441aad70f6e4d517b58c2c2df132bebafdb3651",
+      "records": 38
+    },
+    {
+      "zone": 3,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_003.pdf",
+      "sha256": "c6b766dab1abff61e786d6eb2e478f9321ab62ff0b769d398ef0813536e4f69d",
+      "records": 38
+    },
+    {
+      "zone": 4,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_004.pdf",
+      "sha256": "45885af7bb01707102f8ad7e7222f15f2c7b20aa973889cda7962fcc355809ca",
+      "records": 38
+    },
+    {
+      "zone": 5,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_005.pdf",
+      "sha256": "9a135b85b4ad6957a9a4c41a80445a9c740ff430162308394d34cbfa9b1be072",
+      "records": 38
+    },
+    {
+      "zone": 6,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_006.pdf",
+      "sha256": "dc14c3f64f5d52a232bc4de864b1c67adb70b197b365806a19e80102cf6dd7c2",
+      "records": 38
+    },
+    {
+      "zone": 7,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_007.pdf",
+      "sha256": "5be408bc3f695cbd22e5bb614fe95cdf7585145539f3fe85508ddd8006959858",
+      "records": 38
+    },
+    {
+      "zone": 8,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_008.pdf",
+      "sha256": "38ef5a30d5c80b7d81ca6783658b9aaa5de788a45f6738e263675866d72ec0b7",
+      "records": 38
+    },
+    {
+      "zone": 9,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_009.pdf",
+      "sha256": "8b926e9463bf4d9eb63d3cefaf97182595c792ada919b7a3d21882e69bb33569",
+      "records": 38
+    },
+    {
+      "zone": 10,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_010.pdf",
+      "sha256": "edd51c9f72264c3ac9e96029aa286b70088ef8137227beb8a134a731bd5f8cfd",
+      "records": 38
+    },
+    {
+      "zone": 11,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_011.pdf",
+      "sha256": "fc43f719fd2fcd3bf49f86e7c71aaccbdc513516e0ba0cbfe2842ac5e40cd433",
+      "records": 38
+    },
+    {
+      "zone": 12,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_012.pdf",
+      "sha256": "b43eed98e12d987473b12c027366331a8fce99e101785b27bb820363ef4c2be3",
+      "records": 38
+    },
+    {
+      "zone": 13,
+      "season": "Ramadan 1448",
+      "url": "https://www.acju.lk/wp-content/uploads/2026/11/February-Ramadaan-1448_01_013.pdf",
+      "sha256": "6155e1c9561991010bdb3b5160f4a4148a16220f949950810a26499e4dea7fd5",
+      "records": 38
+    }
+  ]
+}
