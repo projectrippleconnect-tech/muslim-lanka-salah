@@ -14,7 +14,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 - **More Fajr reminders:** wake-up 15/30/45/60 minutes or your own, at Fajr, the night before, bedtime, and one before sunrise if you haven't recorded. You can send a test notification. Reminders are a help, not a guarantee.
 - **Backup:** export your records to a file and import them again. Everything still stays on your phone only.
 
-**v33 candidate (built, not deployed):**
+**v33 (live 6 Dec 2026):** production `muslim-lanka-web` (workflow run 47669536373). No database change. Rollback: `release/index-v32.ts`.
 
 - **Restaurant directions fixed.** Some of HAC's own map pins are wrong (for example Caravan Fresh Thihariya was pinned about 50 km away). Directions now search Google Maps by the restaurant's name and address, so they lead to the real place. The list also says the distances are approximate straight-line distances; the road is longer.
 - Rijal Al-Fajr milestones now say "Next: First Fajr" before your first Fajr is recorded (it used to say "Next: 1 days (1 to go)").
