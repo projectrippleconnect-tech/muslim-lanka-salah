@@ -1,0 +1,41 @@
+name: HAC directory sync
+
+# Mirrors the public HAC website (https://www.hac.lk) into Supabase once a night.
+# Owner decision 2026-12-06. Setup and switches: docs/HAC-SYNC.md
+on:
+  schedule:
+    - cron: '15 21 * * *'   # 02:45 Asia/Colombo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hac-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch HAC brand pages and send one snapshot to Supabase
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Off unless the owner sets the repository variable HAC_DISCOVERY=list (see docs/HAC-SYNC.md).
+          HAC_DISCOVERY: ${{ vars.HAC_DISCOVERY }}
+          HAC_OUT: hac-snapshot.json
+        run: node scripts/hac-sync/sync.mjs
+      - name: Keep the snapshot for 14 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hac-snapshot
+          path: hac-snapshot.json
+          if-no-files-found: ignore
+          retention-days: 14

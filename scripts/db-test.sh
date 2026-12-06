@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the app_settings migration to a scratch Postgres with Supabase-like roles and run its tests.
+# Apply the migrations (app settings, mosque places, photos switch, HAC directory) to a scratch Postgres with Supabase-like roles and run their tests.
 # Usage: PGHOST=... PGPORT=... PGUSER=postgres scripts/db-test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,3 +17,10 @@ echo "$out"
 total=$(echo "$out" | grep -c '|' || true); fails=$(echo "$out" | grep -c '|FAIL$' || true)
 echo "TOTAL $((total-fails))/$total"
 [ "$total" -ge 20 ] && [ "$fails" -eq 0 ]
+# v29: HAC directory mirror
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261206130000_hac_directory.sql 2>/dev/null
+hac=$(psql -d ml_test -At -f supabase/tests/hac_directory.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$hac"
+htotal=$(echo "$hac" | grep -c '|' || true); hfails=$(echo "$hac" | grep -c '|FAIL$' || true)
+echo "HAC TOTAL $((htotal-hfails))/$htotal"
+[ "$htotal" -ge 39 ] && [ "$hfails" -eq 0 ]

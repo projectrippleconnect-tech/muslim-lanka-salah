@@ -6,31 +6,16 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
+  dry-run:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch a few public HAC pages
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dry run of the nightly sync against hac.lk (no secrets, nothing sent)
+        env:
+          HAC_OUT: snap.json
         run: |
-          mkdir out && cd out
-          UA="MuslimLankaDirectory/0.1 (+https://muslim-lanka-live.vercel.app)"
-          for p in en/certified-brands/consumer "en/certified-brands/consumer?page=2" en/categories/consumer/biscuits en/categories/consumer/restaurants en/brand/burger-king en/brand/aasife-biriyani en/brand/bakers-fresh en/cancelled-brands en/cancelled-companies en/company en/gcc-certified-companies en/categories/industrial en/certified-brands/industrial robots.txt; do
-            f=$(echo "$p" | tr '/?=&' '____')
-            curl -sS -L -A "$UA" -D "$f.headers" -o "$f.html" "https://www.hac.lk/$p" || true
-            sleep 2
-          done
-          grep -ho 'src="[^"]*\.js[^"]*"' *.html | sort -u > scripts.txt || true
-          for s in $(sed 's/src="//;s/"$//' scripts.txt | grep -i 'hac.lk\|^/' | head -8); do
-            case "$s" in /*) s="https://www.hac.lk$s";; esac
-            curl -sS -A "$UA" -o "js_$(basename "${s%%\?*}")" "$s" || true; sleep 1
-          done
-          ls -la
-      - name: Print list-loading code from app.js
-        run: |
-          cd out
-          python3 - <<'PY'
-          import re
-          js=open('js_app.js',encoding='utf-8',errors='replace').read()
-          for k in ['get-brand-search-data','get-company-search-data','api/get-companies','suspended-brands"','suspended-companies"','certified-brands"','category-brands"']:
-              for m in list(re.finditer(re.escape(k),js))[:3]:
-                  print('=====KEY',k,m.start()); print(js[max(0,m.start()-1800):m.start()+700].replace('\n',' '))
-          PY
+          node scripts/hac-sync/sync.mjs || true
+          node -e "const s=require('./snap.json');for(const b of s.brands)console.log('BRAND',JSON.stringify({slug:b.slug,name:b.name,status:b.status,cats:b.categories.map(c=>c.slug),outlets:b.outlets.length,pins:b.outlets.filter(o=>o.lat).length,excluded:b.excluded}))"

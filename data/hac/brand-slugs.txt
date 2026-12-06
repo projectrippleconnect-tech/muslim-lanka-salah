@@ -1,0 +1,7 @@
+# HAC brand page slugs refreshed every night (one per line, from https://www.hac.lk/en/brand/<slug>).
+# Lines starting with # are ignored. With HAC_DISCOVERY=list the job also finds new brands itself.
+# Restaurants (HAC consumer category "Restaurants", checked 2026-12-06):
+aasife-biriyani
+burger-king
+caravan-fresh
+carnival
