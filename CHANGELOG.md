@@ -4,20 +4,20 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**Phone app (not released): IslamQA answers open inside the app.** No web or database change.
+**Phone app (merged 7 Dec 2026, ships with the next store build): IslamQA answers open inside the app.** No web or database change.
 
 - In the Android and iOS app, tapping a question in Ask a Scholar opens the IslamQA answer in an in-app browser instead of leaving the app. Close it to return to the list.
 
-**v40 (not yet live): masjid facilities.** Needs the database migration `20261207153102_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
+**v40 (live 7 Dec 2026): masjid facilities.** Production `muslim-lanka-web` function version 38 (workflow run 47860802882), with v38 and v39. Database migration `20261207153102_masjid_facilities.sql` applied. Rollback: `release/index-v39.ts`.
 
 - **Facility icons under each masjid:** ladies' prayer area, vehicle parking, wheelchair access and ladies' washroom. Tap an icon to see what it means and when it was approved. Icons appear only after review; no icon means not confirmed yet.
 - **Suggest facilities:** tap it on any masjid and answer Yes, No or Not sure. No name, account or location is sent. Suggestions show after they are checked.
 
-**v39 (not merged): Rijal Al-Fajr tab next to Today.** No database change. Rollback: `release/index-v38.ts`.
+**v39 (live 7 Dec 2026, inside v40): Rijal Al-Fajr tab next to Today.** No database change. Rollback: `release/index-v38.ts`.
 
 - The Rijal Al-Fajr tab now sits second in the bottom bar, right after Today, and is labelled with its full name in English, Tamil and Sinhala.
 
-**v38 (not merged): language changes with one tap.** No database change. Rollback: `release/index-v37.ts`.
+**v38 (live 7 Dec 2026, inside v40): language changes with one tap.** No database change. Rollback: `release/index-v37.ts`.
 
 - The language sheet (the EN / TA / SI button, or More > Language) now shows three large buttons: **English**, **தமிழ்** and **සිංහල**, each with its English name and code. Tapping one switches the app straight away and closes the sheet. There's no dropdown and no "Save language" button any more.
 
