@@ -107,11 +107,36 @@ async function qaRpc(fn,args,key,ttl,shape=d=>d){const hit=qaMemo.get(key);if(hi
  if(!r.ok)throw Error(fn+" "+r.status);
  let d=await r.json();if(!d||typeof d!=="object"||d.format!==2)throw Error("Invalid "+fn);d=shape(d);
  if(qaMemo.size>400)qaMemo.delete(qaMemo.keys().next().value);qaMemo.set(key,{t:Date.now(),d});return d;}
+// v40: masjid facilities. Approved rows are public (anon read); suggestions go to a private review queue.
+const FACILITY_IDS=["ladies_prayer","vehicle_parking","wheelchair_access","ladies_washroom"];
+let facilityMemo=null;
+async function masjidFacilities(){if(facilityMemo&&Date.now()-facilityMemo.t<120000)return facilityMemo.d;
+ const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
+ const q=new URL("/rest/v1/masjid_facilities",base);q.searchParams.set("select","osm_key,facility,checked_on,source");q.searchParams.set("available","eq.true");q.searchParams.set("order","osm_key.asc,facility.asc");q.searchParams.set("limit","20000");
+ const r=await fetch(q,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"},signal:AbortSignal.timeout(7000)});
+ if(!r.ok)throw Error("facilities "+r.status);const rows=await r.json();if(!Array.isArray(rows))throw Error("Invalid facilities");
+ const items=rows.filter(x=>x&&MOSQUE_INDEX.has(x.osm_key)&&FACILITY_IDS.includes(x.facility)&&/^\d{4}-\d{2}-\d{2}$/.test(x.checked_on)&&["community","owner"].includes(x.source)).map(x=>({k:x.osm_key,f:x.facility,d:x.checked_on,s:x.source}));
+ const d={format:1,items};facilityMemo={t:Date.now(),d};return d;}
+async function facilitySuggest(req){
+ const text=await req.text();if(text.length>2000)return send({error:"Too large"},413);
+ let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
+ const osm=typeof b?.osm==="string"?b.osm:"",dev=typeof b?.device==="string"?b.device:"",items=Array.isArray(b?.items)?b.items:null;
+ const m=MOSQUE_INDEX.get(osm);
+ if(!m||!/^[A-Za-z0-9_-]{22,64}$/.test(dev)||!items||items.length<1||items.length>4)return send({error:"Invalid suggestion"},400);
+ const clean=[],seen=new Set();for(const x of items){if(!x||typeof x!=="object"||!FACILITY_IDS.includes(x.facility)||typeof x.available!=="boolean"||seen.has(x.facility))return send({error:"Invalid suggestion"},400);seen.add(x.facility);clean.push({facility:x.facility,available:x.available});}
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-facility-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");
+ const name=(typeof m.name==="string"&&m.name.trim()?m.name.trim():"Unnamed mosque").slice(0,200);
+ const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return send({error:"Suggestions unavailable"},503);
+ try{const r=await fetch(new URL("/rest/v1/rpc/masjid_facility_suggest",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({p_osm_key:osm,p_name:name,p_items:clean,p_device_hash:hash}),signal:AbortSignal.timeout(6000)});
+  if(r.ok){const j=await r.json().catch(()=>null);return send({saved:Number(j?.saved)||clean.length});}
+  const e=await r.json().catch(()=>({}));if(e&&e.code==="54000")return send({error:"Too many suggestions"},429);
+  return send({error:"Suggestions unavailable"},503);
+ }catch{return send({error:"Suggestions unavailable"},503)}}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(["mosques","mosque-snapshot"].includes(u.searchParams.get("api")||"")){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only map directory"},405);
@@ -132,6 +157,17 @@ Deno.serve(async req=>{
   if(!/^(node|way|relation)\/[0-9]{1,15}$/.test(key)||!MOSQUE_INDEX.has(key))return send({error:"Unknown mosque"},404);
   try{const res=await freePhoto(key);return new Response(req.method==="HEAD"?null:JSON.stringify(res),{headers:{...payloadHeaders,"cache-control":"public,max-age=3600"}});}
   catch{return send({photo:null,error:"Photo service unavailable"},503);}
+ }
+ if(u.searchParams.get("api")==="facilities"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only facilities"},405);
+  let d=null;try{d=await masjidFacilities();}catch{d=facilityMemo?.d||null;}
+  if(!d)return send({format:1,items:[],available:false},503);
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=120,stale-while-revalidate=600"}});
+ }
+ if(u.searchParams.get("api")==="facility-suggest"){
+  if(req.method!=="POST")return send({error:"POST only"},405);
+  if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
+  return await facilitySuggest(req);
  }
  if(u.searchParams.get("api")==="hac"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only directory"},405);

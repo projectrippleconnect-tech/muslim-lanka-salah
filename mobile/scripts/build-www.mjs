@@ -9,6 +9,7 @@
 //     the reminder card says reminders may be late and offers a button to the system setting.
 //  5. v29: Discover (HAC directory) reads ?api=hac and ?api=lookup from the production API too.
 //     v30/v31: My Fajr / Rijal Al-Fajr is device-only (no API), so nothing more to rewrite.
+//     v37: masjid facilities read ?api=facilities and send ?api=facility-suggest to the production API too.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'app/src/build.json'), 'utf8')).version;
@@ -38,6 +39,8 @@ swap("fetch('?api=settings'", "fetch((ML_NATIVE?ML_API:'')+'?api=settings'");
 swap("fetch('?api=mosques'", "fetch((ML_NATIVE?ML_API:'')+'?api=mosques'");
 swap("fetch('?api=hac'", "fetch((ML_NATIVE?ML_API:'')+'?api=hac'");
 swap("fetch('?api=lookup'", "fetch((ML_NATIVE?ML_API:'')+'?api=lookup'");
+swap("fetch('?api=facilities'", "fetch((ML_NATIVE?ML_API:'')+'?api=facilities'");
+swap("fetch('?api=facility-suggest'", "fetch((ML_NATIVE?ML_API:'')+'?api=facility-suggest'");
 swap("if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){",
   "if(ML_NATIVE){offlineReady=true}else if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){");
 // Location-pause flag and Android-WebView hooks keep working; remote fetches above are the only network use.

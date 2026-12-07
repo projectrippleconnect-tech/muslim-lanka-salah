@@ -1,5 +1,5 @@
 {
-  "version": 39,
+  "version": 40,
   "js": [
     "00-core.js",
     "01-acju-data.js",
@@ -8,6 +8,7 @@
     "04-mosque-map.js",
     "05-mosque-data.js",
     "06-nearby.js",
+    "11-masjid-facilities.js",
     "07-tick-init.js",
     "08-discover.js",
     "09-fajr-strings.js",

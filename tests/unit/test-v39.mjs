@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
 const html = fs.readFileSync('app/snapshots/live-v39.html', 'utf8'), v38 = fs.readFileSync('app/snapshots/live-v38.html', 'utf8');
-const ts = fs.readFileSync('release/index.ts', 'utf8'), strip = s => s.replace(/const salahHtml=".*";\n/, '');
+const ts = fs.readFileSync(fs.existsSync('release/index-v39.ts') ? 'release/index-v39.ts' : 'release/index.ts', 'utf8'), strip = s => s.replace(/const salahHtml=".*";\n/, '');
 const tabs = h => [...h.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/)[0].matchAll(/data-tab="([a-z]+)"/g)].map(m => m[1]);
 const navOf = h => h.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/)[0];
 
