@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · `claude/in-app-browser`: IslamQA answers open in an in-app browser (phone app only)
+
+- **Owner request:** answers should open inside the app, not in the system browser.
+- **Change:** `mobile/package.json` adds `@capacitor/browser` (^7). `mobile/scripts/build-www.mjs` adds `nativeOpenLink` to the phone build: a click on an `https://islamqa.info/` link calls `Capacitor.Plugins.Browser.open` (Chrome Custom Tabs / Safari View Controller, toolbar #194c3e). Other links, the web build and a missing plugin keep the normal link; if opening fails, it falls back to the system browser. No web release, so no version number.
+- **Tests:** `mobile/scripts/test-www.mjs` 12 (new: opens islamqa.info in the plugin, leaves other sites alone, no listener on the web, no plugin = normal link, fallback). The plugin could not be installed here (no package network); the Android CI build installs it, runs `cap sync` and compiles the APK.
+
 ## 2026-12-07 · Claude · `claude/masjid-facilities`: v40 masjid facility icons with community suggestions
 
 - **Owner request (screenshot of ChatGPT's "Option B" icons):** show facility icons under each masjid (ladies' prayer area, parking, wheelchair access, ladies' washroom); the community can suggest which facilities a masjid has.
@@ -36,7 +42,6 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - **Change:** `openLanguage` in `app/src/js/00-core.js` now shows a radio group of three buttons (English / தமிழ் / සිංහල, with "EN", "Tamil · TA" and "Sinhala · SI" under them). A tap saves, repaints and closes, just as the Save button did. New `.lang-*` rules go at the end of `app/src/styles.css`. Nothing else in the page or server changed. This is the first release made with `tools/build/build.py --release 37`.
 - **Tests:** new `test-v38.mjs` 6 (server identical to v37 apart from the page; no dropdown or Save; three options in their own scripts; only `openLanguage` and its styles changed; header EN/TA/SI kept) and `test-browser-v38.py` 18 (one tap applies Sinhala, English and Tamil; current option marked; remembered after reload; X changes nothing; Enter works; More > Language uses the same list; all visible at 320x568; no errors). The v36, v34 and v29 browser suites also run against v37. Fixes to older tests: `test-v36.mjs` reads `release/index-v36.ts` once it exists, like `test-v35`, and `test-browser-v29.py` taps the new option when there's no dropdown. All unit and browser suites pass. Nothing deployed.
 - **Rebuilt as v38 (2026-12-07, owner request):** v37 went live with Ask a Scholar (#46), so this change was re-applied on the new main and built with `build.py --release 38` (rollback `release/index-v37.ts`). The `.lang-*` rules still go at the very end of `styles.css`, after the Ask a Scholar rules. `test-browser-qa.py` now picks a language with one tap too.
-
 ## 2026-12-07 · Claude · `claude/ask-a-scholar`: v37 Ask a Scholar (IslamQA index)
 
 - **Owner request:** an "Ask a Scholar" Q&A section built from islamqa.info: questions by category, searchable, answers opening on IslamQA, new questions sent to IslamQA. Owner chose the links-only version (IslamQA is "All Rights Reserved"; a permission email was drafted separately) and placed it in Discover.

@@ -9,7 +9,9 @@
 //     the reminder card says reminders may be late and offers a button to the system setting.
 //  5. v29: Discover (HAC directory) reads ?api=hac and ?api=lookup from the production API too.
 //     v30/v31: My Fajr / Rijal Al-Fajr is device-only (no API), so nothing more to rewrite.
-//     v37: masjid facilities read ?api=facilities and send ?api=facility-suggest to the production API too.
+//     v40: masjid facilities read ?api=facilities and send ?api=facility-suggest to the production API too.
+//  6. Ask a Scholar: islamqa.info links open in an in-app browser (Capacitor Browser: Chrome Custom Tabs on
+//     Android, Safari View Controller on iOS) instead of leaving the app. Without the plugin, links work as before.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '..', '..');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'app/src/build.json'), 'utf8')).version;
@@ -27,6 +29,8 @@ function nativePlan(now=Date.now()){const ios=window.Capacitor?.getPlatform?.()=
 function nativeNotifications(list){const out=list.map(ev=>({id:nativeId(ev.id),title:ev.title||('Salah · '+pn(ev.prayer)),body:ev.body||(ev.kind==='adhan'?nw('now'):nw('before')).replace('{p}',pn(ev.prayer)).replace('{m}',String(ev.minutes)),schedule:{at:ev.time,allowWhileIdle:true},extra:{prayer:ev.prayer||'',kind:ev.kind}}));if(list.length)out.push({id:999999,title:'Muslim Lanka',body:nw('refresh'),schedule:{at:new Date(list[list.length-1].time.getTime()+60000),allowWhileIdle:true}});return out}
 async function scheduleNative(){const LN=window.Capacitor?.Plugins?.LocalNotifications;if(!LN||nativeBusy)return;nativeBusy=true;try{const list=nativePlan(),sig=JSON.stringify([state.lang,list.map(e=>e.id+'@'+e.time.getTime())]);let perm=await LN.checkPermissions();if(perm.display==='prompt'&&list.length)perm=await LN.requestPermissions();nativePermitted=perm.display==='granted';if(nativePermitted&&window.Capacitor?.getPlatform?.()==='android'&&typeof LN.checkExactNotificationSetting==='function'){try{const ex=await LN.checkExactNotificationSetting();const was=nativeExact;nativeExact=ex?.exact_alarm!=='denied';if(was!==nativeExact)nativeSig=''}catch{nativeExact=true}}else nativeExact=true;if(sig===nativeSig&&nativePermitted)return;const pending=await LN.getPending();if(pending.notifications?.length)await LN.cancel({notifications:pending.notifications.map(n=>({id:n.id}))});nativeSig='';if(nativePermitted&&list.length){await LN.schedule({notifications:nativeNotifications(list)});nativeSig=sig}}catch(e){nativeSig=''}finally{nativeBusy=false;try{paint()}catch{}}}
 async function openExactSetting(){const LN=window.Capacitor?.Plugins?.LocalNotifications;try{await LN?.changeExactNotificationSetting?.()}catch{}}
+function nativeOpenLink(e){const a=e.target?.closest?.('a[href]');if(!a)return;const href=a.getAttribute('href')||'';if(!/^https:\/\/islamqa\.info\//.test(href))return;const B=window.Capacitor?.Plugins?.Browser;if(!ML_NATIVE||!B?.open)return;e.preventDefault();Promise.resolve(B.open({url:href,toolbarColor:'#194c3e',presentationStyle:'popover'})).catch(()=>{window.open(href,'_blank')})}
+if(ML_NATIVE&&typeof document.addEventListener==='function')document.addEventListener('click',nativeOpenLink,true);
 function paintExact(show){let b=document.getElementById('exactAlarmButton');const s=document.getElementById('alertStatus');if(!s)return;if(!b){b=document.createElement('button');b.id='exactAlarmButton';b.type='button';b.className='secondary-button';b.style.marginTop='8px';b.onclick=openExactSetting;s.after(b)}b.textContent=nw('exactBtn');b.hidden=!show}
 `;
 swap("function viewData(){", NATIVE + "function viewData(){");
