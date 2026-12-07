@@ -79,4 +79,24 @@ await test('iOS never checks exact alarms', async () => {
 await test('exact-alarm text in all three languages', () => {
   for (const w of ['Allow exact alarms', 'துல்லியமான அலாரங்களை', 'නිවැරදි එලාම්']) assert.ok(html.includes(w), w);
 });
+await test('Ask a Scholar: islamqa.info links open in the in-app browser; other links and no plugin left alone', async () => {
+  const opened = []; let handler = null;
+  const run = (plugins, native = true) => {
+    handler = null;
+    const window = { Capacitor: { isNativePlatform: () => native, getPlatform: () => 'android', Plugins: plugins }, open: (u) => opened.push('window:' + u) };
+    const ctx = vm.createContext({ window, localStorage: { getItem: () => null, setItem() {} }, Intl, Date, Math, console, Promise, document: { getElementById: () => null, addEventListener: (type, fn, capture) => { if (type === 'click' && capture) handler = fn; } } });
+    vm.runInContext(js, ctx); return handler;
+  };
+  const click = (href) => { let prevented = false; const a = { getAttribute: k => k === 'href' ? href : null }; handler({ target: { closest: s => s === 'a[href]' ? a : null }, preventDefault: () => { prevented = true; } }); return prevented; };
+  const Browser = { open: async (o) => { opened.push(o); } };
+  assert.ok(run({ Browser, LocalNotifications: {} }), 'listener installed in the app');
+  assert.equal(click('https://islamqa.info/en/answers/36889'), true);
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(JSON.parse(JSON.stringify(opened[0])), { url: 'https://islamqa.info/en/answers/36889', toolbarColor: '#194c3e', presentationStyle: 'popover' });
+  assert.equal(click('https://www.openstreetmap.org/node/1'), false, 'other sites unchanged');
+  run({ LocalNotifications: {} }); assert.equal(click('https://islamqa.info/en/ask'), false, 'no plugin: normal link');
+  assert.equal(run({ Browser }, false), null, 'web build: no listener');
+  const failing = { open: async () => { throw Error('x'); } }; run({ Browser: failing }); click('https://islamqa.info/en/ask');
+  await new Promise(r => setTimeout(r, 0)); assert.ok(opened.includes('window:https://islamqa.info/en/ask'), 'falls back to the system browser');
+});
 console.log('TOTAL PASSED ' + n);

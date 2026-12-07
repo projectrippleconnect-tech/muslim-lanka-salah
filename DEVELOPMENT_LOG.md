@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · `claude/in-app-browser`: IslamQA answers open in an in-app browser (phone app only)
+
+- **Owner request:** answers should open inside the app, not in the system browser.
+- **Change:** `mobile/package.json` adds `@capacitor/browser` (^7). `mobile/scripts/build-www.mjs` adds `nativeOpenLink` to the phone build: a click on an `https://islamqa.info/` link calls `Capacitor.Plugins.Browser.open` (Chrome Custom Tabs / Safari View Controller, toolbar #194c3e). Other links, the web build and a missing plugin keep the normal link; if opening fails, it falls back to the system browser. No web release, so no version number.
+- **Tests:** `mobile/scripts/test-www.mjs` 12 (new: opens islamqa.info in the plugin, leaves other sites alone, no listener on the web, no plugin = normal link, fallback). The plugin could not be installed here (no package network); the Android CI build installs it, runs `cap sync` and compiles the APK.
+
 ## 2026-12-07 · Claude · `claude/masjid-facilities`: v40 masjid facility icons with community suggestions
 
 - **Owner request (screenshot of ChatGPT's "Option B" icons):** show facility icons under each masjid (ladies' prayer area, parking, wheelchair access, ladies' washroom); the community can suggest which facilities a masjid has.
@@ -14,10 +20,10 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
   - Owner review in the Supabase Table Editor: set a suggestion's status to approved/rejected; approval publishes it. Guide: `docs/MASJID-FACILITIES.md`.
   - Ladies' washroom icon: woman figure + WC instead of hijab + WC, so it isn't confused with the ladies' prayer icon at 21 px.
   - Server: `GET ?api=facilities` (anon read, 2-minute cache), `POST ?api=facility-suggest` (validated, service role RPC). Mobile build reads both from the production API.
-  - Migration `20261207200000_masjid_facilities.sql` (additive: 2 tables, 1 view, 1 function, 2 triggers). **Not applied** (needs owner approval).
+  - Migration `20261207153102_masjid_facilities.sql` (additive: 2 tables, 1 view, 1 function, 2 triggers). **Not applied** (needs owner approval).
 - `test-v32/33/36.mjs` "server unchanged" checks now compare against `release/index-v39.ts`, since v40 adds server routes.
 - **Tests:** `test-v40.mjs` 16; `test-browser-v40.py` 25 (icons, detail sheet, suggest flow, nothing sent without an answer, no location, TA/SI, 320/360/412 px, no JS errors); DB `masjid_facilities.test.sql` 28 plus the existing 28 + 39; all 34 unit suites; browser v39, v34, v29 against v40; mobile build 11.
-- **Rebuilt as v40 (2026-12-07, owner request):** first built as v37; re-applied on top of v39 (#44) after v37 (Ask a Scholar) went live. `build.py --release 40`, rollback `release/index-v39.ts`. Migration renamed to `20261207200000_masjid_facilities.sql` so it sorts after the applied Ask a Scholar migrations (still not applied). Server: the facilities routes sit next to the `?api=qa` routes. `11-masjid-facilities.js` keeps its name and its place after `06-nearby.js`.
+- **Rebuilt as v40 (2026-12-07, owner request):** first built as v37; re-applied on top of v39 (#44) after v37 (Ask a Scholar) went live. `build.py --release 40`, rollback `release/index-v39.ts`. Migration renamed to `20261207153102_masjid_facilities.sql` so it sorts after the applied Ask a Scholar migrations (still not applied). Server: the facilities routes sit next to the `?api=qa` routes. `11-masjid-facilities.js` keeps its name and its place after `06-nearby.js`.
 
 ## 2026-12-07 · Claude · `claude/fajr-tab-next-to-today`: v39 Rijal Al-Fajr tab next to Today
 
@@ -36,7 +42,6 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - **Change:** `openLanguage` in `app/src/js/00-core.js` now shows a radio group of three buttons (English / தமிழ் / සිංහල, with "EN", "Tamil · TA" and "Sinhala · SI" under them). A tap saves, repaints and closes, just as the Save button did. New `.lang-*` rules go at the end of `app/src/styles.css`. Nothing else in the page or server changed. This is the first release made with `tools/build/build.py --release 37`.
 - **Tests:** new `test-v38.mjs` 6 (server identical to v37 apart from the page; no dropdown or Save; three options in their own scripts; only `openLanguage` and its styles changed; header EN/TA/SI kept) and `test-browser-v38.py` 18 (one tap applies Sinhala, English and Tamil; current option marked; remembered after reload; X changes nothing; Enter works; More > Language uses the same list; all visible at 320x568; no errors). The v36, v34 and v29 browser suites also run against v37. Fixes to older tests: `test-v36.mjs` reads `release/index-v36.ts` once it exists, like `test-v35`, and `test-browser-v29.py` taps the new option when there's no dropdown. All unit and browser suites pass. Nothing deployed.
 - **Rebuilt as v38 (2026-12-07, owner request):** v37 went live with Ask a Scholar (#46), so this change was re-applied on the new main and built with `build.py --release 38` (rollback `release/index-v37.ts`). The `.lang-*` rules still go at the very end of `styles.css`, after the Ask a Scholar rules. `test-browser-qa.py` now picks a language with one tap too.
-
 ## 2026-12-07 · Claude · `claude/ask-a-scholar`: v37 Ask a Scholar (IslamQA index)
 
 - **Owner request:** an "Ask a Scholar" Q&A section built from islamqa.info: questions by category, searchable, answers opening on IslamQA, new questions sent to IslamQA. Owner chose the links-only version (IslamQA is "All Rights Reserved"; a permission email was drafted separately) and placed it in Discover.

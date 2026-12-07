@@ -4,7 +4,11 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v40 (not yet live): masjid facilities.** Needs the database migration `20261207200000_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
+**Phone app (not released): IslamQA answers open inside the app.** No web or database change.
+
+- In the Android and iOS app, tapping a question in Ask a Scholar opens the IslamQA answer in an in-app browser instead of leaving the app. Close it to return to the list.
+
+**v40 (not yet live): masjid facilities.** Needs the database migration `20261207153102_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
 
 - **Facility icons under each masjid:** ladies' prayer area, vehicle parking, wheelchair access and ladies' washroom. Tap an icon to see what it means and when it was approved. Icons appear only after review; no icon means not confirmed yet.
 - **Suggest facilities:** tap it on any masjid and answer Yes, No or Not sure. No name, account or location is sent. Suggestions show after they are checked.
@@ -18,7 +22,6 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 - The language sheet (the EN / TA / SI button, or More > Language) now shows three large buttons: **English**, **தமிழ்** and **සිංහල**, each with its English name and code. Tapping one switches the app straight away and closes the sheet. There's no dropdown and no "Save language" button any more.
 
 **v37 (live 7 Dec 2026): Ask a Scholar.** Production `muslim-lanka-web` function version 37 (workflow run 47784956019). Database: `qa_*` tables and functions; sync function `muslim-lanka-qa-sync` (weekly). Rollback: `release/index-v36.ts`.
-
 - **Ask a Scholar** in Discover: browse IslamQA's English topics, search by words or by question number, and save questions on your phone. Every answer opens on islamqa.info, and "Ask on IslamQA" sends new questions to their scholars. The question list is refreshed from islamqa.info about once a week; no answer text is copied.
 
 **v36 (live 6 Dec 2026): distance slider in Nearby.** Production `muslim-lanka-web` function version 36 (workflow run 47681930788). No database change. Rollback: `release/index-v35.ts`.

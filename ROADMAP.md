@@ -77,8 +77,8 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Ask a Scholar (IslamQA; plan: `docs/QA-SYNC.md`)
 
-- 🟨 v37 links-only IslamQA index in Discover (`claude/ask-a-scholar`). ⛔ Owner: approve the migration, the sync function (then dry run) and the release
-- ⬜ In-app browser in the mobile shell (`@capacitor/browser`) so answers open inside the app
+- ✅ v37 links-only IslamQA index in Discover (live 7 Dec 2026; weekly sync)
+- 🟨 In-app browser in the mobile shell (`@capacitor/browser`) so answers open inside the app (`claude/in-app-browser`)
 - ⬜ If IslamQA gives written permission: show full answers offline
 - ⬜ Optional: Tamil index from IslamQA's Tamil answers; friendlier category names via `display_name`
 

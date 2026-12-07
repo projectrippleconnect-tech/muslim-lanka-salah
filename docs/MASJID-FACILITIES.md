@@ -29,7 +29,7 @@ The mosque is identified by its OpenStreetMap key, for example `way/123456`, plu
 
 ## Technical summary
 
-- Migration `supabase/migrations/20261207200000_masjid_facilities.sql` (additive only). Tests: `supabase/tests/masjid_facilities.test.sql` (28), run by `scripts/db-test.sh`.
+- Migration `supabase/migrations/20261207153102_masjid_facilities.sql` (additive only). Tests: `supabase/tests/masjid_facilities.test.sql` (28), run by `scripts/db-test.sh`.
 - Server (`server/index.template.ts`): `GET ?api=facilities` reads approved rows with the anon key (cached 2 minutes); `POST ?api=facility-suggest` validates the mosque against the bundled snapshot and calls `masjid_facility_suggest` with the service role. Before the migration is applied, the first returns 503 and the app shows no icons.
 - App: `app/src/js/11-masjid-facilities.js`; the row is added in `renderNearby()` in `06-nearby.js`. Facilities are cached on the phone (`ml.facilities.v1`).
 - Adding a facility later means changing the check constraints in a new migration, `FACILITY_IDS` in the server and `MASJID_FACILITIES` in the app.

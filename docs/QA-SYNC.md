@@ -56,7 +56,7 @@ The first live sync (saved 2026-12-07 12:30 Colombo time) found **11 top topics,
 - `?api=qa`: topics only (`qa_topics_public`, a few KB), cached on the phone for 12 hours (`ml.qa.v2`)
 - `?api=qa&cat=<n>`: one topic's **own** questions, when it is opened (the server reads `qa_branch_public` and keeps only that topic's questions, at most a few hundred); its sub-topics show as tiles to open next, so a big branch like Fiqh (9,736 questions) is never downloaded at once. The last 12 opened stay on the phone for 12 hours
 - `?api=qa&q=<words or #number>`: search on the server (`qa_search_public`, up to 60 titles that contain every word); offline, the app searches the topics already on the phone
-- saved questions keep their title on the phone, so the Saved list works offline Answers open in a new tab or the system browser. The page's security policy doesn't allow embedding other sites, and the mobile shell has no in-app browser plugin yet: `@capacitor/browser` would give Chrome Custom Tabs and Safari View Controller.
+- saved questions keep their title on the phone, so the Saved list works offline On the web, answers open in a new tab (the page's security policy doesn't allow embedding other sites). In the Android and iOS app, islamqa.info links open in an in-app browser (`@capacitor/browser`: Chrome Custom Tabs on Android, Safari View Controller on iOS) with a green toolbar, so the user stays in the app; `mobile/scripts/build-www.mjs` adds this to the phone build only.
 
 Category names are IslamQA's English names. The interface is translated into Tamil and Sinhala; the question titles stay in English. IslamQA also publishes Tamil answers (`/sitemaps/ta/answers/…`), which could become a Tamil index later.
 
