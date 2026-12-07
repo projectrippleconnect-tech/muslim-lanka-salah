@@ -1,7 +1,7 @@
 // v36: Nearby radius is a slider (1-50 km) instead of 5/10/25/50 buttons. Static checks plus the list logic.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
-const html = fs.readFileSync('app/snapshots/live-v36.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v36.mjs', 'utf8'), ts = fs.readFileSync('release/index.ts', 'utf8');
+const html = fs.readFileSync('app/snapshots/live-v36.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v36.mjs', 'utf8'), ts = fs.readFileSync(fs.existsSync('release/index-v36.ts') ? 'release/index-v36.ts' : 'release/index.ts', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
 const T = Object.fromEntries(['en', 'ta', 'si'].map(l => [l, JSON.parse(mjs.match(new RegExp('Object\\.assign\\(UI\\.' + l + ',(\\{"mosqueWithinR".*?"\\})\\);'))[1])]));
 

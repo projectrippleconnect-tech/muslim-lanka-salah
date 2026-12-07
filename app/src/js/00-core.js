@@ -79,7 +79,7 @@ function activeEntry(date=localDateKey()){const e=userEntry(date);if(e)return e;
 function viewData(){const today=localDateKey(),e=activeEntry(today);return e?{date:today,times:e.times,valid:true}:{date:today,times:Object.fromEntries(ALL_ROWS.map(p=>[p,null])),valid:false};}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),3200);}
 function dateLabel(key){const [year,month,day]=key.split('-').map(Number);const loc=state.lang==='ta'?'ta-LK':state.lang==='si'?'si-LK':'en-LK';return new Intl.DateTimeFormat(loc,{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'}).format(new Date(Date.UTC(year,month-1,day,12)));}
-function paint(){paintNew();hacPaint();fjPaint();}
+function paint(){paintNew();hacPaint();fjPaint();if(typeof qaPaint==='function')qaPaint();}
 function openSheet(title,body){if(qiblaCleanup)qiblaCleanup();$('sheetTitle').textContent=title;$('sheetBody').replaceChildren();$('sheetBody').append(body);$('overlay').hidden=false;$('closeSheet').focus();}
 function closeSheet(){if(qiblaCleanup)qiblaCleanup();$('overlay').hidden=true;}
 function fragment(html){const wrapper=document.createElement('div');wrapper.innerHTML=html;return wrapper;}

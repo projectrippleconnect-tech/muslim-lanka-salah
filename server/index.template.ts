@@ -100,6 +100,13 @@ async function hacDirectory(){if(hacMemo&&Date.now()-hacMemo.t<600000)return hac
  if(!r.ok)throw Error("hac directory "+r.status);
  const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.brands))throw Error("Invalid hac directory");
  hacMemo={t:Date.now(),d};return d;}
+const qaMemo=new Map();
+async function qaRpc(fn,args,key,ttl,shape=d=>d){const hit=qaMemo.get(key);if(hit&&Date.now()-hit.t<ttl)return hit.d;
+ const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!anon)throw Error("Missing public gateway");
+ const r=await fetch(new URL("/rest/v1/rpc/"+fn,base),{method:"POST",headers:{apikey:anon,authorization:"Bearer "+anon,"content-type":"application/json",accept:"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error(fn+" "+r.status);
+ let d=await r.json();if(!d||typeof d!=="object"||d.format!==2)throw Error("Invalid "+fn);d=shape(d);
+ if(qaMemo.size>400)qaMemo.delete(qaMemo.keys().next().value);qaMemo.set(key,{t:Date.now(),d});return d;}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
@@ -131,6 +138,16 @@ Deno.serve(async req=>{
   let d=null;try{d=await hacDirectory();}catch{d=hacMemo?.d||null;}
   if(!d)return send({available:false,error:"HAC directory not available yet"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
+ }
+ if(u.searchParams.get("api")==="qa"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only index"},405);
+  const cat=u.searchParams.get("cat"),q=u.searchParams.get("q");let job,age=3600;
+  if(cat!==null){if(!/^[1-9][0-9]{0,8}$/.test(cat))return send({error:"Bad topic"},400);const id=Number(cat);job=()=>qaRpc("qa_branch_public",{p_cat:id},"c"+cat,3600000,d=>({format:2,category:id,questions:(Array.isArray(d.questions)?d.questions:[]).filter(q=>Array.isArray(q)&&Array.isArray(q[2])&&q[2].includes(id))}));}
+  else if(q!==null){const t=q.trim().slice(0,100);if(!t)return send({error:"Empty search"},400);age=600;job=()=>qaRpc("qa_search_public",{p_q:t},"q"+t.toLowerCase(),600000);}
+  else job=async()=>{const d=await qaRpc("qa_topics_public",{},"topics",3600000);if(!Array.isArray(d.categories)||!d.categories.length)throw Error("Empty qa index");return d;};
+  let d=null;try{d=await job();}catch{d=null;}
+  if(!d)return send({available:false,error:"Question index not available yet"},503);
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age="+age+",stale-while-revalidate=86400"}});
  }
  if(u.searchParams.get("api")==="settings"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only settings"},405);

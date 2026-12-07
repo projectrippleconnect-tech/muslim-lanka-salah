@@ -1,0 +1,41 @@
+name: Deploy IslamQA index sync function
+
+# Deploys supabase/functions/muslim-lanka-qa-sync (the weekly IslamQA topic index, Ask a Scholar).
+# Trigger: push the commit to the branch claude/deploy-qa-sync, or run by hand. Only this one function.
+on:
+  push:
+    branches: ['claude/deploy-qa-sync']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FUNCTION: muslim-lanka-qa-sync
+      PROJECT: tkcgbjttebqqgwdmzzhm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test before deploying
+        run: |
+          test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          node scripts/qa-sync/build-edge.mjs --check
+          node tests/unit/test-qa-sync.mjs
+          echo "index.ts sha256: $(sha256sum supabase/functions/$FUNCTION/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          mkdir -p "deploy/supabase/functions/$FUNCTION"
+          cp "supabase/functions/$FUNCTION/index.ts" "deploy/supabase/functions/$FUNCTION/index.ts"
+          cd deploy
+          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api --yes
+          echo "Deployed $FUNCTION" >> "$GITHUB_STEP_SUMMARY"

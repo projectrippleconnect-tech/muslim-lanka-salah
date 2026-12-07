@@ -1,7 +1,7 @@
 // v33: Rijal Al-Fajr milestone line names "First Fajr" before anything is recorded. Static checks + the rule itself.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
-const html = fs.readFileSync('app/snapshots/live-v33.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v33.mjs', 'utf8'), ts = fs.readFileSync('release/index.ts', 'utf8');
+const html = fs.readFileSync('app/snapshots/live-v33.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v33.mjs', 'utf8'), ts = fs.readFileSync(fs.existsSync('release/index-v33.ts') ? 'release/index-v33.ts' : 'release/index.ts', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
 
 test('server byte-identical to v32 apart from the page', () => assert.equal(strip(ts), strip(fs.readFileSync('release/index-v32.ts', 'utf8'))));

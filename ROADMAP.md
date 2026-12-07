@@ -75,6 +75,13 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ Later, if wanted: encrypted backups; biometric lock in the Android app; iOS backup exclusion once there is an iOS build; native-speaker check of the new Tamil/Sinhala text
 - 💤 Shelved: masjid platform (My Masjid draft on `claude/my-masjid-phase2`, never applied or deployed), masjid-confirmed attendance, rewards
 
+## Ask a Scholar (IslamQA; plan: `docs/QA-SYNC.md`)
+
+- 🟨 v37 links-only IslamQA index in Discover (`claude/ask-a-scholar`). ⛔ Owner: approve the migration, the sync function (then dry run) and the release
+- ⬜ In-app browser in the mobile shell (`@capacitor/browser`) so answers open inside the app
+- ⬜ If IslamQA gives written permission: show full answers offline
+- ⬜ Optional: Tamil index from IslamQA's Tamil answers; friendlier category names via `display_name`
+
 ## Waiting on the owner or outside parties
 
 - ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app
