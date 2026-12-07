@@ -8,7 +8,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 - In the Android and iOS app, tapping a question in Ask a Scholar opens the IslamQA answer in an in-app browser instead of leaving the app. Close it to return to the list.
 
-**v40 (not yet live): masjid facilities.** Needs the database migration `20261207200000_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
+**v40 (not yet live): masjid facilities.** Needs the database migration `20261207153102_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
 
 - **Facility icons under each masjid:** ladies' prayer area, vehicle parking, wheelchair access and ladies' washroom. Tap an icon to see what it means and when it was approved. Icons appear only after review; no icon means not confirmed yet.
 - **Suggest facilities:** tap it on any masjid and answer Yes, No or Not sure. No name, account or location is sent. Suggestions show after they are checked.

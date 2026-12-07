@@ -35,7 +35,7 @@ qtotal=$(echo "$qa" | grep -c '|' || true); qfails=$(echo "$qa" | grep -c '|FAIL
 echo "QA TOTAL $((qtotal-qfails))/$qtotal"
 [ "$qtotal" -ge 44 ] && [ "$qfails" -eq 0 ]
 # v40: masjid facilities and community suggestions
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207200000_masjid_facilities.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207153102_masjid_facilities.sql
 fac=$(psql -d ml_test -At -F'|' -f supabase/tests/masjid_facilities.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$fac"
 ftotal=$(echo "$fac" | grep -c '|' || true); ffails=$(echo "$fac" | grep -c '|FAIL$' || true)

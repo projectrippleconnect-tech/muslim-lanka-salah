@@ -20,10 +20,10 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
   - Owner review in the Supabase Table Editor: set a suggestion's status to approved/rejected; approval publishes it. Guide: `docs/MASJID-FACILITIES.md`.
   - Ladies' washroom icon: woman figure + WC instead of hijab + WC, so it isn't confused with the ladies' prayer icon at 21 px.
   - Server: `GET ?api=facilities` (anon read, 2-minute cache), `POST ?api=facility-suggest` (validated, service role RPC). Mobile build reads both from the production API.
-  - Migration `20261207200000_masjid_facilities.sql` (additive: 2 tables, 1 view, 1 function, 2 triggers). **Not applied** (needs owner approval).
+  - Migration `20261207153102_masjid_facilities.sql` (additive: 2 tables, 1 view, 1 function, 2 triggers). **Not applied** (needs owner approval).
 - `test-v32/33/36.mjs` "server unchanged" checks now compare against `release/index-v39.ts`, since v40 adds server routes.
 - **Tests:** `test-v40.mjs` 16; `test-browser-v40.py` 25 (icons, detail sheet, suggest flow, nothing sent without an answer, no location, TA/SI, 320/360/412 px, no JS errors); DB `masjid_facilities.test.sql` 28 plus the existing 28 + 39; all 34 unit suites; browser v39, v34, v29 against v40; mobile build 11.
-- **Rebuilt as v40 (2026-12-07, owner request):** first built as v37; re-applied on top of v39 (#44) after v37 (Ask a Scholar) went live. `build.py --release 40`, rollback `release/index-v39.ts`. Migration renamed to `20261207200000_masjid_facilities.sql` so it sorts after the applied Ask a Scholar migrations (still not applied). Server: the facilities routes sit next to the `?api=qa` routes. `11-masjid-facilities.js` keeps its name and its place after `06-nearby.js`.
+- **Rebuilt as v40 (2026-12-07, owner request):** first built as v37; re-applied on top of v39 (#44) after v37 (Ask a Scholar) went live. `build.py --release 40`, rollback `release/index-v39.ts`. Migration renamed to `20261207153102_masjid_facilities.sql` so it sorts after the applied Ask a Scholar migrations (still not applied). Server: the facilities routes sit next to the `?api=qa` routes. `11-masjid-facilities.js` keeps its name and its place after `06-nearby.js`.
 
 ## 2026-12-07 · Claude · `claude/fajr-tab-next-to-today`: v39 Rijal Al-Fajr tab next to Today
 
