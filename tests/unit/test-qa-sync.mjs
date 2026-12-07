@@ -83,6 +83,16 @@ await test('a failing page is retried, then the run is incomplete and refused if
   const snap = assemble(store.rows);
   assert.equal(snap.complete, false); assert.match(snap.refused, /too many failed pages/);
 });
+await test('live layout (dry run 2026-12-07): "Answers : N" after names, slugs in category and page links', async () => {
+  const html = '<a href="/en/categories/topics/19/shirk-and-its-different-forms">Shirk and its different forms <span>Answers : </span><span>54</span></a>'
+    + '<a href="/en/categories/topics/20">intercession Answers :</a><a href="/en/categories/topics/21/x">Alliance (12)</a>'
+    + '<a href="/en/categories/topics/3/basic-tenets-of-faith?page=2">2</a><a href="https://islamqa.info/en/categories/topics/3/basic-tenets-of-faith?page=14">14</a>'
+    + '<a href="/en/answers/12/ruling-on-zodiac">Ruling on zodiac signs</a>';
+  const p = parseTopicPage(html, 3);
+  assert.deepEqual(p.cats, [[19, 'Shirk and its different forms'], [20, 'intercession'], [21, 'Alliance']]);
+  assert.equal(p.lastPage, 14);
+  assert.deepEqual(p.answers, [[12, 'Ruling on zodiac signs']]);
+});
 await test('topicPath', async () => { assert.equal(topicPath(0, 0), '/en/categories/topics'); assert.equal(topicPath(3, 1), '/en/categories/topics/3'); assert.equal(topicPath(3, 2), '/en/categories/topics/3?page=2'); });
 
 // ---- the generated Supabase function in a fake Deno with a fake Supabase REST API ----

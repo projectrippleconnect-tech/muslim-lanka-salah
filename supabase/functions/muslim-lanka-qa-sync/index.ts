@@ -59,12 +59,13 @@ function parseTopicPage(html, selfId = 0) {
         const old = answers.get(id);
         if (!old || title.length > old.length) answers.set(id, title);
       }
-    } else if ((x = /^\/en\/categories\/topics\/([0-9]{1,9})(\?[^#]*)?(?:[/#]|$)/.exec(path))) {
+    } else if ((x = /^\/en\/categories\/topics\/([0-9]{1,9})(?:\/[^?#]*)?(\?[^#]*)?(?:#|$)/.exec(path))) {
       const id = Number(x[1]), q = x[2] || '';
       const page = /[?&]page=([0-9]{1,4})(?:&|$)/.exec(q);
       if (page && id === selfId) { lastPage = Math.max(lastPage, Number(page[1])); continue; }
       if (page || id === selfId || id <= 0) continue;
-      const name = textOf(m[2]).replace(/\s*\(?\d+\s*(answers?|questions?)?\)?\s*$/i, '').slice(0, 200);
+      // Live site (2026-12-07): "Tawhid (Divine Unity) Answers : 54"; older layouts: "Name (54)".
+      const name = textOf(m[2]).replace(/\s*(answers?|questions?)\s*:?\s*[\d,]*\s*$/i, '').replace(/\s*\(\s*[\d,]+\s*\)\s*$/, '').replace(/\s+[\d,]+$/, '').trim().slice(0, 200);
       if (name.length >= 2 && !cats.has(id)) cats.set(id, name);
       else if (name.length >= 2 && name.length > cats.get(id).length) cats.set(id, name);
     }
