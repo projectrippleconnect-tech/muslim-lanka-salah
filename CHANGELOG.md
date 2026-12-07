@@ -4,6 +4,10 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v39 (not merged): Rijal Al-Fajr tab next to Today.** No database change. Rollback: `release/index-v38.ts`.
+
+- The Rijal Al-Fajr tab now sits second in the bottom bar, right after Today, and is labelled with its full name in English, Tamil and Sinhala.
+
 **v38 (not merged): language changes with one tap.** No database change. Rollback: `release/index-v37.ts`.
 
 - The language sheet (the EN / TA / SI button, or More > Language) now shows three large buttons: **English**, **தமிழ்** and **සිංහල**, each with its English name and code. Tapping one switches the app straight away and closes the sheet. There's no dropdown and no "Save language" button any more.
