@@ -26,7 +26,7 @@ htotal=$(echo "$hac" | grep -c '|' || true); hfails=$(echo "$hac" | grep -c '|FA
 echo "HAC TOTAL $((htotal-hfails))/$htotal"
 [ "$htotal" -ge 39 ] && [ "$hfails" -eq 0 ]
 # v37: Ask a Scholar (IslamQA index)
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207010000_qa_index.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207020910_qa_index.sql
 qa=$(psql -d ml_test -At -f supabase/tests/qa_index.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$qa"
 qtotal=$(echo "$qa" | grep -c '|' || true); qfails=$(echo "$qa" | grep -c '|FAIL$' || true)

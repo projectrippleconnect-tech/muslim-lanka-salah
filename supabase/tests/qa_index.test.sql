@@ -1,4 +1,4 @@
--- Tests for 20261207010000_qa_index.sql. Prints "name|PASS" or "name|FAIL" lines.
+-- Tests for 20261207020910_qa_index.sql. Prints "name|PASS" or "name|FAIL" lines.
 \set ON_ERROR_STOP 0
 create table if not exists public.qa_results(id serial, name text, ok boolean);
 grant all on public.qa_results, public.qa_results_id_seq to public;
