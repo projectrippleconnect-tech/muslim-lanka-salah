@@ -8,7 +8,7 @@ const handler = `
 // ---- Supabase Edge Function wrapper (Ask a Scholar, v37) ----
 // pg_cron calls this every 5 minutes in a nightly window (migration ..._qa_sync_schedule.sql). Each call takes a
 // lock, fetches up to 35 islamqa.info topic pages (2 s apart) and saves them in qa_sync_stage; the call that
-// finishes the walk sends one snapshot to qa_ingest. A new run starts only when the last complete accepted run is
+// finishes the walk sends one snapshot to qa_ingest. A new run starts only when the last accepted run is
 // more than 6 days old, so extra calls are harmless. ?dry=1&wait=1 reads two pages and returns what was parsed,
 // without writing anything. The service key comes from Supabase itself.
 const BUDGET = 35, DELAY = 2000, EVERY_DAYS = 6;
@@ -48,7 +48,7 @@ async function batch(url, key, dry) {
     if (dry) return { status: 'dry run', parsed: await dryRun({ delay: DELAY }) };
     let runKey = await store.currentRun();
     if (!runKey) {
-      const last = await call('/rest/v1/qa_sync_runs?select=received_at&accepted=eq.true&complete=eq.true&order=received_at.desc&limit=1');
+      const last = await call('/rest/v1/qa_sync_runs?select=received_at&accepted=eq.true&order=received_at.desc&limit=1');
       const t = Date.parse(last?.[0]?.received_at || '');
       if (Number.isFinite(t) && Date.now() - t < EVERY_DAYS * 86400000) return { status: 'skipped', reason: 'index synced within the last ' + EVERY_DAYS + ' days' };
       runKey = new Date().toISOString();
@@ -56,9 +56,11 @@ async function batch(url, key, dry) {
     const res = await runBatch({ store, runKey, budget: BUDGET, delay: DELAY });
     if (!res.done) return { status: 'in progress', fetched: res.fetched, failed: res.failed, pending: res.pending };
     const snapshot = assemble(res.rows);
-    await store.clear();
-    if (snapshot.refused) return { status: 'refused', reason: snapshot.refused, pages: snapshot.pages };
+    if (snapshot.refused) { await store.clear(); return { status: 'refused', reason: snapshot.refused, pages: snapshot.pages }; }
     const sent = await ingestSnapshot({ url, key, snapshot });
+    // Keep the fetched pages if the database could not be reached or errored, so the next call retries the save
+    // without reading islamqa.info again; clear them once the database has answered (accepted or refused).
+    if (sent.result) await store.clear();
     return { status: sent.ok ? 'synced' : 'refused', complete: snapshot.complete, categories: snapshot.categories.length, questions: snapshot.questions.length, result: sent.result ?? sent.error ?? null };
   } finally {
     try { await call('/rest/v1/rpc/qa_sync_unlock', { method: 'POST', body: '{}' }); } catch {}

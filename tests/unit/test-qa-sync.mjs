@@ -112,8 +112,8 @@ const file = 'supabase/functions/muslim-lanka-qa-sync/index.ts';
 const before = fs.readFileSync(file, 'utf8');
 execFileSync('node', ['scripts/qa-sync/build-edge.mjs']);
 const src = fs.readFileSync(file, 'utf8');
-function world({ history = [], locked = false } = {}) {
-  const s = site(); const db = { stage: [], locked, history: [...history], ingested: [] };
+function world({ history = [], locked = false, ingestFails = 0 } = {}) {
+  const s = site(); const db = { stage: [], locked, history: [...history], ingested: [], ingestFails };
   const json = (b, st = 200) => new Response(st === 204 ? null : b === null ? '' : JSON.stringify(b), { status: st });
   const fetchImpl = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -122,8 +122,8 @@ function world({ history = [], locked = false } = {}) {
     const p = u.pathname, q = u.searchParams;
     if (p === '/rest/v1/rpc/qa_sync_try_lock') { if (db.locked) return json(false); db.locked = true; return json(true); }
     if (p === '/rest/v1/rpc/qa_sync_unlock') { db.locked = false; return json(null); }
-    if (p === '/rest/v1/rpc/qa_ingest') { const snap = JSON.parse(init.body).p_snapshot; db.ingested.push(snap); db.history.push({ received_at: new Date().toISOString(), accepted: true, complete: snap.complete }); return json({ accepted: true }); }
-    if (p === '/rest/v1/qa_sync_runs') return json(db.history.filter(h => h.accepted && h.complete).slice(-1));
+    if (p === '/rest/v1/rpc/qa_ingest') { if (db.ingestFails > 0) { db.ingestFails--; return json({ code: '21000', message: 'UPDATE requires a WHERE clause' }, 400); } const snap = JSON.parse(init.body).p_snapshot; db.ingested.push(snap); db.history.push({ received_at: new Date().toISOString(), accepted: true, complete: snap.complete }); return json({ accepted: true }); }
+    if (p === '/rest/v1/qa_sync_runs') return json(db.history.filter(h => h.accepted).slice(-1));
     if (p === '/rest/v1/qa_sync_stage') {
       const m = init.method || 'GET';
       if (m === 'GET' && q.get('select') === 'run_key') return json(db.stage.slice(0, 1).map(r => ({ run_key: r.run_key })));
@@ -147,6 +147,17 @@ await test('function: repeated calls finish the walk, send one complete snapshot
   assert.equal(w.db.ingested.length, 1); assert.deepEqual(Object.keys(w.db.ingested[0]).sort(), ['categories', 'complete', 'format', 'questions']);
   assert.equal(w.db.stage.length, 0); assert.equal(w.db.locked, false);
   const hits = w.hits.length; assert.equal((await w.call()).body.status, 'skipped'); assert.equal(w.hits.length, hits);
+});
+await test('function: a failed save keeps the fetched pages; the next call saves without reading the site again', async () => {
+  const w = world({ ingestFails: 1 }); let r, k = 0;
+  do { r = await w.call(); k++; } while (r.body.status === 'in progress' && k < 10);
+  assert.equal(r.body.status, 'refused'); assert.ok(w.db.stage.length > 0, 'pages kept');
+  const hits = w.hits.length; r = await w.call();
+  assert.equal(r.body.status, 'synced'); assert.equal(w.hits.length, hits, 'no new page reads'); assert.equal(w.db.stage.length, 0);
+});
+await test('qa migrations: the live qa_ingest has a WHERE on every UPDATE (Supabase blocks UPDATE without one)', async () => {
+  const fix = fs.readFileSync('supabase/migrations/' + fs.readdirSync('supabase/migrations').filter(f => /_qa_ingest_where_fix\.sql$/.test(f))[0], 'utf8');
+  for (const m of fix.matchAll(/\bupdate\s+public\.[\s\S]*?;/gi)) assert.match(m[0], /\bwhere\b/i, m[0].slice(0, 80));
 });
 await test('function: dry run reads three pages and writes nothing', async () => {
   const w = world(); const r = await w.call('&dry=1');
