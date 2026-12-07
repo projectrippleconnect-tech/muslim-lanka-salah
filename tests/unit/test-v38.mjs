@@ -1,7 +1,7 @@
 // v38: the language sheet applies the language on tap (no dropdown, no "Save language"). Static checks.
 import fs from 'node:fs'; import assert from 'node:assert/strict';
 let n = 0; const test = (name, fn) => { fn(); n++; console.log('PASS ' + name); };
-const html = fs.readFileSync('app/snapshots/live-v38.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v38.mjs', 'utf8'), ts = fs.readFileSync('release/index.ts', 'utf8');
+const html = fs.readFileSync('app/snapshots/live-v38.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v38.mjs', 'utf8'), ts = fs.readFileSync(fs.existsSync('release/index-v38.ts') ? 'release/index-v38.ts' : 'release/index.ts', 'utf8');
 const v37 = fs.readFileSync('app/snapshots/live-v37.mjs', 'utf8');
 const strip = s => s.replace(/const salahHtml=".*";\n/, '');
 

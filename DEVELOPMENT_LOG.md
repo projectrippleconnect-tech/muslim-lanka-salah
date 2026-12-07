@@ -4,6 +4,17 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · `claude/fajr-tab-next-to-today`: v39 Rijal Al-Fajr tab next to Today
+
+- **Owner request:** put Fajr next to Today in the bottom bar and call the tab "Rijal Al-Fajr", because it is trending.
+- **v39** (first release started with `build.py --release 37`; rollback `release/index-v38.ts`):
+  - Bottom bar order is now Today · Rijal Al-Fajr · Nearby · Discover. Same button, icon and `aria-label`; it is only moved.
+  - Tab label `fjNav` is the full name: "Rijal Al-Fajr" / "ரிஜாலுல் ஃபஜ்ர்" / "රිජාලුල් ෆජ්ර්". One CSS rule (`.nav-fajr`, 9.5px, may wrap to two lines) keeps it inside the button at 320px.
+  - The owner switch still hides the tab. No server, data or database change.
+- `test-v38.mjs` now checks against `release/index-v38.ts`; `test-browser-v29.py` accepts the new order. Deploy workflows run `test-v39.mjs`.
+- **Tests:** `test-v39.mjs` 6 (order; button only moved; labels EN/TA/SI; nothing else in the page changed; server identical to v38), `test-browser-v39.py` 16 (order, opens tracker, selection, labels fit at 320/360/412 in EN/TA/SI, no JS errors); v38, v34 and v29 browser suites re-run on the v39 snapshot. All unit (34) and browser (33) suites pass. Not deployed.
+- **Rebuilt as v39 (2026-12-07, owner request):** first built as v37; re-applied on top of v38 (language with one tap, #43) after v37 (Ask a Scholar) went live. `build.py --release 39`, rollback `release/index-v38.ts`. `test-v38.mjs` now reads its own rollback copy.
+
 ## 2026-12-07 · Claude · `claude/v37-language-tap`: v38 (first built as v37), language changes with one tap
 
 - **Owner request (with screenshots):** picking a language and then pressing "Save language" is one step too many. A tap on the language should change it straight away, with English, Tamil and Sinhala each shown in their own language.
