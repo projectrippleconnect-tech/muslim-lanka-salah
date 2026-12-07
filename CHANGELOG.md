@@ -4,7 +4,11 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v37 (not deployed): Ask a Scholar.** Needs the owner's approval for a database migration, a new sync function and the release. Rollback: `release/index-v36.ts`.
+**v38 (not merged): language changes with one tap.** No database change. Rollback: `release/index-v37.ts`.
+
+- The language sheet (the EN / TA / SI button, or More > Language) now shows three large buttons: **English**, **தமிழ்** and **සිංහල**, each with its English name and code. Tapping one switches the app straight away and closes the sheet. There's no dropdown and no "Save language" button any more.
+
+**v37 (live 7 Dec 2026): Ask a Scholar.** Production `muslim-lanka-web` function version 37 (workflow run 47784956019). Database: `qa_*` tables and functions; sync function `muslim-lanka-qa-sync` (weekly). Rollback: `release/index-v36.ts`.
 
 - **Ask a Scholar** in Discover: browse IslamQA's English topics, search by words or by question number, and save questions on your phone. Every answer opens on islamqa.info, and "Ask on IslamQA" sends new questions to their scholars. The question list is refreshed from islamqa.info about once a week; no answer text is copied.
 
