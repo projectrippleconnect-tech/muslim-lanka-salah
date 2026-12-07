@@ -163,7 +163,8 @@ with sync_playwright() as p:
     # ---- languages
     for lang in ['ta', 'si', 'en']:
         page.click('#languageButton'); page.wait_for_timeout(300)
-        page.select_option('#langSelect', lang); page.click('#saveLang'); page.wait_for_timeout(400)
+        (page.select_option('#langSelect', lang), page.click('#saveLang')) if page.locator('#langSelect').count() else page.click('.lang-option[data-lang="%s"]' % lang)  # v37: one tap
+        page.wait_for_timeout(400)
         page.click('[data-tab="discover"]'); page.wait_for_timeout(300)
         t = page.inner_text('#discoverTab'); title, badge, space = WORDS[lang]
         check(f'{lang}: discover title translated', title in t)

@@ -113,7 +113,8 @@ with sync_playwright() as p:
 
     for lang, title in [('ta', 'அறிஞரிடம் கேளுங்கள்'), ('si', 'විද්වතෙකුගෙන් අසන්න'), ('en', 'Ask a Scholar')]:
         page.click('#languageButton'); page.wait_for_timeout(300)
-        page.select_option('#langSelect', lang); page.click('#saveLang'); page.wait_for_timeout(400)
+        (page.select_option('#langSelect', lang), page.click('#saveLang')) if page.locator('#langSelect').count() else page.click('.lang-option[data-lang="%s"]' % lang)  # v38: one tap
+        page.wait_for_timeout(400)
         page.click('[data-tab="discover"]'); page.wait_for_timeout(300)
         check(f'{lang}: entry translated', title in page.inner_text('#moreQa'))
         page.click('#moreQa'); page.wait_for_timeout(300)
