@@ -25,7 +25,7 @@ def answer(path):
     from urllib.parse import urlparse, parse_qs
     q = parse_qs(urlparse(path).query)
     if 'cat' in q:
-        b = branch(int(q['cat'][0])); return {'format': 2, 'category': int(q['cat'][0]), 'questions': sorted([x for x in QS if set(x[2]) & b], key=lambda x: -x[0])}
+        c = int(q['cat'][0]); return {'format': 2, 'category': c, 'questions': sorted([x for x in QS if c in x[2]], key=lambda x: -x[0])}  # the server keeps the topic's own questions
     if 'q' in q:
         t = q['q'][0].strip().lower().lstrip('#')
         if t.isdigit(): return {'format': 2, 'number': int(t), 'questions': [[x[0], x[1], []] for x in QS if x[0] == int(t)]}
@@ -80,16 +80,20 @@ with sync_playwright() as p:
 
     page.click('#sheetBody .qa-tile >> nth=0'); page.wait_for_timeout(500)
     check('a topic loads its own questions when opened', '/?api=qa&cat=3' in REQUESTS)
-    check('topic view: back button, heading, sub-topic chips', page.locator('#sheetBody .qa-back').count() == 1 and page.inner_text('#sheetBody .qa-head') == 'Basic Tenets of Faith'
-          and page.eval_on_selector_all('#sheetBody .qa-chip', 'els=>els.map(e=>e.textContent)') == ['All', 'Belief'])
+    check('topic view: back to topics, heading, sub-topic tiles', page.inner_text('#sheetBody .qa-back') == '‹ Topics' and page.inner_text('#sheetBody .qa-head') == 'Basic Tenets of Faith'
+          and page.eval_on_selector_all('#sheetBody .qa-tile span', 'els=>els.map(e=>e.textContent)') == ['Belief'])
     links = page.eval_on_selector_all('#sheetBody .qa-q-link', 'els=>els.map(e=>[e.getAttribute("href"),e.target,e.rel])')
-    check('6 questions, newest first, each opening islamqa.info in a new tab', [l[0] for l in links] == ['https://islamqa.info/en/answers/%d' % i for i in [2006, 2005, 2004, 2003, 2002, 2001]]
+    check('only its own questions, newest first, each opening islamqa.info in a new tab', [l[0] for l in links] == ['https://islamqa.info/en/answers/%d' % i for i in [2006, 2005, 2002]]
           and all(l[1] == '_blank' and 'noopener' in l[2] for l in links), links)
     shot(page, 'qa-2-topic')
-    page.click('#sheetBody .qa-chip >> text=Belief'); page.wait_for_timeout(200)
-    check('sub-topic filter (includes its own sub-topics)', page.locator('#sheetBody .qa-q').count() == 4)
+    page.click('#sheetBody .qa-tile >> text=Belief'); page.wait_for_timeout(500)
+    check('drill down: sub-topic with its own sub-topic tile and questions', page.inner_text('#sheetBody .qa-head') == 'Belief' and '/?api=qa&cat=4' in REQUESTS
+          and page.inner_text('#sheetBody .qa-back') == '‹ Basic Tenets of Faith'
+          and page.eval_on_selector_all('#sheetBody .qa-tile span', 'els=>els.map(e=>e.textContent)') == ['Tawhid (Divine Unity)'] and page.locator('#sheetBody .qa-q').count() == 2)
     page.click('#sheetBody .qa-star >> nth=0'); page.wait_for_timeout(100)
     check('star saves on this device', json.loads(page.evaluate("localStorage.getItem('ml.qa.saved')")) == [{'id': 2004, 't': 'Belief in the Last Day'}] and page.get_attribute('#sheetBody .qa-star >> nth=0', 'aria-pressed') == 'true')
+    page.click('#sheetBody .qa-back'); page.wait_for_timeout(200)
+    check('back goes up one level', page.inner_text('#sheetBody .qa-head') == 'Basic Tenets of Faith')
     page.click('#sheetBody .qa-back'); page.wait_for_timeout(200)
     page.click('#sheetBody .qa-chip >> text=Saved'); page.wait_for_timeout(200)
     check('saved view lists the saved question (title kept on the phone)', page.eval_on_selector_all('#sheetBody .qa-q-link strong', 'els=>els.map(e=>e.textContent)') == ['Belief in the Last Day'])

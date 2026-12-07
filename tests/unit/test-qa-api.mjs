@@ -25,9 +25,9 @@ await test('?api=qa returns the topics through the anon key, cacheable for an ho
   assert.equal(r.status, 200); assert.deepEqual(await r.json(), TOPICS); assert.match(r.headers.get('cache-control'), /public,max-age=3600/);
   const c = a.rpc('qa_topics_public')[0]; assert.equal(c.init.method, 'POST'); assert.equal(c.init.headers.apikey, 'anon-key'); assert.ok(!JSON.stringify(c.init.headers).includes('svc'));
 });
-await test('?api=qa&cat=3 returns one topic; bad topic numbers refused', async () => {
+await test('?api=qa&cat=3 returns only that topic\'s own questions (sub-topics open separately); bad numbers refused', async () => {
   const a = boot(); const r = await a.get('/?api=qa&cat=3');
-  assert.equal(r.status, 200); assert.deepEqual(await r.json(), BRANCH); assert.deepEqual(a.rpc('qa_branch_public')[0].body, { p_cat: 3 });
+  assert.equal(r.status, 200); assert.deepEqual(await r.json(), { format: 2, category: 3, questions: [[2001, 'Meaning of Tawhid', [3]]] }); assert.deepEqual(a.rpc('qa_branch_public')[0].body, { p_cat: 3 });
   for (const bad of ['0', '-1', 'abc', '1e3', '1234567890']) assert.equal((await a.get('/?api=qa&cat=' + bad)).status, 400, bad);
 });
 await test('?api=qa&q= searches (trimmed, max 100 characters, cached 10 minutes); empty refused', async () => {

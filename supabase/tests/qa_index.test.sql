@@ -75,7 +75,7 @@ select public.qa_sync_unlock();
 select public.qa_ok('lock free after unlock', public.qa_sync_try_lock(60));
 reset role;
 
--- 7 per-topic reads (20261207050000_qa_per_topic.sql); category 15 is hidden from section 4
+-- 7 per-topic reads (20261207065708_qa_per_topic.sql); category 15 is hidden from section 4
 update public.qa_categories set hidden = false where id = 15;
 insert into public.qa_categories(id, parent_id, name, source_url) values (77, 15, 'Deep sub-topic', 'https://islamqa.info/en/categories/topics/77');
 insert into public.qa_questions(id, title, source_url) values (5001, 'Ruling on 100% interest_free loans', 'https://islamqa.info/en/answers/5001');
