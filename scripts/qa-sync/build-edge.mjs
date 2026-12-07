@@ -27,7 +27,15 @@ function rest(url, key) {
       if (k && Date.now() - Date.parse(k) > 6 * 86400000) { await clear(); return null; }
       return k;
     },
-    async getRows(runKey) { return (await call('/rest/v1/qa_sync_stage?select=category_id,page,ok,attempts,data&order=fetched_at.asc&run_key=eq.' + encodeURIComponent(runKey))) || []; },
+    async getRows(runKey) { // PostgREST returns at most 1000 rows per request: read on until a page comes back empty
+      const out = [];
+      for (let offset = 0; offset < 20000;) {
+        const rows = (await call('/rest/v1/qa_sync_stage?select=category_id,page,ok,attempts,data&order=fetched_at.asc,category_id.asc,page.asc&limit=1000&offset=' + offset + '&run_key=eq.' + encodeURIComponent(runKey))) || [];
+        if (!rows.length) break;
+        out.push(...rows); offset += rows.length;
+      }
+      return out;
+    },
     async saveRow(row) { await call('/rest/v1/qa_sync_stage', { method: 'POST', headers: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ ...row, fetched_at: new Date().toISOString() }) }); },
     clear,
   };

@@ -127,7 +127,7 @@ function world({ history = [], locked = false } = {}) {
     if (p === '/rest/v1/qa_sync_stage') {
       const m = init.method || 'GET';
       if (m === 'GET' && q.get('select') === 'run_key') return json(db.stage.slice(0, 1).map(r => ({ run_key: r.run_key })));
-      if (m === 'GET') return json(db.stage.filter(r => r.run_key === q.get('run_key').slice(3)));
+      if (m === 'GET') { const off = Number(q.get('offset') || 0); return json(db.stage.filter(r => r.run_key === q.get('run_key').slice(3)).slice(off, off + 3)); } // like max-rows, capped at 3
       if (m === 'POST') { const row = JSON.parse(init.body); db.stage = db.stage.filter(r => !(r.run_key === row.run_key && r.category_id === row.category_id && r.page === row.page)); db.stage.push(row); return json(null, 201); }
       if (m === 'DELETE') { db.stage = []; return json(null, 204); }
     }
