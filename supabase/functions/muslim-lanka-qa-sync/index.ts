@@ -49,7 +49,8 @@ function parseTopicPage(html, selfId = 0) {
   const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let m;
   while ((m = re.exec(String(html ?? '')))) {
-    const path = localPath(attr(m[1], 'href'));
+    const href = attr(m[1], 'href');
+    const path = typeof href === 'string' && href.trim().startsWith('?') ? (selfId ? '/en/categories/topics/' + selfId : '/en/categories/topics') + href.trim() : localPath(href);
     if (!path) continue;
     links++;
     let x;
@@ -109,7 +110,19 @@ function pending(rows, limits = QA_LIMITS) {
     const first = by.get(key(c, 1));
     if (!first || !first.ok) continue;
     const last = Math.min(Math.max(1, first.data?.last || 1), limits.maxPages);
-    for (let p = 2; p <= last; p++) need(c, p);
+    if (last > 1) { for (let p = 2; p <= last; p++) need(c, p); continue; }
+    // No page links found (they may be drawn by script): keep reading the next page while the last one was
+    // full (10 answers) and brought new answers.
+    const seen = new Set();
+    for (let p = 1; p < limits.maxPages; p++) {
+      const r = by.get(key(c, p));
+      if (!r || !r.ok) break;
+      const ids = (r.data?.answers || []).map(a => a[0]), fresh = ids.filter(id => !seen.has(id));
+      ids.forEach(id => seen.add(id));
+      if (ids.length < 10 || !fresh.length) break;
+      const nx = by.get(key(c, p + 1));
+      if (!nx || (!nx.ok && nx.attempts < limits.maxAttempts)) { todo.push([c, p + 1]); break; }
+    }
   }
   return todo;
 }
@@ -213,13 +226,16 @@ function assemble(rows, limits = QA_LIMITS) {
   };
 }
 
-// Dry run for checking the parser on the live site: the topics page and the first category's first page.
+// Dry run for checking the parser on the live site: the topics page and the first category's pages 1 and 2.
 async function dryRun({ fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), delay = 2000 }) {
   const root = await fetchPage({ fetchImpl, cat: 0, page: 1 });
   const first = root.cats[0]?.[0];
   await sleep(delay);
   const page = first ? await fetchPage({ fetchImpl, cat: first, page: 1 }) : null;
-  return { top_categories: root.cats.length, sample_categories: root.cats.slice(0, 20), first_category: first ?? null, sub_categories: page?.cats.slice(0, 20) ?? [], last_page: page?.last ?? null, answers_on_page: page?.answers.length ?? 0, sample_answers: page?.answers.slice(0, 10) ?? [] };
+  let page2 = null;
+  if (first) { await sleep(delay); page2 = await fetchPage({ fetchImpl, cat: first, page: 2 }); }
+  const ids1 = new Set((page?.answers || []).map(a => a[0]));
+  return { page2_answers: page2?.answers.length ?? 0, page2_new: (page2?.answers || []).filter(a => !ids1.has(a[0])).length, page2_sample: page2?.answers.slice(0, 3) ?? [], top_categories: root.cats.length, sample_categories: root.cats.slice(0, 20), first_category: first ?? null, sub_categories: page?.cats.slice(0, 20) ?? [], last_page: page?.last ?? null, answers_on_page: page?.answers.length ?? 0, sample_answers: page?.answers.slice(0, 10) ?? [] };
 }
 
 async function ingestSnapshot({ fetchImpl = fetch, url, key, snapshot }) {

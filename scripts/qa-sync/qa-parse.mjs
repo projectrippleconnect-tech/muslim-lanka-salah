@@ -47,7 +47,8 @@ export function parseTopicPage(html, selfId = 0) {
   const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let m;
   while ((m = re.exec(String(html ?? '')))) {
-    const path = localPath(attr(m[1], 'href'));
+    const href = attr(m[1], 'href');
+    const path = typeof href === 'string' && href.trim().startsWith('?') ? (selfId ? '/en/categories/topics/' + selfId : '/en/categories/topics') + href.trim() : localPath(href);
     if (!path) continue;
     links++;
     let x;

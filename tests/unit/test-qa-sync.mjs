@@ -93,6 +93,17 @@ await test('live layout (dry run 2026-12-07): "Answers : N" after names, slugs i
   assert.equal(p.lastPage, 14);
   assert.deepEqual(p.answers, [[12, 'Ruling on zodiac signs']]);
 });
+await test('relative ?page= links count as page links', async () => {
+  assert.equal(parseTopicPage('<a href="?page=7">7</a><a href="/en/answers/5">Some title</a>', 3).lastPage, 7);
+});
+await test('no page links: reads on while pages are full and bring new answers', async () => {
+  const noPager = { fetchImpl: async (url) => { const u = new URL(String(url));
+    if (u.pathname === '/en/categories/topics') return new Response('<a href="/en/categories/topics/3">Faith</a>');
+    const p = Number(u.searchParams.get('page') || 1), ids = p <= 2 ? range(p * 100, p * 100 + 9) : p === 3 ? [301, 302] : [];
+    return new Response('<a href="/en">x</a>' + ids.map(i => `<a href="/en/answers/${i}">Question ${i}</a>`).join('')); } };
+  const store = memStore(); const res = await runBatch({ store, runKey: 'r', fetchImpl: noPager.fetchImpl, sleep: noSleep, budget: 20 });
+  assert.ok(res.done); assert.equal(res.fetched, 4, 'root + pages 1, 2, 3'); assert.equal(assemble(store.rows).questions.length, 22);
+});
 await test('topicPath', async () => { assert.equal(topicPath(0, 0), '/en/categories/topics'); assert.equal(topicPath(3, 1), '/en/categories/topics/3'); assert.equal(topicPath(3, 2), '/en/categories/topics/3?page=2'); });
 
 // ---- the generated Supabase function in a fake Deno with a fake Supabase REST API ----
@@ -136,10 +147,10 @@ await test('function: repeated calls finish the walk, send one complete snapshot
   assert.equal(w.db.stage.length, 0); assert.equal(w.db.locked, false);
   const hits = w.hits.length; assert.equal((await w.call()).body.status, 'skipped'); assert.equal(w.hits.length, hits);
 });
-await test('function: dry run reads two pages and writes nothing', async () => {
+await test('function: dry run reads three pages and writes nothing', async () => {
   const w = world(); const r = await w.call('&dry=1');
   assert.equal(r.body.status, 'dry run'); assert.equal(r.body.parsed.top_categories, 2); assert.equal(r.body.parsed.answers_on_page, 10);
-  assert.equal(w.hits.length, 2); assert.equal(w.db.stage.length, 0); assert.equal(w.db.ingested.length, 0);
+  assert.equal(r.body.parsed.page2_new, 10); assert.equal(w.hits.length, 3); assert.equal(w.db.stage.length, 0); assert.equal(w.db.ingested.length, 0);
 });
 await test('function: busy lock does nothing; other methods refused; key never echoed', async () => {
   const w = world({ locked: true }); assert.equal((await w.call()).body.status, 'busy'); assert.equal(w.hits.length, 0);
