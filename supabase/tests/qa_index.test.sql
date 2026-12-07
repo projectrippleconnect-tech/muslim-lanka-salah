@@ -75,4 +75,24 @@ select public.qa_sync_unlock();
 select public.qa_ok('lock free after unlock', public.qa_sync_try_lock(60));
 reset role;
 
+-- 7 per-topic reads (20261207050000_qa_per_topic.sql); category 15 is hidden from section 4
+update public.qa_categories set hidden = false where id = 15;
+insert into public.qa_categories(id, parent_id, name, source_url) values (77, 15, 'Deep sub-topic', 'https://islamqa.info/en/categories/topics/77');
+insert into public.qa_questions(id, title, source_url) values (5001, 'Ruling on 100% interest_free loans', 'https://islamqa.info/en/answers/5001');
+insert into public.qa_question_categories values (5001, 77);
+set role anon;
+select public.qa_ok('topics: format 2, no questions', (public.qa_topics_public()->>'format') = '2' and public.qa_topics_public() ? 'categories' and not public.qa_topics_public() ? 'questions');
+select public.qa_ok('topics: 3 visible categories', jsonb_array_length(public.qa_topics_public()->'categories') = 3);
+select public.qa_ok('topics: branch count counts a question once', (select (c->>4)::int from jsonb_array_elements(public.qa_topics_public()->'categories') c where (c->>0)::int = 3) = 10
+  and (select (c->>4)::int from jsonb_array_elements(public.qa_topics_public()->'categories') c where (c->>0)::int = 15) = 6);
+select public.qa_ok('branch of 3 includes sub-topics two levels down', jsonb_array_length(public.qa_branch_public(3)->'questions') = 10);
+select public.qa_ok('branch of 15 = its own and 77''s questions', jsonb_array_length(public.qa_branch_public(15)->'questions') = 6);
+select public.qa_ok('branch newest first', (public.qa_branch_public(15)->'questions'->0->>0) = '5001');
+select public.qa_ok('search: every word must match', jsonb_array_length(public.qa_search_public('question 1003')->'questions') = 1);
+select public.qa_ok('search: % and _ are literal', jsonb_array_length(public.qa_search_public('100% interest_free')->'questions') = 1 and jsonb_array_length(public.qa_search_public('1_0')->'questions') = 0);
+select public.qa_ok('search by number', (public.qa_search_public('#1002')->'questions'->0->>0) = '1002' and (public.qa_search_public(' 999999 ')->>'number') = '999999');
+select public.qa_ok('search: unlisted questions left out', jsonb_array_length(public.qa_search_public('1010')->'questions') = 0);
+select public.qa_ok('search: empty input gives nothing', jsonb_array_length(public.qa_search_public('  ')->'questions') = 0 and jsonb_array_length(public.qa_search_public(null)->'questions') = 0);
+reset role;
+
 select name, case when ok then 'PASS' else 'FAIL' end from public.qa_results order by id;
