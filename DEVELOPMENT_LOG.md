@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · release: v38, v39, v40 and the phone in-app browser
+
+- **Owner approved in writing ("merge and release all four").** Merged #43 (v38), #44 (v39, retargeted to main), #45 (v40, retargeted), then #47 (phone app; rebased on v40, conflicts in the logs and `build-www.mjs` resolved by keeping both).
+- **Database:** `masjid_facilities` applied as **20261207153102** (file renamed, `CHECKSUMS.md5` 21 lines). Anon can read approved facilities; the suggestion queue and the suggest function stay private.
+- **Stage:** `Deploy stage` from `bb9e4be` (v40): `?api=facilities` → `{"format":1,"items":[]}`, `?api=qa&cat=34` → 114 questions.
+- **Production:** `Deploy production` run 47860802882 from `1bfceca` → `muslim-lanka-web` version 38 (release v40, rollback `release/index-v39.ts`). Live `?api=facilities` answers; `?api=qa&cat=258` → 275 questions.
+- **Phone app:** `@capacitor/browser` is in `mobile/package.json`; the Android CI build compiled with it. Users get it with the next store build.
+
 ## 2026-12-07 · Claude · `claude/in-app-browser`: IslamQA answers open in an in-app browser (phone app only)
 
 - **Owner request:** answers should open inside the app, not in the system browser.
