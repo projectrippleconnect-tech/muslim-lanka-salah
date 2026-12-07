@@ -4,6 +4,21 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-07 · Claude · `claude/masjid-facilities`: v40 masjid facility icons with community suggestions
+
+- **Owner request (screenshot of ChatGPT's "Option B" icons):** show facility icons under each masjid (ladies' prayer area, parking, wheelchair access, ladies' washroom); the community can suggest which facilities a masjid has.
+- **Supersedes ChatGPT's PR #37**, which was built on the old layout (before the source build), conflicts with `main`, and used v39 (now the radius slider). Its icon drawings were reused; its branch was not touched. The owner decides whether to close #37.
+- **v40:**
+  - Approved facilities show as small icons under the mosque name, in a fixed order; tap shows the label and approval date ("Please confirm locally"). No icon means not confirmed.
+  - **Suggest facilities** on every row (a small ＋ once icons exist): Yes / No / Not sure per facility; only Yes/No answers are sent, with no account, name or location. A random phone token, stored only as a hash, is used for limits.
+  - Owner review in the Supabase Table Editor: set a suggestion's status to approved/rejected; approval publishes it. Guide: `docs/MASJID-FACILITIES.md`.
+  - Ladies' washroom icon: woman figure + WC instead of hijab + WC, so it isn't confused with the ladies' prayer icon at 21 px.
+  - Server: `GET ?api=facilities` (anon read, 2-minute cache), `POST ?api=facility-suggest` (validated, service role RPC). Mobile build reads both from the production API.
+  - Migration `20261207200000_masjid_facilities.sql` (additive: 2 tables, 1 view, 1 function, 2 triggers). **Not applied** (needs owner approval).
+- `test-v32/33/36.mjs` "server unchanged" checks now compare against `release/index-v39.ts`, since v40 adds server routes.
+- **Tests:** `test-v40.mjs` 16; `test-browser-v40.py` 25 (icons, detail sheet, suggest flow, nothing sent without an answer, no location, TA/SI, 320/360/412 px, no JS errors); DB `masjid_facilities.test.sql` 28 plus the existing 28 + 39; all 34 unit suites; browser v39, v34, v29 against v40; mobile build 11.
+- **Rebuilt as v40 (2026-12-07, owner request):** first built as v37; re-applied on top of v39 (#44) after v37 (Ask a Scholar) went live. `build.py --release 40`, rollback `release/index-v39.ts`. Migration renamed to `20261207200000_masjid_facilities.sql` so it sorts after the applied Ask a Scholar migrations (still not applied). Server: the facilities routes sit next to the `?api=qa` routes. `11-masjid-facilities.js` keeps its name and its place after `06-nearby.js`.
+
 ## 2026-12-07 · Claude · `claude/fajr-tab-next-to-today`: v39 Rijal Al-Fajr tab next to Today
 
 - **Owner request:** put Fajr next to Today in the bottom bar and call the tab "Rijal Al-Fajr", because it is trending.

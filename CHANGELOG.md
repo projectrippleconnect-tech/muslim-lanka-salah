@@ -4,6 +4,11 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v40 (not yet live): masjid facilities.** Needs the database migration `20261207200000_masjid_facilities.sql`. Rollback: `release/index-v39.ts`.
+
+- **Facility icons under each masjid:** ladies' prayer area, vehicle parking, wheelchair access and ladies' washroom. Tap an icon to see what it means and when it was approved. Icons appear only after review; no icon means not confirmed yet.
+- **Suggest facilities:** tap it on any masjid and answer Yes, No or Not sure. No name, account or location is sent. Suggestions show after they are checked.
+
 **v39 (not merged): Rijal Al-Fajr tab next to Today.** No database change. Rollback: `release/index-v38.ts`.
 
 - The Rijal Al-Fajr tab now sits second in the bottom bar, right after Today, and is labelled with its full name in English, Tamil and Sinhala.
