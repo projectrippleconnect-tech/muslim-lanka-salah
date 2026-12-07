@@ -89,9 +89,10 @@ export async function runBatch({ store, runKey, fetchImpl = fetch, sleep = ms =>
   return { done: left === 0, fetched, failed, pending: left, rows };
 }
 
-// Turn saved pages into one snapshot. A sub-category's parent is the smallest category whose answers include
-// all of its answers (IslamQA lists a category's sub-category answers on the category too); failing that, the
-// category page that first linked it.
+// Turn saved pages into one snapshot. A sub-category's parent is the category page that first linked it (each
+// page links the top categories and its own sub-categories, and parents are read before children). Only when
+// that is unknown: the smallest category whose answers include all of its answers. On the live site (checked
+// 2026-12-07) a parent does NOT repeat its sub-categories' answers, so the app adds a branch up itself.
 export function assemble(rows, limits = QA_LIMITS) {
   const root = rows.find(r => r.category_id === 0 && r.page === 0 && r.ok);
   const order = knownCategories(rows, limits);
@@ -121,7 +122,8 @@ export function assemble(rows, limits = QA_LIMITS) {
       if (other.size <= mine.size || ![...mine].every(id => other.has(id))) continue;
       if (!best || other.size < sets.get(best).size || (other.size === sets.get(best).size && linkedFrom.get(c) === d)) best = d;
     }
-    parent.set(c, best ?? (linkedFrom.get(c) && linkedFrom.get(c) !== c ? linkedFrom.get(c) : null));
+    const via = linkedFrom.get(c);
+    parent.set(c, via && via !== c && sets.has(via) ? via : best);
   }
   for (const c of order) { // break any loop the fallback could make
     const path = new Set([c]);

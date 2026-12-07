@@ -6,16 +6,17 @@ import { parseTopicPage, decode, localPath } from '../../scripts/qa-sync/qa-pars
 import { pending, runBatch, assemble, topicPath } from '../../scripts/qa-sync/qa-core.mjs';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
 
-// ---- fake site: top 3 (child 4, grandchild 15) and top 25. A category lists its descendants' answers too. ----
-const TREE = { 3: { name: 'Basic Tenets of Faith', parent: null, own: range(21, 25) }, 4: { name: 'Belief', parent: 3, own: range(13, 20) }, 15: { name: 'Tawhid (Divine Unity)', parent: 4, own: range(1, 12) }, 25: { name: 'Hadith &amp; its Sciences', parent: null, own: range(101, 105) } };
+// ---- fake site, like the live one: top 3 (child 4, grandchild 15) and top 25. A page links the top categories and its own
+// sub-categories, and lists only its own answers (a parent does not repeat its sub-categories' answers). ----
+const TREE = { 3: { name: 'Basic Tenets of Faith', parent: null, own: range(21, 45) }, 4: { name: 'Belief', parent: 3, own: range(13, 20) }, 15: { name: 'Tawhid (Divine Unity)', parent: 4, own: range(1, 12) }, 25: { name: 'Hadith &amp; its Sciences', parent: null, own: range(101, 105) } };
 function range(a, b) { return Array.from({ length: b - a + 1 }, (_, i) => a + i); }
-function answersOf(c) { return [...TREE[c].own, ...Object.keys(TREE).filter(k => TREE[k].parent === Number(c)).flatMap(answersOf)].sort((x, y) => y - x); }
-const treeHtml = () => '<nav>' + Object.entries(TREE).map(([id, t]) => `<a href="${id % 2 ? '/en/categories/topics/' + id : 'https://islamqa.info/en/categories/topics/' + id}"><span>${t.name}</span> <small>(${answersOf(id).length})</small></a>`).join('') + '</nav>';
+function answersOf(c) { return [...TREE[c].own].sort((x, y) => y - x); }
+const treeHtml = (cat) => '<nav>' + Object.entries(TREE).filter(([id, t]) => t.parent === null || t.parent === cat).map(([id, t]) => `<a href="${id % 2 ? '/en/categories/topics/' + id : 'https://islamqa.info/en/categories/topics/' + id}"><span>${t.name}</span> <small>(${answersOf(id).length})</small></a>`).join('') + '</nav>';
 function page(cat, p) {
   const all = answersOf(cat), last = Math.ceil(all.length / 10), list = all.slice((p - 1) * 10, p * 10);
   const items = list.map(id => id === 1 ? `<a href="/en/answers/1/x" title="The long title of answer one, in full">The long title of answer one…</a>` : `<a class="card" href="/en/answers/${id}"><h3>Question &#8220;${id}&#8221; &amp; more</h3></a>`).join('');
   const pager = range(1, last).map(k => `<a href="/en/categories/topics/${cat}?page=${k}">${k}</a>`).join('');
-  return `<html><body><a href="/en">/en</a><a href="/en/categories/topics">Topics</a>${treeHtml()}<main>${items}</main>${pager}<a href="https://example.com/en/answers/999">x</a></body></html>`;
+  return `<html><body><a href="/en">/en</a><a href="/en/categories/topics">Topics</a>${treeHtml(cat)}<main>${items}</main>${pager}<a href="https://example.com/en/answers/999">x</a></body></html>`;
 }
 function site({ fail = () => false } = {}) {
   const hits = [];
@@ -44,8 +45,8 @@ await test('topic page: answers, sub-categories, last page; foreign links and se
   const p = parseTopicPage(page(3, 1), 3);
   assert.equal(p.lastPage, 3);
   assert.equal(p.answers.length, 10);
-  assert.deepEqual(p.answers[0], [25, 'Question “25” & more']);
-  assert.deepEqual(p.cats.map(c => c[0]).sort(), [15, 25, 4].sort());
+  assert.deepEqual(p.answers[0], [45, 'Question “45” & more']);
+  assert.deepEqual(p.cats.map(c => c[0]).sort(), [25, 4].sort(), 'top categories and its own sub-category');
   assert.equal(p.cats.find(c => c[0] === 25)[1], 'Hadith & its Sciences', 'count stripped, entity decoded');
   assert.ok(!p.answers.some(a => a[0] === 999), 'other sites ignored');
 });
@@ -70,11 +71,11 @@ await test('full walk in batches builds the tree and the questions', async () =>
   assert.equal(snap.complete, true); assert.equal(snap.refused, null);
   const parent = Object.fromEntries(snap.categories.map(c => [c.id, c.parent_id]));
   assert.deepEqual(parent, { 3: null, 25: null, 4: 3, 15: 4 });
-  assert.equal(snap.questions.length, 30);
-  assert.deepEqual(snap.questions.find(q => q.id === 5).categories.sort((a, b) => a - b), [3, 4, 15]);
+  assert.equal(snap.questions.length, 50);
+  assert.deepEqual(snap.questions.find(q => q.id === 5).categories, [15], 'own category only; the app adds the branch');
   assert.equal(snap.categories.find(c => c.id === 25).name, 'Hadith & its Sciences');
   assert.ok(s.hits.every(h => h.startsWith('/en/categories/topics')), 'only topic pages are read, never answers');
-  assert.equal(s.hits.length, 1 + 3 + 2 + 2 + 1, 'every page exactly once');
+  assert.equal(s.hits.length, 1 + 3 + 1 + 1 + 2, 'every page exactly once');
 });
 await test('a failing page is retried, then the run is incomplete and refused if too many failed', async () => {
   const s = site({ fail: u => u.pathname.endsWith('/25') }), store = memStore(); let res, k = 0;
@@ -142,7 +143,7 @@ await test('generated function is up to date with the shared sync code', async (
 await test('function: repeated calls finish the walk, send one complete snapshot, then skip for 6 days', async () => {
   const w = world(); let r, k = 0;
   do { r = await w.call(); k++; } while (r.body.status === 'in progress' && k < 10);
-  assert.equal(r.body.status, 'synced', JSON.stringify(r.body)); assert.equal(r.body.questions, 30); assert.equal(r.body.complete, true);
+  assert.equal(r.body.status, 'synced', JSON.stringify(r.body)); assert.equal(r.body.questions, 50); assert.equal(r.body.complete, true);
   assert.equal(w.db.ingested.length, 1); assert.deepEqual(Object.keys(w.db.ingested[0]).sort(), ['categories', 'complete', 'format', 'questions']);
   assert.equal(w.db.stage.length, 0); assert.equal(w.db.locked, false);
   const hits = w.hits.length; assert.equal((await w.call()).body.status, 'skipped'); assert.equal(w.hits.length, hits);

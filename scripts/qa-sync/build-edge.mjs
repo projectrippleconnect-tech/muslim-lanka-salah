@@ -24,7 +24,7 @@ function rest(url, key) {
     async currentRun() {
       const rows = await call('/rest/v1/qa_sync_stage?select=run_key&order=run_key.asc&limit=1');
       const k = rows?.[0]?.run_key || null;
-      if (k && Date.now() - Date.parse(k) > 3 * 86400000) { await clear(); return null; }
+      if (k && Date.now() - Date.parse(k) > 6 * 86400000) { await clear(); return null; }
       return k;
     },
     async getRows(runKey) { return (await call('/rest/v1/qa_sync_stage?select=category_id,page,ok,attempts,data&order=fetched_at.asc&run_key=eq.' + encodeURIComponent(runKey))) || []; },
