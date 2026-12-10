@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**Owner review page for masjid facility suggestions.** The staff portal has a **Masjid facilities** tab (administrator with authenticator only): suggestions grouped by masjid with Yes/No counts, and Publish Yes / Publish No / Reject. Database migration `20261211000000_masjid_facility_review.sql` (additive); function `muslim-lanka-staff` updated. The public app is unchanged.
+
 **v42: Ask a Scholar in Tamil and Sinhala.** Database migration `20261210170202_qa_tamil.sql`; sync function `muslim-lanka-qa-sync` updated. Rollback: `release/index-v41.ts`.
 
 - **Topic names in Tamil and Sinhala.** In Tamil, topics use IslamQA's own Tamil names where their Tamil section has them.
