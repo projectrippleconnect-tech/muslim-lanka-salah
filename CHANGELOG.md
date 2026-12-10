@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v41 (not merged): forgiving search and the HAC list as a dropdown.** No database change. Rollback: `release/index-v40.ts`.
+**v41 (live 10 Dec 2026): forgiving search and the HAC list as a dropdown.** Production workflow run 48508160234 from `5d281cb`. No database change. Rollback: `release/index-v40.ts`.
 
 - **Search forgives spelling mistakes** in Ask a Scholar and the HAC directory: a letter or two off, swapped letters, other spellings (tawheed/tawhid, wudhu/wudu, zakah/zakat) and word forms (praying/prayers) still find the right questions and brands. Ask a Scholar shows close matches after exact ones.
 - **Results appear while you type**; no need to press Search.
