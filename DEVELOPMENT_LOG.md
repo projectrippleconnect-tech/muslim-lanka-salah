@@ -4,6 +4,24 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/live-plan`: Muslim Lanka LIVE phase 1, v44 (built, not deployed)
+
+- **Owner decisions (11 Dec):** fifth LIVE tab plus a Today preview; all categories at the start, including other useful information; no international news for now; build Phase 1 on a branch, stage first.
+- **Database** (`20261211030000_live.sql`, additive, not applied): `live_sources` (8 seeded), `live_items` (three languages, category, districts, dates, level A/B/C, status, pin, priority, source_changed, version), `live_reports`, `private.live_audit`; app setting `live` (off); `settings_save` re-created with the same rules plus `live`. Anon: `live_feed_public()` (published, unexpired, max 300) and `live_item_public(id)`. Service role: `live_sources_due`, `live_ingest` (review unless level A; changed published items only flagged; backoff on failure), `live_hac_digest` (one item per Colombo day from `hac_changes`, skipped for bulk days), `live_report` (5 a day per device, one per item). Administrator + aal2: `live_admin_list/save/create/merge/sources/source_set`, all audited. Schedule (`20261211030100_live_sync_schedule.sql`): every 15 min.
+- **Sources** (checked live 11 Dec): ACJU WordPress REST with separate EN/TA/SI media-release and news categories (fatwa excluded); MRCA WordPress REST (RSS also works); SLBFE `wp/v2/slbfe-announcement` (its RSS is empty); DMC report tables (weather warnings only, landslide, flood; PDFs, Sri Lanka time); HAC changes from our mirror. The Met Department publishes PDFs only: not in phase 1.
+- **Collector** `muslim-lanka-live-sync` generated from `scripts/live-sync/` (https on the source's own host only, same-host redirects, 2 MB cap, ETag/Last-Modified, 14-day window, `?dry=1&source=`); workflow `deploy-live-sync.yml`.
+- **App v44** (`12-live.js`; rollback `release/index-v43.ts`): LIVE tab (search, chips, district, cards), Today preview under the Fajr card, item sheet, Share (share sheet or WhatsApp + copy), Save, Report; shared links `?live=<id>&lang=` open the item for anyone; server routes `?api=live` (cached 60 s at the edge), `?api=live&id=`, `?api=live-report` (device id hashed), Open Graph tags for shared links. Everything hidden while the switch is off. Phone build reads both routes from the production API.
+- **Staff portal**: LIVE tab (Waiting, Published, Reported, All, Sources, + New announcement; edit in three languages; publish, reject, pin, withdraw, merge, mark checked; source health and settings; level A asks first) and a LIVE switch in App settings.
+- **Tests:** DB `live.test.sql` 69 (plus all existing DB suites); `test-live-sync.mjs` 13; `test-v44.mjs` 9; `test-browser-v44.py` 35; `test-browser-staff-live.py` 28; `test-v23.mjs` learns the `live` setting; earlier browser suites re-run on the v44 page. 43 unit suites pass.
+- **Owner to check:** Tamil and Sinhala wording written by Claude (`12-live.js`, HAC digest titles).
+
+## 2026-12-11 · Claude · `claude/live-plan`: Muslim Lanka LIVE plan (no code)
+
+- **Owner request (11 Dec):** master prompt for "Muslim Lanka LIVE". Per its own instructions, inspected first and wrote a plan for approval: `docs/LIVE-PLAN.md`, ROADMAP section.
+- **Inspected (read-only):** repo, staff portal, sync functions, Supabase project (free plan, 30 MB, cron jobs `hac-directory-sync` and `qa-index-sync`, extensions incl. pg_cron, pg_net, PostGIS). No push or app links exist; no AI key.
+- **Sources checked 11 Dec:** ACJU WordPress REST API works with separate EN/SI/TA media-release categories; DMC warnings RSS exists but is empty; Met advisories are PDFs; MRCA, SLBFE have no feeds; Sailan Muslim RSS works but is low volume; Ceylon Muslim's latest item is June 2026; ugc.ac.lk, documents.gov.lk, news.lk, slmmf.lk did not load or redirected.
+- Nothing built, deployed or changed in the database.
+
 ## 2026-12-11 · Claude · release v43
 
 - Owner approved in writing ("Yes I approve all", 11 Dec): merged #52 (`7e84c4c`), #53 (`e41952b`, after merging main to resolve the changelog) and #54 (`a796c9e`, after merging main). CI passed on main.

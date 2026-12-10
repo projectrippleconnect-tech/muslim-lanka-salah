@@ -4,6 +4,13 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v44: Muslim Lanka LIVE (phase 1).** Hidden until the owner turns it on. Database migration `20261211030000_live.sql` and schedule `20261211030100_live_sync_schedule.sql`; new function `muslim-lanka-live-sync`; staff portal updated. Rollback: `release/index-v43.ts`.
+
+- **LIVE tab**: announcements from ACJU (English, Tamil, Sinhala), the Department of Muslim Religious and Cultural Affairs, SLBFE, Disaster Management Centre warnings and HAC list changes, each reviewed before it appears. Search, categories, your district, Save, Share and Report a mistake.
+- **Today** shows the 3 newest LIVE items under the Rijal Al-Fajr card.
+- **Shared links** open the announcement for anyone, with the headline in WhatsApp's preview.
+- Staff portal: a LIVE tab to review, edit in three languages, publish, pin, withdraw and merge items, write your own, and watch source health; a LIVE switch under App settings.
+
 **v43 (live 11 Dec 2026): Discover as cards.** Production workflow run 48631713494 (attempt 2) from `a796c9e`. Page styling only; no database or server change. Rollback: `release/index-v42.ts`.
 
 - **Discover is easier to tap:** *Your space* shows as cards two to a row, Ask a Scholar as one wide card, and the HAC links as three small cards.

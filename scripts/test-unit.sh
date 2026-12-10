@@ -46,5 +46,8 @@ run 'node tests/unit/test-nearby-v22.cjs'
 run 'node tests/unit/test-sw-v22.mjs'
 run 'node tests/unit/test-native-bridge-v22.cjs'
 run 'node tests/unit/test-gps-v22.cjs'
+run 'node tests/unit/test-v44.mjs'
+run 'node scripts/live-sync/build-edge.mjs --check'
+run 'node tests/unit/test-live-sync.mjs'
 echo "Suites passed: $passed, failed: $failed"
 test "$failed" -eq 0

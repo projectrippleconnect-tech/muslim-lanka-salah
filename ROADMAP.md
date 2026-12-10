@@ -82,6 +82,16 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 - ⬜ If IslamQA gives written permission: show full answers offline
 - ⬜ Optional: Tamil index from IslamQA's Tamil answers; friendlier category names via `display_name`
 
+## Muslim Lanka LIVE (plan: `docs/LIVE-PLAN.md`)
+
+- ✅ Plan and source check; owner decisions 11 Dec (fifth tab + Today preview, all categories, no international news)
+- 🟨 Phase 1 built on `claude/live-plan` (v44): tables + RLS, `muslim-lanka-live-sync` (ACJU, MRCA, SLBFE, DMC warnings, HAC changes), staff LIVE tab, LIVE tab + Today preview, sharing and `?live=<id>` links with WhatsApp previews. ⛔ Owner: approve the migration, collector, schedule, staff portal and v44 deploys (`docs/LIVE.md`); have the Tamil/Sinhala wording read once
+- ⬜ Met Department advisories (PDF only; not in phase 1)
+- ⬜ Phase 2: AI drafts (needs an API key), duplicates, more sources
+- ⬜ Phase 3: My Town, push notifications (FCM topics), daily briefing
+- ⬜ Phase 4: share images, app links (needs Play account), own domain
+- ⬜ Phase 5: verified masjid/organisation submissions
+
 ## Waiting on the owner or outside parties
 
 - ⬜ **M7** Discover has no content. Owner can hide it via `app_settings` (Supabase dashboard). Hidden in the mobile app

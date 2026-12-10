@@ -41,7 +41,7 @@ const MOSQUE_SNAPSHOT_DATA=@@MOSQUE_SNAPSHOT@@;
 const SETTINGS_DEFAULTS={announcement:{enabled:false,level:"info",text:{en:"",ta:"",si:""},expires_at:null},hijri:{enabled:true,offset_days:0},discover:{enabled:true}};
 function settingsText(x){return typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,280):""}
 function sanitizeSettings(r){const o=JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));if(!r||typeof r!=="object")return o;const a=r.announcement;if(a&&typeof a==="object"){o.announcement.enabled=a.enabled===true;o.announcement.level=a.level==="important"?"important":"info";for(const l of ["en","ta","si"])o.announcement.text[l]=settingsText(a.text?.[l]);o.announcement.expires_at=typeof a.expires_at==="string"&&Number.isFinite(Date.parse(a.expires_at))?new Date(a.expires_at).toISOString():null;}const hj=r.hijri;if(hj&&typeof hj==="object"){o.hijri.enabled=hj.enabled!==false;const n=Number(hj.offset_days);o.hijri.offset_days=Number.isInteger(n)&&n>=-2&&n<=2?n:0;}if(r.discover&&typeof r.discover==="object")o.discover.enabled=r.discover.enabled!==false;return o;}
-async function publicSettings(){try{const rows=await query("app_settings","key,value,updated_at","key.asc");const asOf=rows.map(x=>x.updated_at).filter(x=>typeof x==="string").sort().pop()||null;const raw=Object.fromEntries(rows.filter(x=>x&&typeof x.key==="string").map(x=>[x.key,x.value]));return {settings:{...sanitizeSettings(raw),maps:mapsSetting(),photos:{enabled:!(raw.photos&&typeof raw.photos==="object"&&raw.photos.enabled===false)},fajr:{enabled:!(raw.fajr&&typeof raw.fajr==="object"&&raw.fajr.enabled===false)}},source:"database",as_of:asOf};}catch{return {settings:{...sanitizeSettings(null),maps:mapsSetting(),photos:{enabled:true},fajr:{enabled:true}},source:"defaults",as_of:null};}}
+async function publicSettings(){try{const rows=await query("app_settings","key,value,updated_at","key.asc");const asOf=rows.map(x=>x.updated_at).filter(x=>typeof x==="string").sort().pop()||null;const raw=Object.fromEntries(rows.filter(x=>x&&typeof x.key==="string").map(x=>[x.key,x.value]));return {settings:{...sanitizeSettings(raw),maps:mapsSetting(),photos:{enabled:!(raw.photos&&typeof raw.photos==="object"&&raw.photos.enabled===false)},fajr:{enabled:!(raw.fajr&&typeof raw.fajr==="object"&&raw.fajr.enabled===false)},live:{enabled:!!(raw.live&&typeof raw.live==="object"&&raw.live.enabled===true)}},source:"database",as_of:asOf};}catch{return {settings:{...sanitizeSettings(null),maps:mapsSetting(),photos:{enabled:true},fajr:{enabled:true},live:{enabled:false}},source:"defaults",as_of:null};}}
 function mapsSetting(){const k=Deno.env.get("MAPTILER_KEY")||"";return /^[A-Za-z0-9_-]{10,80}$/.test(k)?{enabled:true,tiles:"https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key="+k}:{enabled:false,tiles:""};}
 function placesKey(){const k=Deno.env.get("GOOGLE_PLACES_KEY")||"";return /^[A-Za-z0-9_-]{20,80}$/.test(k)?k:"";}
 const MOSQUE_INDEX=new Map(MOSQUE_SNAPSHOT_DATA.items.map(x=>[x.osm_type+"/"+x.osm_id,x]));
@@ -159,11 +159,57 @@ async function facilitySuggest(req){
   const e=await r.json().catch(()=>({}));if(e&&e.code==="54000")return send({error:"Too many suggestions"},429);
   return send({error:"Suggestions unavailable"},503);
  }catch{return send({error:"Suggestions unavailable"},503)}}
+// LIVE (phase 1, docs/LIVE-PLAN.md): only published items, read through live_feed_public / live_item_public (anon) and
+// checked again here before they reach a phone. Reader reports go to live_report through the service role with a hashed device id.
+const LIVE_CATS=["official","community","local","education","jobs","halal","alerts","hajj","events","services"],LIVE_LANGS=["en","ta","si"];
+const LIVE_DISTRICTS=new Set(["ampara","anuradhapura","badulla","batticaloa","colombo","galle","gampaha","hambantota","jaffna","kalutara","kandy","kegalle","kilinochchi","kurunegala","mannar","matale","matara","monaragala","mullaitivu","nuwaraeliya","polonnaruwa","puttalam","ratnapura","trincomalee","vavuniya"]);
+let liveMemo=null;const liveItemMemo=new Map();
+async function liveRpc(fn,args){const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
+ const r=await fetch(new URL("/rest/v1/rpc/"+fn,base),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(7000)});
+ if(!r.ok)throw Error(fn+" "+r.status);return await r.json();}
+function liveText(v,max){return typeof v==="string"?v.replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,max):""}
+function liveDate(v){return typeof v==="string"&&Number.isFinite(Date.parse(v))?new Date(v).toISOString():undefined}
+function liveClean(x){
+ if(!x||typeof x!=="object"||!Number.isSafeInteger(x.id)||x.id<1||!LIVE_CATS.includes(x.c)||!x.t||typeof x.t!=="object")return null;
+ const t={},s={};for(const l of LIVE_LANGS){const a=liveText(x.t[l],200);if(a)t[l]=a;const b=liveText(x.s?.[l],600);if(b)s[l]=b;}
+ if(!Object.keys(t).length)return null;
+ let u;if(typeof x.u==="string"&&x.u.length<=600){try{const q=new URL(x.u);if(q.protocol==="https:"&&!q.username&&!q.password)u=q.href;}catch{}}
+ const o={id:x.id,c:x.c,t,src:liveText(x.src,120)||"Muslim Lanka"};
+ if(Object.keys(s).length)o.s=s;
+ const d=Array.isArray(x.d)?x.d.filter(v=>LIVE_DISTRICTS.has(v)).slice(0,25):[];if(d.length)o.d=d;
+ if(x.p===1)o.p=1;if(x.r===1||x.r===2)o.r=x.r;if(LIVE_LANGS.includes(x.l))o.l=x.l;if(u)o.u=u;
+ for(const k of ["at","up","ev","dl","ex"]){const v=liveDate(x[k]);if(v)o[k]=v;}
+ return o;}
+async function liveFeed(){if(liveMemo&&Date.now()-liveMemo.t<60000)return liveMemo.d;
+ const raw=await liveRpc("live_feed_public",{});if(!raw||raw.format!==1||!Array.isArray(raw.items))throw Error("Invalid live feed");
+ const d={format:1,as_of:liveDate(raw.as_of)||new Date().toISOString(),items:raw.items.slice(0,300).map(liveClean).filter(Boolean)};liveMemo={t:Date.now(),d};return d;}
+async function liveItem(id){const hit=liveItemMemo.get(id);if(hit&&Date.now()-hit.t<60000)return hit.d;
+ const d=liveClean(await liveRpc("live_item_public",{p_id:id}));
+ if(liveItemMemo.size>300)liveItemMemo.delete(liveItemMemo.keys().next().value);liveItemMemo.set(id,{t:Date.now(),d});return d;}
+async function liveReport(req){
+ const text=await req.text();if(text.length>1000)return send({error:"Too large"},413);
+ let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
+ const id=b?.id,reason=b?.reason,dev=typeof b?.device==="string"?b.device:"";
+ if(!Number.isSafeInteger(id)||id<1||!["wrong","outdated","offensive","other"].includes(reason)||!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid report"},400);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-live-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");
+ const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return send({error:"Reports unavailable"},503);
+ try{const r=await fetch(new URL("/rest/v1/rpc/live_report",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({p_item:id,p_reason:reason,p_device_hash:hash}),signal:AbortSignal.timeout(6000)});
+  if(r.ok){const j=await r.json().catch(()=>null);return send({saved:j?.saved===true});}
+  const e=await r.json().catch(()=>({}));if(e&&e.code==="54000")return send({error:"Too many reports"},429);if(e&&e.code==="P0002")return send({error:"Not found"},404);
+  return send({error:"Reports unavailable"},503);
+ }catch{return send({error:"Reports unavailable"},503)}}
+function liveAttr(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+// Open Graph tags for a shared LIVE link (?live=<id>&lang=..), so WhatsApp and others show the headline. Nothing else changes.
+async function liveShareHead(u){const raw=u.searchParams.get("live")||"";if(!/^[1-9][0-9]{0,12}$/.test(raw))return "";
+ let it=null;try{it=await Promise.race([liveItem(Number(raw)),new Promise(r=>setTimeout(()=>r(null),2500))]);}catch{}
+ if(!it)return "";const want=u.searchParams.get("lang"),l=LIVE_LANGS.includes(want)&&it.t[want]?want:(it.l&&it.t[it.l]?it.l:(it.t.en?"en":Object.keys(it.t)[0]));
+ const title=it.t[l],desc=(it.s?.[l]||it.s?.en||"")+(it.src?" · "+it.src:"");
+ return '<title>'+liveAttr(title)+' · Muslim Lanka LIVE</title><meta property="og:type" content="article"><meta property="og:site_name" content="Muslim Lanka LIVE"><meta property="og:title" content="'+liveAttr(title)+'"><meta property="og:description" content="'+liveAttr(desc.slice(0,300))+'"><meta property="og:url" content="https://muslim-lanka-live.vercel.app/?live='+it.id+'"><meta name="twitter:card" content="summary"><meta name="description" content="'+liveAttr(desc.slice(0,300))+'">';}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby","facility-suggest"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(["mosques","mosque-snapshot"].includes(u.searchParams.get("api")||"")){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only map directory"},405);
@@ -215,6 +261,19 @@ Deno.serve(async req=>{
   let d=null;try{d=await job();}catch{d=null;}
   if(!d)return send({available:false,error:"Question index not available yet"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age="+age+",stale-while-revalidate=86400"}});
+ }
+ if(u.searchParams.get("api")==="live"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only feed"},405);
+  const idRaw=u.searchParams.get("id");let d=null,code=200;
+  if(idRaw!==null){if(!/^[1-9][0-9]{0,12}$/.test(idRaw))return send({error:"Bad id"},400);try{d=await liveItem(Number(idRaw));}catch{d=undefined;}
+   if(d===null)return send({error:"Not found"},404);if(d===undefined)return send({error:"LIVE unavailable"},503);d={format:1,item:d};}
+  else{try{d=await liveFeed();}catch{d=liveMemo?.d||null;}if(!d)return send({format:1,items:[],available:false},503);}
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{status:code,headers:{...payloadHeaders,"cache-control":"public,max-age=60,s-maxage=60,stale-while-revalidate=300"}});
+ }
+ if(u.searchParams.get("api")==="live-report"){
+  if(req.method!=="POST")return send({error:"POST only"},405);
+  if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
+  return await liveReport(req);
  }
  if(u.searchParams.get("api")==="settings"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only settings"},405);
@@ -309,7 +368,9 @@ Deno.serve(async req=>{
  }
  const nonce=crypto.randomUUID().replaceAll("-","");
  const discoverView=u.searchParams.get("view")==="discover";
- const body=(discoverView?html:salahHtml).replace(/<script(?=\s|>)/,'<script nonce="'+nonce+'"');
+ const shareHead=discoverView?"":await liveShareHead(u);
+ let page=discoverView?html:salahHtml;if(shareHead)page=page.replace(/<title>[^<]*<\/title>/,shareHead);
+ const body=page.replace(/<script(?=\s|>)/,'<script nonce="'+nonce+'"');
  const h={"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"SAMEORIGIN","content-security-policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob:"};
  return new Response(req.method==="HEAD"?null:body,{headers:h});
 });
