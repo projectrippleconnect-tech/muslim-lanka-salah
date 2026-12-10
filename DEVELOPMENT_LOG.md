@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · LIVE release, part 1 (owner approved: "Yes I approve")
+
+- Merged #56 (`1d10db9`). GitHub Actions still refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"), so CI did not run; every unit, browser and database suite passed locally on the same commit.
+- **Database:** `live` applied through the Supabase connector as **20261210214419** (file renamed; `CHECKSUMS.md5` 24 lines, md5 = file). Schema fingerprint (every LIVE function, column, constraint and source row) identical to a scratch database built from the file. Checked: LIVE switch off, feed empty, anon can run only `live_feed_public`/`live_item_public`, tables not readable, RLS on.
+- **Waiting for GitHub Actions:** collector deploy and dry runs, schedule (`20261211030100_live_sync_schedule.sql`), staff portal, v44 stage and production. Nothing users see has changed.
+
 ## 2026-12-11 · Claude · `claude/live-plan`: Muslim Lanka LIVE phase 1, v44 (built, not deployed)
 
 - **Owner decisions (11 Dec):** fifth LIVE tab plus a Today preview; all categories at the start, including other useful information; no international news for now; build Phase 1 on a branch, stage first.
