@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · release v43
+
+- Owner approved in writing ("Yes I approve all", 11 Dec): merged #52 (`7e84c4c`), #53 (`e41952b`, after merging main to resolve the changelog) and #54 (`a796c9e`, after merging main). CI passed on main.
+- **Stage:** `Deploy stage` run 48628557212 from `a796c9e`; `?api=qa&q=tawhid` answered normally. Stage HTML redirects to the Vercel host, so the page itself was checked by the browser suites.
+- **Production:** `Deploy production` run 48631713494 from `a796c9e`. Attempt 1 failed before deploying (GitHub rate limit while installing the Supabase CLI); attempt 2 succeeded. Live check on muslim-lanka-live.vercel.app: Discover shows the Your space cards two per row, Ask a Scholar as one wide card, the HAC links as three cards. Rollback: `release/index-v42.ts`.
+- #53's database change and staff portal were already in production from the earlier session; nothing more was deployed for it.
+
 ## 2026-12-11 · Claude · `claude/discover-cards`: v43 Discover links as compact cards
 
 - **Owner request (11 Dec, with phone screenshots):** show the Discover entries as compact cards people can press.

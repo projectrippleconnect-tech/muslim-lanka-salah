@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v43: Discover as cards.** Page styling only; no database or server change. Rollback: `release/index-v42.ts`.
+**v43 (live 11 Dec 2026): Discover as cards.** Production workflow run 48631713494 (attempt 2) from `a796c9e`. Page styling only; no database or server change. Rollback: `release/index-v42.ts`.
 
 - **Discover is easier to tap:** *Your space* shows as cards two to a row, Ask a Scholar as one wide card, and the HAC links as three small cards.
 
