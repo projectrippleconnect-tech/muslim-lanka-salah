@@ -12,6 +12,7 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - **Tests:** DB `masjid_facility_review.test.sql` 27 (anon, reviewer, no-MFA and no-user refused; counts; validation; yes/no/reject; owner answer; audit; no double review) plus all existing DB suites; `test-browser-facility-review.py` 17 (390 px and 360 px, cancel sends nothing, errors, reviewer can't see the tab, no JS errors); `test-supabase-v21.mjs`.
 - The public app (`release/index.ts`) is unchanged.
 - **Production (owner approved, 11 Dec):** migration applied as **20261210184310** (server md5 = file, `CHECKSUMS.md5` 23 lines); staff portal deployed by `Deploy staff portal` from `claude/deploy-staff`.
+- **Owner account (owner request, 11 Dec):** the owner created their Auth user in the dashboard; Claude added it to `staff_members` as the only active `administrator`. The owner enrolls their own authenticator at first sign-in.
 
 ## 2026-12-10 · Claude · release v41
 
