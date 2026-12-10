@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/live-plan`: Muslim Lanka LIVE plan (no code)
+
+- **Owner request (11 Dec):** master prompt for "Muslim Lanka LIVE". Per its own instructions, inspected first and wrote a plan for approval: `docs/LIVE-PLAN.md`, ROADMAP section.
+- **Inspected (read-only):** repo, staff portal, sync functions, Supabase project (free plan, 30 MB, cron jobs `hac-directory-sync` and `qa-index-sync`, extensions incl. pg_cron, pg_net, PostGIS). No push or app links exist; no AI key.
+- **Sources checked 11 Dec:** ACJU WordPress REST API works with separate EN/SI/TA media-release categories; DMC warnings RSS exists but is empty; Met advisories are PDFs; MRCA, SLBFE have no feeds; Sailan Muslim RSS works but is low volume; Ceylon Muslim's latest item is June 2026; ugc.ac.lk, documents.gov.lk, news.lk, slmmf.lk did not load or redirected.
+- Nothing built, deployed or changed in the database.
+
 ## 2026-12-11 · Claude · release v43
 
 - Owner approved in writing ("Yes I approve all", 11 Dec): merged #52 (`7e84c4c`), #53 (`e41952b`, after merging main to resolve the changelog) and #54 (`a796c9e`, after merging main). CI passed on main.
