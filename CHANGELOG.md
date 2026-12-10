@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v42: Ask a Scholar in Tamil and Sinhala.** Database migration `20261210100000_qa_tamil.sql`; sync function `muslim-lanka-qa-sync` updated. Rollback: `release/index-v41.ts`.
+**v42: Ask a Scholar in Tamil and Sinhala.** Database migration `20261210170202_qa_tamil.sql`; sync function `muslim-lanka-qa-sync` updated. Rollback: `release/index-v41.ts`.
 
 - **Topic names in Tamil and Sinhala.** In Tamil, topics use IslamQA's own Tamil names where their Tamil section has them.
 - **Tamil:** questions that IslamQA has answered in Tamil show their Tamil title and open IslamQA's Tamil answer. Other answers open on islamqa.info translated into Tamil by Google.

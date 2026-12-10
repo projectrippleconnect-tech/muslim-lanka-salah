@@ -95,7 +95,7 @@ select public.qa_ok('search: unlisted questions left out', jsonb_array_length(pu
 select public.qa_ok('search: empty input gives nothing', jsonb_array_length(public.qa_search_public('  ')->'questions') = 0 and jsonb_array_length(public.qa_search_public(null)->'questions') = 0);
 reset role;
 
--- 8 Tamil titles (20261210100000_qa_tamil.sql)
+-- 8 Tamil titles (20261210170202_qa_tamil.sql)
 create or replace function public.qa_snap_ta(ids int[], complete boolean default true) returns jsonb language sql as $$
   select jsonb_build_object('format',1,'complete',complete,'categories',jsonb_build_array(jsonb_build_object('id',15,'name',' தலைப்பு  15 ')),'questions',(select jsonb_agg(jsonb_build_object('id',i,'title','  கேள்வி   '||i||' ')) from unnest(ids) i));
 $$;
