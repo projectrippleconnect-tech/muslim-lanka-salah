@@ -4,6 +4,10 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-10 · Claude · release v41
+
+- Owner approved ("go ahead and don't wait for my approval", 10 Dec). Merged #49 (`5d281cb`) after CI passed, CI passed again on main, then `Deploy production` run 48508160234. Live check: `?api=qa&q=tawheed meening` → fuzzy results led by "What Is the Meaning of Tawhid?". Rollback: `release/index-v40.ts`.
+
 ## 2026-12-10 · Claude · `claude/v41-search-hac-dropdown`: v41 forgiving search, HAC list dropdown
 
 - **Owner request (10 Dec, with phone screenshots):** the all-HAC list should be a dropdown; search should show near matches and survive misspellings.
