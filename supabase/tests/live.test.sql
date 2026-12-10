@@ -1,4 +1,4 @@
--- Muslim Lanka LIVE (phase 1): run after 20261211030000_live.sql (and the HAC directory migration). Prints name|PASS or name|FAIL.
+-- Muslim Lanka LIVE (phase 1): run after 20261210214419_live.sql (and the HAC directory migration). Prints name|PASS or name|FAIL.
 \set ON_ERROR_STOP 0
 create table if not exists public.live_results(id serial, name text, ok boolean); grant all on public.live_results, public.live_results_id_seq to public;
 create or replace function public.live_fail(name text, sql text) returns void language plpgsql as $$

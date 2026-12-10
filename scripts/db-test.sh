@@ -50,7 +50,7 @@ rtotal=$(echo "$rev" | grep -c '|' || true); rfails=$(echo "$rev" | grep -c '|FA
 echo "REVIEW TOTAL $((rtotal-rfails))/$rtotal"
 [ "$rtotal" -ge 27 ] && [ "$rfails" -eq 0 ]
 # Muslim Lanka LIVE (phase 1)
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211030000_live.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210214419_live.sql
 live=$(psql -d ml_test -At -F'|' -f supabase/tests/live.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$live"
 ltotal=$(echo "$live" | grep -c '|' || true); lfails=$(echo "$live" | grep -c '|FAIL$' || true)
