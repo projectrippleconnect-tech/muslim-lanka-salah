@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply the migrations (app settings, mosque places, photos switch, fajr switch, HAC directory, IslamQA index, masjid facilities) to a scratch Postgres with Supabase-like roles and run their tests.
+# Apply the migrations (app settings, mosque places, photos switch, fajr switch, HAC directory, IslamQA index, masjid facilities, LIVE) to a scratch Postgres with Supabase-like roles and run their tests.
 # Usage: PGHOST=... PGPORT=... PGUSER=postgres scripts/db-test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -49,3 +49,10 @@ echo "$rev"
 rtotal=$(echo "$rev" | grep -c '|' || true); rfails=$(echo "$rev" | grep -c '|FAIL$' || true)
 echo "REVIEW TOTAL $((rtotal-rfails))/$rtotal"
 [ "$rtotal" -ge 27 ] && [ "$rfails" -eq 0 ]
+# Muslim Lanka LIVE (phase 1)
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211030000_live.sql
+live=$(psql -d ml_test -At -F'|' -f supabase/tests/live.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$live"
+ltotal=$(echo "$live" | grep -c '|' || true); lfails=$(echo "$live" | grep -c '|FAIL$' || true)
+echo "LIVE TOTAL $((ltotal-lfails))/$ltotal"
+[ "$ltotal" -ge 69 ] && [ "$lfails" -eq 0 ]
