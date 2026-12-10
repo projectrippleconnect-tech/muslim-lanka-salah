@@ -93,6 +93,11 @@ await test('Ask a Scholar: islamqa.info links open in the in-app browser; other 
   assert.equal(click('https://islamqa.info/en/answers/36889'), true);
   await new Promise(r => setTimeout(r, 0));
   assert.deepEqual(JSON.parse(JSON.stringify(opened[0])), { url: 'https://islamqa.info/en/answers/36889', toolbarColor: '#194c3e', presentationStyle: 'popover' });
+  assert.equal(click('https://islamqa.info/ta/answers/49030'), true, 'v42: Tamil answers');
+  assert.equal(click('https://islamqa.info/ta'), true, 'v42: Tamil section');
+  assert.equal(click('https://islamqa-info.translate.goog/en/answers/1?_x_tr_sl=en&_x_tr_tl=si'), true, 'v42: Google-translated answers');
+  assert.equal(click('https://islamqa.info.example.com/en'), false, 'look-alike host left alone');
+  assert.equal(click('https://evil-islamqa-info.translate.goog/'), false, 'other translate.goog pages left alone');
   assert.equal(click('https://www.openstreetmap.org/node/1'), false, 'other sites unchanged');
   run({ LocalNotifications: {} }); assert.equal(click('https://islamqa.info/en/ask'), false, 'no plugin: normal link');
   assert.equal(run({ Browser }, false), null, 'web build: no listener');

@@ -45,13 +45,13 @@ await test('not migrated yet / empty index: 503 with available:false', async () 
   const r = await boot({ topics: { ...TOPICS, categories: [] } }).get('/?api=qa'); assert.equal(r.status, 503); assert.equal((await r.json()).available, false);
 });
 await test('read-only: POST refused', async () => { assert.equal((await boot().get('/?api=qa', { method: 'POST', body: '{}' })).status, 405); });
-await test('page: entry in Discover, three languages, links only to islamqa.info', async () => {
+await test('page: entry in Discover, three languages, links only to islamqa.info (or its Google-translated pages)', async () => {
   const v = JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version;
   const html = fs.readFileSync(`app/snapshots/live-v${v}.html`, 'utf8'), js = fs.readFileSync('app/src/js/11-qa.js', 'utf8');
   assert.ok(html.includes('id="moreQa"') && html.includes('data-ui="qaTitle"'));
   for (const l of ['en', 'ta', 'si']) assert.ok(new RegExp('Object.assign\\(UI\\.' + l + ',\\{"qaTitle"').test(js), l);
   const urls = [...js.matchAll(/https?:\/\/[^'"\s)]+/g)].map(m => m[0]);
-  assert.ok(urls.length && urls.every(u => u.startsWith('https://islamqa.info/en')), urls.join());
+  assert.ok(urls.length && urls.every(u => /^https:\/\/islamqa\.info\/(en|ta)(\/|$)/.test(u) || u === 'https://islamqa-info.translate.goog'), urls.join());
   assert.ok(!/innerHTML/.test(js), 'text only, no HTML from the index');
 });
 console.log(`qa api: ${n} tests passed`);

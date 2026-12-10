@@ -1,4 +1,4 @@
-// IslamQA (islamqa.info) English topic pages -> facts for the Ask a Scholar index (v37).
+// IslamQA (islamqa.info) topic pages (English /en, and Tamil /ta since v42) -> facts for the Ask a Scholar index (v37).
 // Reads links only: category numbers and names, answer numbers and titles, and the last page number.
 // No answer text is read or stored. No dependencies, so the same code runs in Node and in Deno.
 
@@ -40,31 +40,38 @@ function cleanTitle(inner, titleAttr) {
   return t.slice(0, 400);
 }
 
-// One topic page. selfId = the category number (0 for /en/categories/topics).
-export function parseTopicPage(html, selfId = 0) {
+export const QA_LANGS = ['en', 'ta'];
+
+// One topic page. selfId = the category number (0 for /<lang>/categories/topics).
+export function parseTopicPage(html, selfId = 0, lang = 'en') {
+  if (!QA_LANGS.includes(lang)) throw Error('unknown language ' + lang);
+  const base = '/' + lang + '/categories/topics';
+  const reAnswer = new RegExp('^/' + lang + '/answers/([0-9]{1,9})(?:[/?#]|$)');
+  const reCat = new RegExp('^/' + lang + '/categories/topics/([0-9]{1,9})(?:/[^?#]*)?(\\?[^#]*)?(?:#|$)');
   const answers = new Map(), cats = new Map();
   let lastPage = 1, links = 0;
   const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let m;
   while ((m = re.exec(String(html ?? '')))) {
     const href = attr(m[1], 'href');
-    const path = typeof href === 'string' && href.trim().startsWith('?') ? (selfId ? '/en/categories/topics/' + selfId : '/en/categories/topics') + href.trim() : localPath(href);
+    const path = typeof href === 'string' && href.trim().startsWith('?') ? (selfId ? base + '/' + selfId : base) + href.trim() : localPath(href);
     if (!path) continue;
     links++;
     let x;
-    if ((x = /^\/en\/answers\/([0-9]{1,9})(?:[/?#]|$)/.exec(path))) {
+    if ((x = reAnswer.exec(path))) {
       const id = Number(x[1]), title = cleanTitle(m[2], attr(m[1], 'title'));
       if (id > 0 && title.length >= 3 && !/^\d+$/.test(title)) {
         const old = answers.get(id);
         if (!old || title.length > old.length) answers.set(id, title);
       }
-    } else if ((x = /^\/en\/categories\/topics\/([0-9]{1,9})(?:\/[^?#]*)?(\?[^#]*)?(?:#|$)/.exec(path))) {
+    } else if ((x = reCat.exec(path))) {
       const id = Number(x[1]), q = x[2] || '';
       const page = /[?&]page=([0-9]{1,4})(?:&|$)/.exec(q);
       if (page && id === selfId) { lastPage = Math.max(lastPage, Number(page[1])); continue; }
       if (page || id === selfId || id <= 0) continue;
-      // Live site (2026-12-07): "Tawhid (Divine Unity) Answers : 54"; older layouts: "Name (54)".
-      const name = textOf(m[2]).replace(/\s*(answers?|questions?)\s*:?\s*[\d,]*\s*$/i, '').replace(/\s*\(\s*[\d,]+\s*\)\s*$/, '').replace(/\s+[\d,]+$/, '').trim().slice(0, 200);
+      // Live site (2026-12-07): "Tawhid (Divine Unity) Answers : 54"; Tamil (2026-12-10): "பித்ஆ பதில்கள்: 19";
+      // older layouts: "Name (54)".
+      const name = textOf(m[2]).replace(/\s*(answers?|questions?|பதில்கள்|கேள்விகள்)\s*:?\s*[\d,]*\s*$/i, '').replace(/\s*\(\s*[\d,]+\s*\)\s*$/, '').replace(/\s+[\d,]+$/, '').trim().slice(0, 200);
       if (name.length >= 2 && !cats.has(id)) cats.set(id, name);
       else if (name.length >= 2 && name.length > cats.get(id).length) cats.set(id, name);
     }

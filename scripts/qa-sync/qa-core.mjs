@@ -11,10 +11,16 @@ export const QA_BASE = 'https://islamqa.info';
 export const QA_UA = 'MuslimLankaIndex/1.0 (+https://muslim-lanka-live.vercel.app; weekly topic index, 1 request every 2 seconds)';
 export const QA_LIMITS = { maxCats: 400, maxPages: 100, maxAttempts: 3, maxFailRatio: 0.05 };
 
-export function topicPath(cat, page) {
-  if (!cat) return '/en/categories/topics';
-  return '/en/categories/topics/' + cat + (page > 1 ? '?page=' + page : '');
+export function topicPath(cat, page, lang = 'en') {
+  const base = '/' + lang + '/categories/topics';
+  if (!cat) return base;
+  return base + '/' + cat + (page > 1 ? '?page=' + page : '');
 }
+
+// Stage rows of different languages never mix: an English run key is an ISO time, a Tamil one 'ta|' + ISO time.
+export function runKeyFor(lang, iso = new Date().toISOString()) { return lang === 'en' ? iso : lang + '|' + iso; }
+export function langOfRunKey(k) { const m = /^([a-z]{2})\|/.exec(String(k)); return m ? m[1] : 'en'; }
+export function timeOfRunKey(k) { return Date.parse(String(k).replace(/^[a-z]{2}\|/, '')); }
 
 // Which pages are still to fetch, given the rows saved so far (in fetch order).
 export function pending(rows, limits = QA_LIMITS) {
@@ -59,18 +65,18 @@ export function knownCategories(rows, limits = QA_LIMITS) {
   return out;
 }
 
-async function fetchPage({ fetchImpl, cat, page }) {
-  const r = await fetchImpl(QA_BASE + topicPath(cat, page), { headers: { 'user-agent': QA_UA, accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
+async function fetchPage({ fetchImpl, cat, page, lang = 'en' }) {
+  const r = await fetchImpl(QA_BASE + topicPath(cat, page, lang), { headers: { 'user-agent': QA_UA, accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw Error('HTTP ' + r.status);
   const html = await r.text();
-  const parsed = parseTopicPage(html, cat);
+  const parsed = parseTopicPage(html, cat, lang);
   if (!parsed.links) throw Error('no links on page');
   if (cat === 0 && !parsed.cats.length) throw Error('no categories on topics page');
   return { last: parsed.lastPage, cats: parsed.cats, answers: parsed.answers };
 }
 
 // One batch: fetch up to `budget` pending pages, `delay` ms apart, saving each.
-export async function runBatch({ store, runKey, fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), budget = 35, delay = 2000, limits = QA_LIMITS }) {
+export async function runBatch({ store, runKey, lang = langOfRunKey(runKey), fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), budget = 35, delay = 2000, limits = QA_LIMITS }) {
   let rows = await store.getRows(runKey), fetched = 0, failed = 0;
   while (fetched < budget) {
     const next = pending(rows, limits)[0];
@@ -80,7 +86,7 @@ export async function runBatch({ store, runKey, fetchImpl = fetch, sleep = ms =>
     fetched++;
     const old = rows.find(r => r.category_id === cat && r.page === page);
     let row;
-    try { row = { run_key: runKey, category_id: cat, page, ok: true, attempts: (old?.attempts || 0) + 1, data: await fetchPage({ fetchImpl, cat, page }) }; }
+    try { row = { run_key: runKey, category_id: cat, page, ok: true, attempts: (old?.attempts || 0) + 1, data: await fetchPage({ fetchImpl, cat, page, lang }) }; }
     catch (e) { failed++; row = { run_key: runKey, category_id: cat, page, ok: false, attempts: (old?.attempts || 0) + 1, data: { error: String(e?.message || e).slice(0, 200) } }; }
     await store.saveRow(row);
     rows = rows.filter(r => r !== old).concat(row);
@@ -93,7 +99,7 @@ export async function runBatch({ store, runKey, fetchImpl = fetch, sleep = ms =>
 // page links the top categories and its own sub-categories, and parents are read before children). Only when
 // that is unknown: the smallest category whose answers include all of its answers. On the live site (checked
 // 2026-12-07) a parent does NOT repeat its sub-categories' answers, so the app adds a branch up itself.
-export function assemble(rows, limits = QA_LIMITS) {
+export function assemble(rows, limits = QA_LIMITS, lang = 'en') {
   const root = rows.find(r => r.category_id === 0 && r.page === 0 && r.ok);
   const order = knownCategories(rows, limits);
   const top = new Set((root?.data?.cats || []).map(([id]) => id));
@@ -139,7 +145,8 @@ export function assemble(rows, limits = QA_LIMITS) {
   const total = rows.length, failed = rows.filter(r => !r.ok).length;
   return {
     format: 1,
-    source: QA_BASE + '/en/categories/topics',
+    source: QA_BASE + '/' + lang + '/categories/topics',
+    lang,
     complete: !!root && failed === 0 && pending(rows, limits).length === 0,
     pages: total, failed_pages: failed,
     categories, questions,
@@ -148,24 +155,35 @@ export function assemble(rows, limits = QA_LIMITS) {
 }
 
 // Dry run for checking the parser on the live site: the topics page and the first category's pages 1 and 2.
-export async function dryRun({ fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), delay = 2000 }) {
-  const root = await fetchPage({ fetchImpl, cat: 0, page: 1 });
+export async function dryRun({ fetchImpl = fetch, sleep = ms => new Promise(r => setTimeout(r, ms)), delay = 2000, lang = 'en' }) {
+  const root = await fetchPage({ fetchImpl, cat: 0, page: 1, lang });
   const first = root.cats[0]?.[0];
   await sleep(delay);
-  const page = first ? await fetchPage({ fetchImpl, cat: first, page: 1 }) : null;
+  const page = first ? await fetchPage({ fetchImpl, cat: first, page: 1, lang }) : null;
   let page2 = null;
-  if (first) { await sleep(delay); page2 = await fetchPage({ fetchImpl, cat: first, page: 2 }); }
+  // A small topic (the Tamil section has many with one answer) has no page 2: IslamQA answers 404, which is fine here.
+  if (first) { await sleep(delay); try { page2 = await fetchPage({ fetchImpl, cat: first, page: 2, lang }); } catch (e) { if (!/HTTP 404/.test(String(e?.message))) throw e; } }
   const ids1 = new Set((page?.answers || []).map(a => a[0]));
   return { page2_answers: page2?.answers.length ?? 0, page2_new: (page2?.answers || []).filter(a => !ids1.has(a[0])).length, page2_sample: page2?.answers.slice(0, 3) ?? [], top_categories: root.cats.length, sample_categories: root.cats.slice(0, 20), first_category: first ?? null, sub_categories: page?.cats.slice(0, 20) ?? [], last_page: page?.last ?? null, answers_on_page: page?.answers.length ?? 0, sample_answers: page?.answers.slice(0, 10) ?? [] };
 }
 
+// English goes to qa_ingest (the full index); another language to qa_ingest_i18n (only its titles and topic
+// names, matched to the English index by the shared numbers).
+export function ingestRequest(snapshot) {
+  const lang = snapshot.lang || 'en';
+  if (lang === 'en') return { fn: 'qa_ingest', body: { p_snapshot: { format: 1, complete: snapshot.complete, categories: snapshot.categories, questions: snapshot.questions } } };
+  return { fn: 'qa_ingest_i18n', body: { p_lang: lang, p_snapshot: { format: 1, complete: snapshot.complete,
+    categories: snapshot.categories.map(c => ({ id: c.id, name: c.name })), questions: snapshot.questions.map(q => ({ id: q.id, title: q.title })) } } };
+}
+
 export async function ingestSnapshot({ fetchImpl = fetch, url, key, snapshot }) {
-  const r = await fetchImpl(new URL('/rest/v1/rpc/qa_ingest', url), {
+  const req = ingestRequest(snapshot);
+  const r = await fetchImpl(new URL('/rest/v1/rpc/' + req.fn, url), {
     method: 'POST', headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-    body: JSON.stringify({ p_snapshot: { format: 1, complete: snapshot.complete, categories: snapshot.categories, questions: snapshot.questions } }),
+    body: JSON.stringify(req.body),
     signal: AbortSignal.timeout(60000),
   });
   const text = await r.text();
   let result = null; try { result = JSON.parse(text); } catch {}
-  return r.ok ? { ok: result?.accepted === true, result } : { ok: false, error: 'qa_ingest ' + r.status + ' ' + text.slice(0, 200) };
+  return r.ok ? { ok: result?.accepted === true, result } : { ok: false, error: req.fn + ' ' + r.status + ' ' + text.slice(0, 200) };
 }

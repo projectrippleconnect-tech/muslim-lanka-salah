@@ -1,7 +1,7 @@
 // v41: forgiving search (Ask a Scholar on the server, HAC brands in the page) and the HAC list as a dropdown.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
-const ts = fs.readFileSync('release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v41.html', 'utf8');
+const ts = fs.readFileSync(fs.existsSync('release/index-v41.ts') ? 'release/index-v41.ts' : 'release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v41.html', 'utf8');
 const tpl = fs.readFileSync('server/index.template.ts', 'utf8');
 
 // The search functions, taken from the server template (everything between QA_STOP and qaMemo, minus the loader).

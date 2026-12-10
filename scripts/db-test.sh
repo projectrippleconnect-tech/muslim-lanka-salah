@@ -29,11 +29,12 @@ echo "HAC TOTAL $((htotal-hfails))/$htotal"
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207020910_qa_index.sql
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207045145_qa_ingest_where_fix.sql
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207065708_qa_per_topic.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210170202_qa_tamil.sql
 qa=$(psql -d ml_test -At -f supabase/tests/qa_index.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$qa"
 qtotal=$(echo "$qa" | grep -c '|' || true); qfails=$(echo "$qa" | grep -c '|FAIL$' || true)
 echo "QA TOTAL $((qtotal-qfails))/$qtotal"
-[ "$qtotal" -ge 44 ] && [ "$qfails" -eq 0 ]
+[ "$qtotal" -ge 59 ] && [ "$qfails" -eq 0 ]
 # v40: masjid facilities and community suggestions
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261207153102_masjid_facilities.sql
 fac=$(psql -d ml_test -At -F'|' -f supabase/tests/masjid_facilities.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)

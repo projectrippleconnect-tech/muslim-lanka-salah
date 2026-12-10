@@ -4,6 +4,14 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v42: Ask a Scholar in Tamil and Sinhala.** Database migration `20261210170202_qa_tamil.sql`; sync function `muslim-lanka-qa-sync` updated. Rollback: `release/index-v41.ts`.
+
+- **Topic names in Tamil and Sinhala.** In Tamil, topics use IslamQA's own Tamil names where their Tamil section has them.
+- **Tamil:** questions that IslamQA has answered in Tamil show their Tamil title and open IslamQA's Tamil answer. Other answers open on islamqa.info translated into Tamil by Google.
+- **Sinhala:** every answer opens on islamqa.info translated into Sinhala by Google. Question titles stay in English.
+- Search also finds questions by their Tamil title. The weekly sync now also reads IslamQA's Tamil topic pages (links only, as before).
+- Answers still open on IslamQA's own site: in a new tab on the web, in the in-app browser on the phone. IslamQA doesn't allow its pages to be shown inside other sites.
+
 **v41 (live 10 Dec 2026): forgiving search and the HAC list as a dropdown.** Production workflow run 48508160234 from `5d281cb`. No database change. Rollback: `release/index-v40.ts`.
 
 - **Search forgives spelling mistakes** in Ask a Scholar and the HAC directory: a letter or two off, swapped letters, other spellings (tawheed/tawhid, wudhu/wudu, zakah/zakat) and word forms (praying/prayers) still find the right questions and brands. Ask a Scholar shows close matches after exact ones.

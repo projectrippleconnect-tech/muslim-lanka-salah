@@ -3,7 +3,7 @@
 // /en/categories/topics/<n>, ?page=<n>, /en/answers/<n>). The real pages are checked by the function's dry run.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
 import { parseTopicPage, decode, localPath } from '../../scripts/qa-sync/qa-parse.mjs';
-import { pending, runBatch, assemble, topicPath } from '../../scripts/qa-sync/qa-core.mjs';
+import { pending, runBatch, assemble, topicPath, runKeyFor, langOfRunKey, timeOfRunKey, ingestRequest } from '../../scripts/qa-sync/qa-core.mjs';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
 
 // ---- fake site, like the live one: top 3 (child 4, grandchild 15) and top 25. A page links the top categories and its own
@@ -25,12 +25,19 @@ function site({ fail = () => false } = {}) {
     if (u.host !== 'islamqa.info') return new Response('no', { status: 404 });
     if (fail(u)) return new Response('busy', { status: 503 });
     if (u.pathname === '/en/categories/topics') return new Response('<main>' + [3, 25].map(id => `<a href="/en/categories/topics/${id}">${TREE[id].name}</a>`).join('') + '</main>');
+    if (u.pathname === '/ta/categories/topics') return new Response(taRoot());
+    const t = /^\/ta\/categories\/topics\/(\d+)$/.exec(u.pathname);
+    if (t && TA[t[1]]) return new Response(taPage(Number(t[1])));
     const m = /^\/en\/categories\/topics\/(\d+)$/.exec(u.pathname);
     if (m && TREE[m[1]]) return new Response(page(Number(m[1]), Number(u.searchParams.get('page') || 1)));
     return new Response('not found', { status: 404 });
   };
   return { fetchImpl, hits };
 }
+// Tamil section, like the live one (2026-12-10): one flat list of topics, "<name> பதில்கள்: N", same numbers as English.
+const TA = { 15: { name: 'தவ்ஹீத்', own: [12, 7, 3] }, 25: { name: 'ஹதீஸ் கலை', own: [104] } };
+const taRoot = () => '<main><a href="/ta">முகப்பு</a>' + Object.entries(TA).map(([id, t]) => `<a href="/ta/categories/topics/${id}"><span>${t.name}</span><span>பதில்கள்: ${t.own.length}</span></a>`).join('') + '<a href="/en/categories/topics/3">EN</a></main>';
+const taPage = (c) => `<html><a href="/ta/categories/topics">தலைப்புகள்</a><main>${TA[c].own.map(id => `<a href="/ta/answers/${id}"><h2>கேள்வி ${id}</h2></a>`).join('')}<a href="/en/answers/999">en</a></main><a href="?page=1">1</a></html>`;
 const memStore = (rows = []) => ({ rows, async getRows() { return this.rows; }, async saveRow(r) { this.rows = this.rows.filter(x => !(x.category_id === r.category_id && x.page === r.page)).concat(r); } });
 const noSleep = async () => {};
 
@@ -105,6 +112,18 @@ await test('no page links: reads on while pages are full and bring new answers',
   const store = memStore(); const res = await runBatch({ store, runKey: 'r', fetchImpl: noPager.fetchImpl, sleep: noSleep, budget: 20 });
   assert.ok(res.done); assert.equal(res.fetched, 4, 'root + pages 1, 2, 3'); assert.equal(assemble(store.rows).questions.length, 22);
 });
+await test('Tamil parsing, run keys and the Tamil ingest request', async () => {
+  const root = parseTopicPage(taRoot(), 0, 'ta'); assert.deepEqual(root.cats, [[15, 'தவ்ஹீத்'], [25, 'ஹதீஸ் கலை']]);
+  assert.equal(parseTopicPage(taRoot(), 0, 'en').cats.length, 1, 'English parse ignores /ta links');
+  const pg = parseTopicPage(taPage(15), 15, 'ta'); assert.deepEqual(pg.answers.map(a => a[0]), [12, 7, 3]); assert.equal(pg.lastPage, 1);
+  assert.throws(() => parseTopicPage('', 0, 'xx'));
+  assert.equal(topicPath(15, 2, 'ta'), '/ta/categories/topics/15?page=2');
+  const k = runKeyFor('ta', '2026-12-10T00:00:00.000Z'); assert.equal(k, 'ta|2026-12-10T00:00:00.000Z'); assert.equal(langOfRunKey(k), 'ta'); assert.equal(langOfRunKey('2026-12-10T00:00:00.000Z'), 'en');
+  assert.equal(timeOfRunKey(k), Date.parse('2026-12-10T00:00:00.000Z'));
+  const req = ingestRequest({ lang: 'ta', complete: true, categories: [{ id: 1, parent_id: null, name: 'a', sort: 1 }], questions: [{ id: 2, title: 'b', categories: [1] }] });
+  assert.equal(req.fn, 'qa_ingest_i18n'); assert.deepEqual(req.body, { p_lang: 'ta', p_snapshot: { format: 1, complete: true, categories: [{ id: 1, name: 'a' }], questions: [{ id: 2, title: 'b' }] } });
+  assert.equal(ingestRequest({ complete: true, categories: [], questions: [] }).fn, 'qa_ingest');
+});
 await test('topicPath', async () => { assert.equal(topicPath(0, 0), '/en/categories/topics'); assert.equal(topicPath(3, 1), '/en/categories/topics/3'); assert.equal(topicPath(3, 2), '/en/categories/topics/3?page=2'); });
 
 // ---- the generated Supabase function in a fake Deno with a fake Supabase REST API ----
@@ -113,7 +132,7 @@ const before = fs.readFileSync(file, 'utf8');
 execFileSync('node', ['scripts/qa-sync/build-edge.mjs']);
 const src = fs.readFileSync(file, 'utf8');
 function world({ history = [], locked = false, ingestFails = 0 } = {}) {
-  const s = site(); const db = { stage: [], locked, history: [...history], ingested: [], ingestFails };
+  const s = site(); const db = { stage: [], locked, history: [...history], ingested: [], ingestedI18n: [], ingestFails };
   const json = (b, st = 200) => new Response(st === 204 ? null : b === null ? '' : JSON.stringify(b), { status: st });
   const fetchImpl = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -122,14 +141,15 @@ function world({ history = [], locked = false, ingestFails = 0 } = {}) {
     const p = u.pathname, q = u.searchParams;
     if (p === '/rest/v1/rpc/qa_sync_try_lock') { if (db.locked) return json(false); db.locked = true; return json(true); }
     if (p === '/rest/v1/rpc/qa_sync_unlock') { db.locked = false; return json(null); }
-    if (p === '/rest/v1/rpc/qa_ingest') { if (db.ingestFails > 0) { db.ingestFails--; return json({ code: '21000', message: 'UPDATE requires a WHERE clause' }, 400); } const snap = JSON.parse(init.body).p_snapshot; db.ingested.push(snap); db.history.push({ received_at: new Date().toISOString(), accepted: true, complete: snap.complete }); return json({ accepted: true }); }
-    if (p === '/rest/v1/qa_sync_runs') return json(db.history.filter(h => h.accepted).slice(-1));
+    if (p === '/rest/v1/rpc/qa_ingest') { if (db.ingestFails > 0) { db.ingestFails--; return json({ code: '21000', message: 'UPDATE requires a WHERE clause' }, 400); } const snap = JSON.parse(init.body).p_snapshot; db.ingested.push(snap); db.history.push({ lang: 'en', received_at: new Date().toISOString(), accepted: true, complete: snap.complete }); return json({ accepted: true }); }
+    if (p === '/rest/v1/rpc/qa_ingest_i18n') { const b = JSON.parse(init.body); db.ingestedI18n.push(b); db.history.push({ lang: b.p_lang, received_at: new Date().toISOString(), accepted: true }); return json({ accepted: true }); }
+    if (p === '/rest/v1/qa_sync_runs') { const lang = (q.get('lang') || 'eq.en').slice(3); return json(db.history.filter(h => h.accepted && (h.lang || 'en') === lang).slice(-1)); }
     if (p === '/rest/v1/qa_sync_stage') {
       const m = init.method || 'GET';
-      if (m === 'GET' && q.get('select') === 'run_key') return json(db.stage.slice(0, 1).map(r => ({ run_key: r.run_key })));
+      if (m === 'GET' && q.get('select') === 'run_key') return json(db.stage.map(r => ({ run_key: r.run_key })).sort((a, b) => a.run_key < b.run_key ? -1 : 1));
       if (m === 'GET') { const off = Number(q.get('offset') || 0); return json(db.stage.filter(r => r.run_key === q.get('run_key').slice(3)).slice(off, off + 3)); } // like max-rows, capped at 3
       if (m === 'POST') { const row = JSON.parse(init.body); db.stage = db.stage.filter(r => !(r.run_key === row.run_key && r.category_id === row.category_id && r.page === row.page)); db.stage.push(row); return json(null, 201); }
-      if (m === 'DELETE') { db.stage = []; return json(null, 204); }
+      if (m === 'DELETE') { const k = q.get('run_key').slice(3); db.stage = db.stage.filter(r => r.run_key !== k); return json(null, 204); }
     }
     return json({ message: 'unknown ' + p }, 404);
   };
@@ -146,7 +166,22 @@ await test('function: repeated calls finish the walk, send one complete snapshot
   assert.equal(r.body.status, 'synced', JSON.stringify(r.body)); assert.equal(r.body.questions, 50); assert.equal(r.body.complete, true);
   assert.equal(w.db.ingested.length, 1); assert.deepEqual(Object.keys(w.db.ingested[0]).sort(), ['categories', 'complete', 'format', 'questions']);
   assert.equal(w.db.stage.length, 0); assert.equal(w.db.locked, false);
+  // English is up to date, so the next calls walk the Tamil section, then both are skipped for 6 days
+  r = await w.call(); assert.equal(r.body.lang, 'ta'); assert.equal(r.body.status, 'synced', JSON.stringify(r.body));
+  assert.equal(w.db.ingestedI18n.length, 1); const ta = w.db.ingestedI18n[0];
+  assert.equal(ta.p_lang, 'ta'); assert.deepEqual(ta.p_snapshot.questions.map(x => x.id).sort((a, b) => a - b), [3, 7, 12, 104]);
+  assert.equal(ta.p_snapshot.questions.find(x => x.id === 7).title, 'கேள்வி 7'); assert.equal(ta.p_snapshot.complete, true);
+  assert.deepEqual(ta.p_snapshot.categories, [{ id: 15, name: 'தவ்ஹீத்' }, { id: 25, name: 'ஹதீஸ் கலை' }]);
+  assert.ok(!w.hits.some(h => h.startsWith('/en/answers') || h.startsWith('/ta/answers')), 'answer pages are never read');
+  assert.equal(w.db.stage.length, 0);
   const hits = w.hits.length; assert.equal((await w.call()).body.status, 'skipped'); assert.equal(w.hits.length, hits);
+});
+await test('function: ?lang=ta walks only Tamil; an open English walk is left alone; bad lang refused', async () => {
+  const w = world({ history: [{ lang: 'en', received_at: new Date(Date.now() - 864e5).toISOString(), accepted: true }] });
+  w.db.stage.push({ run_key: runKeyFor('en', new Date().toISOString()), category_id: 0, page: 0, ok: true, attempts: 1, data: { cats: [[3, 'x']] } });
+  const r = await w.call('&lang=ta'); assert.equal(r.body.status, 'synced', JSON.stringify(r.body)); assert.equal(r.body.lang, 'ta');
+  assert.equal(w.db.stage.length, 1, 'English stage row kept'); assert.ok(w.hits.every(h => h.startsWith('/ta/')));
+  assert.equal((await w.call('&lang=xx')).status, 400);
 });
 await test('function: a failed save keeps the fetched pages; the next call saves without reading the site again', async () => {
   const w = world({ ingestFails: 1 }); let r, k = 0;

@@ -105,7 +105,7 @@ const QA_STOP=new Set("a an and are as at be by can do does for from he her his 
 let qaIdx=null,qaIdxLoading=null;
 function qaSkel(w){return w.replace(/ee|ie/g,"i").replace(/oo|ou/g,"u").replace(/aa/g,"a").replace(/ck|c|q/g,"k").replace(/ph/g,"f").replace(/([bcdfgjklmnpqrstvwxz])h/g,"$1").replace(/(.)\1+/g,"$1");}
 function qaStem(w){return w.length<5?w:w.replace(/(ings|ing|ers|er|ed|ies|es|s)$/,"").replace(/(.)\1$/,"$1");}
-function qaNorm(s){return String(s??"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/['’`ʿʾ]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
+function qaNorm(s){return String(s??"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/['’`ʿʾ]/g,"").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();} // \p{M} keeps Tamil vowel signs
 function qaLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);
  for(let i=1;i<=a.length;i++){const cur=[i];let best=i;for(let j=1;j<=b.length;j++){let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
   if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);cur.push(v);if(v<best)best=v;}
@@ -114,7 +114,7 @@ async function qaIndexLoad(){if(qaIdx&&Date.now()-qaIdx.t<21600000)return qaIdx;
  qaIdxLoading=(async()=>{try{const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!anon)throw Error("Missing public gateway");
   const r=await fetch(new URL("/rest/v1/rpc/qa_index_public",base),{method:"POST",headers:{apikey:anon,authorization:"Bearer "+anon,"content-type":"application/json",accept:"application/json"},body:"{}",signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error("qa index "+r.status);const d=await r.json();if(!d||d.format!==1||!Array.isArray(d.questions)||!d.questions.length)throw Error("Invalid qa index");
-  const titles=[],post=new Map();for(const q of d.questions){if(!Array.isArray(q)||!Number.isInteger(q[0])||typeof q[1]!=="string")continue;const i=titles.length,norm=qaNorm(q[1]);titles.push({id:q[0],title:q[1].slice(0,300),norm});
+  const titles=[],post=new Map();for(const q of d.questions){if(!Array.isArray(q)||!Number.isInteger(q[0])||typeof q[1]!=="string")continue;const ta=typeof q[3]==="string"&&q[3]?q[3].slice(0,400):null,i=titles.length,norm=qaNorm(q[1]+(ta?" "+ta:""));titles.push({id:q[0],title:q[1].slice(0,300),ta,norm});
    for(const w of new Set(norm.split(" ")))if(w){let a=post.get(w);if(!a)post.set(w,a=[]);a.push(i);}}
   qaIdx={t:Date.now(),titles,post,vocab:[...post.keys()]};return qaIdx;}finally{qaIdxLoading=null;}})();return qaIdxLoading;}
 // Cost of each vocabulary word for one query word: 0 exact, small for prefix/plural, more for 1-2 letter typos.
@@ -126,7 +126,7 @@ function qaFuzzy(idx,text,limit=60){const qn=qaNorm(text),all=qn.split(" ").filt
  words.forEach((qw,k)=>{for(const [w,c] of qaWordCosts(idx,qw))for(const i of idx.post.get(w)){let s=best.get(i);if(!s)best.set(i,s=new Array(words.length).fill(null));if(s[k]===null||c<s[k])s[k]=c;}});
  const need=words.length<=2?1:Math.ceil(words.length*0.6),rows=[];
  for(const [i,s] of best){const hit=s.filter(c=>c!==null);if(hit.length<need)continue;const t=idx.titles[i];rows.push({t,m:hit.length,c:hit.reduce((a,b)=>a+b,0),p:qn.length>3&&t.norm.includes(qn)?1:0});}
- rows.sort((a,b)=>b.m-a.m||b.p-a.p||a.c-b.c||b.t.id-a.t.id);return rows.slice(0,limit).map(r=>[r.t.id,r.t.title,[]]);}
+ rows.sort((a,b)=>b.m-a.m||b.p-a.p||a.c-b.c||b.t.id-a.t.id);return rows.slice(0,limit).map(r=>[r.t.id,r.t.title,[],r.t.ta]);}
 const qaMemo=new Map();
 async function qaRpc(fn,args,key,ttl,shape=d=>d){const hit=qaMemo.get(key);if(hit&&Date.now()-hit.t<ttl)return hit.d;
  const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!anon)throw Error("Missing public gateway");
