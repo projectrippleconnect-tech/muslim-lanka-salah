@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/discover-cards`: Discover links as compact cards
+
+- **Owner request (11 Dec, with phone screenshots):** show the Discover entries as compact cards people can press.
+- **CSS only** (`app/src/styles.css`, markup and JS unchanged): *Your space* is a two-column grid of cards (icon, title, two-line subtitle, small chevron); *Ask a Scholar* is one wide card; the three HAC links are three small cards in a row (✓ certified, ✕ cancelled). Cards shrink slightly when pressed. Rebuilt v42 (`npm run build`).
+- **Tests:** `test-browser-v42.py` +3 (two per row, HAC row, a card still opens its sheet). 40 unit suites; browser qa/v29/v41/v42 pass. Checked by screenshot at 390 px in English, Tamil and Sinhala.
+
 ## 2026-12-10 · Claude · release v41
 
 - Owner approved ("go ahead and don't wait for my approval", 10 Dec). Merged #49 (`5d281cb`) after CI passed, CI passed again on main, then `Deploy production` run 48508160234. Live check: `?api=qa&q=tawheed meening` → fuzzy results led by "What Is the Meaning of Tawhid?". Rollback: `release/index-v40.ts`.
