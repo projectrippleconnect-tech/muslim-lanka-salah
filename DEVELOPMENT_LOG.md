@@ -4,11 +4,11 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
-## 2026-12-11 · Claude · `claude/discover-cards`: Discover links as compact cards
+## 2026-12-11 · Claude · `claude/discover-cards`: v43 Discover links as compact cards
 
 - **Owner request (11 Dec, with phone screenshots):** show the Discover entries as compact cards people can press.
-- **CSS only** (`app/src/styles.css`, markup and JS unchanged): *Your space* is a two-column grid of cards (icon, title, two-line subtitle, small chevron); *Ask a Scholar* is one wide card; the three HAC links are three small cards in a row (✓ certified, ✕ cancelled). Cards shrink slightly when pressed. Rebuilt v42 (`npm run build`).
-- **Tests:** `test-browser-v42.py` +3 (two per row, HAC row, a card still opens its sheet). 40 unit suites; browser qa/v29/v41/v42 pass. Checked by screenshot at 390 px in English, Tamil and Sinhala.
+- **CSS only** (`app/src/styles.css`, markup and JS unchanged): *Your space* is a two-column grid of cards (icon, title, two-line subtitle, small chevron); *Ask a Scholar* is one wide card; the three HAC links are three small cards in a row (✓ certified, ✕ cancelled). Cards shrink slightly when pressed. v42 was already live, so this is **v43** (`build.py --release 43`; rollback `release/index-v42.ts`, identical to the live v42).
+- **Tests:** new `test-browser-v43.py` 40 (390 and 360 px × English/Tamil/Sinhala: two cards per row, inside the screen, HAC row, Ask a Scholar wide; every card still opens its sheet or tab; HAC links unchanged); v42, v41, v29 also run on the v43 page. Fixed `test-browser-v33.py`: "0 of 11 days" contained "1 days", so it failed on the 11th, 21st and 31st.
 
 ## 2026-12-10 · Claude · release v41
 
