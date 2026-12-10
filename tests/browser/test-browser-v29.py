@@ -88,6 +88,7 @@ with sync_playwright() as p:
     check('source line credits HAC, counts brands and outlets, shows the date', 'hac.lk' in src and '6 brands' in src and '%d outlets' % (24 + 1) in src and '7 Dec' in src, src)
     home = page.inner_text('#dscResults')
     check('home shows recent HAC changes (cancelled, added)', 'Old Crunch' in home and 'Cancelled' in home and 'Alli' in home, home)
+    if page.locator('#dscResults .dsc-browse > summary').count(): page.click('#dscResults .dsc-browse > summary'); page.wait_for_timeout(150)  # v41: the list is a dropdown
     check('home lists all brands A-Z with a count', 'All HAC brands (6)' in home and page.locator('#dscResults .dsc-row').count() == 6, home[-300:])
     names = page.eval_on_selector_all('#dscResults .dsc-row strong', 'els=>els.map(e=>e.textContent)')
     check('browse list is alphabetical', names == sorted(names, key=str.lower), names)

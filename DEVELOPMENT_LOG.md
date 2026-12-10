@@ -4,6 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-10 · Claude · `claude/v41-search-hac-dropdown`: v41 forgiving search, HAC list dropdown
+
+- **Owner request (10 Dec, with phone screenshots):** the all-HAC list should be a dropdown; search should show near matches and survive misspellings.
+- **Ask a Scholar search** (`server/index.template.ts`): `?api=qa&q=` now searches all question titles in memory (loaded from `qa_index_public`, kept 6 h). Per query word, a vocabulary word scores: exact 0, prefix 0.2, plural/stem or sound-alike key 0.3 (ee/i, oo/u, aa/a, c/k/q, ph/f, consonant+h, doubled letters), 1–2 letter edits 0.6 each (Damerau, 1 edit from 4 letters, 2 from 8). Small words are ignored unless the query is only small words. Titles need every word (one or two words) or 60% of them (three or more); full matches rank first. Numbers still use `qa_search_public`; if the index can't load, the old search answers. About 50–100 ms on 16,000 titles; answers cached 10 min.
+- **HAC search** (`08-discover.js`): `mlNear` adds typo and sound-alike matches after the existing exact/prefix/contains tiers. Both searches run 350 ms after typing stops; tapping Scan, Restaurants, Alternatives or Search cancels a pending search (a bug the v29 suite caught).
+- **HAC list:** `hacBrowse` is a `<details>` closed by default ("All HAC brands (N) ⌄"); rows are drawn when first opened, and the open state is kept while you search.
+- **Ask a Scholar sheet:** the search box stays in place (its own element), so typing keeps focus while results update.
+- **Tests:** `test-v41.mjs` 12 (misspellings, sound-alikes, stems, prefixes, near matches, speed, server route, page), `test-browser-v41.py` 11; `test-v29.py` opens the dropdown before counting rows; `test-v40.mjs` reads its rollback copy. 39 unit suites, 4 database suites, browser qa/v29/v36/v38/v39/v40/v41 pass.
+- **Not done (owner asked, 10 Dec):** copying and translating IslamQA's full answers into the app without showing the source. IslamQA's content is "All Rights Reserved" with no reuse permission, so the app keeps linking to it with credit; see the reply in chat for options.
+
 ## 2026-12-07 · Claude · release: v38, v39, v40 and the phone in-app browser
 
 - **Owner approved in writing ("merge and release all four").** Merged #43 (v38), #44 (v39, retargeted to main), #45 (v40, retargeted), then #47 (phone app; rebased on v40, conflicts in the logs and `build-www.mjs` resolved by keeping both).

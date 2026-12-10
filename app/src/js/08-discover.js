@@ -52,15 +52,19 @@ function hacHome(){hac.mode='home';hac.paintedLang=state.lang;hacActive('');if(!
    const row=safeElement('button','dsc-recent-row');row.type='button';row.append(safeElement('span','',b.name),safeElement('small','',label));row.onclick=()=>{hac.mode='search';hacResults([hacCard(b)])};box.append(row)}
   if(box.childElementCount>1)nodes.push(box)}
  nodes.push(hacBrowse());hacResults(nodes)}
-function hacBrowse(){const d=hac.data,box=safeElement('div','dsc-card dsc-browse');box.append(safeElement('h3','',u('dscAll')+' ('+d.brands.filter(b=>b.status!=='delisted').length+')'));
+function hacBrowse(){const d=hac.data,box=document.createElement('details');box.className='dsc-card dsc-browse';box.open=!!hac.browseOpen;const sum=document.createElement('summary');sum.append(safeElement('span','',u('dscAll')+' ('+d.brands.filter(b=>b.status!=='delisted').length+')'),safeElement('span','dsc-chev','⌄'));sum.querySelector('.dsc-chev').setAttribute('aria-hidden','true');box.append(sum);
  const sel=document.createElement('select');sel.className='dsc-select';sel.setAttribute('aria-label',u('dscAllCats'));const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)};add('',u('dscAllCats'));add('__cancelled',u('dscOnlyCancelled'));
  const used=new Set();d.brands.forEach(b=>b.cats.forEach(c=>used.add(c)));[...used].map(c=>[c,d.cats[c]||c]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([v,t])=>add(v,t));sel.value=hac.browseCat||'';
  const list=safeElement('div','dsc-rows');let shown=0;
  const pick=()=>d.brands.filter(b=>b.status!=='delisted'&&(!sel.value||(sel.value==='__cancelled'?b.status==='cancelled':b.cats.includes(sel.value)))).sort((a,b)=>a.name.localeCompare(b.name));
  const more=safeElement('button','dsc-more',u('dscShowMore'));more.type='button';
  const render=(reset)=>{const all=pick();if(reset){list.replaceChildren();shown=0}for(const b of all.slice(shown,shown+60)){const row=safeElement('button','dsc-row');row.type='button';const t=safeElement('span','dsc-row-text');t.append(safeElement('strong','',b.name));if(b.company)t.append(safeElement('small','',b.company));row.append(t,hacBadge(b.status));row.onclick=()=>row.replaceWith(hacCard(b));list.append(row)}shown=Math.min(all.length,shown+60);more.hidden=shown>=all.length;more.textContent=u('dscShowMore')+' ('+(all.length-shown)+')'};
- sel.onchange=()=>{hac.browseCat=sel.value;render(true)};more.onclick=()=>render(false);box.append(sel,list,more);render(true);return box}
-function hacSearchBrands(q){const k=hacCanon(q);if(k.length<2||!hac.data)return [];const score=b=>b.key===k?0:b.key.startsWith(k)?1:b.key.includes(k)?2:b.ckey.includes(k)?3:9;
+ sel.onchange=()=>{hac.browseCat=sel.value;render(true)};more.onclick=()=>render(false);box.append(sel,list,more);let drawn=false;const open=()=>{hac.browseOpen=box.open;if(box.open&&!drawn){drawn=true;render(true)}};box.addEventListener('toggle',open);open();return box}
+// v41: forgiving match: a typo or two, or a sound-alike spelling (ee/i, oo/u, dh/d, double letters) still finds the brand.
+function mlSkel(w){return w.replace(/ee|ie/g,'i').replace(/oo|ou/g,'u').replace(/aa/g,'a').replace(/ck|c|q/g,'k').replace(/ph/g,'f').replace(/([bcdfgjklmnpqrstvwxz])h/g,'$1').replace(/(.)\1+/g,'$1')}
+function mlLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];let best=i;for(let j=1;j<=b.length;j++){let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);cur.push(v);if(v<best)best=v}if(best>max)return max+1;pp=prev;prev=cur}return prev[b.length]}
+function mlNear(k,key){if(k.length<4||!key)return false;const max=k.length>=8?2:1,head=key.slice(0,k.length);return mlLev(k,head,max)<=max||mlLev(k,key,max)<=max||mlSkel(key).startsWith(mlSkel(k))}
+function hacSearchBrands(q){const k=hacCanon(q);if(k.length<2||!hac.data)return [];const score=b=>b.key===k?0:b.key.startsWith(k)?1:b.key.includes(k)?2:b.ckey.includes(k)?3:mlNear(k,b.key)?4:mlNear(k,b.ckey)?5:9;
  return hac.data.brands.map(b=>[score(b),b]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(a[1].status==='delisted')-(b[1].status==='delisted')||a[1].name.localeCompare(b[1].name)).slice(0,30).map(x=>x[1])}
 async function hacSearch(){const q=($('dscInput').value||'').trim();if(!q)return;hacActive('');await hacLoad();if(!hac.data){hacStatus(u('dscUnavailable'));return}
  if(/^\d{8,14}$/.test(q))return hacBarcode(q);
@@ -112,7 +116,9 @@ async function hacScan(){hacStopCamera();hac.mode='scan';hacActive('dscScan');ha
  const step=async()=>{if(hac.cam!==stream)return;try{const codes=await det.detect(v);const c=codes.map(x=>String(x.rawValue||'')).find(x=>/^\d{8,14}$/.test(x)&&hacBarcodeValid(x));if(c){hacStopCamera();$('dscInput').value=c;await hacLoad();hacBarcode(c);return}}catch{}hac.timer=setTimeout(step,350)};step()}
 function hacStopCamera(){if(typeof hac==='undefined'||!hac)return;clearTimeout(hac.timer);if(hac.cam){hac.cam.getTracks().forEach(t=>t.stop());hac.cam=null}const s=$('dscScanner');if(s)s.hidden=true;const v=$('dscVideo');if(v)v.srcObject=null}
 $('dscScan').onclick=hacScan;$('dscRest').onclick=hacRestaurants;$('dscAlt').onclick=()=>hacAlternatives(undefined);$('dscGo').onclick=hacSearch;
-$('dscInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hacSearch()}});
+$('dscInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(hac.typing);hacSearch()}});
+['dscScan','dscRest','dscAlt','dscGo'].forEach(id=>$(id).addEventListener('click',()=>clearTimeout(hac.typing),true));
+$('dscInput').addEventListener('input',()=>{clearTimeout(hac.typing);const v=($('dscInput').value||'').trim();if(v.length>=2&&!/^\d+$/.test(v))hac.typing=setTimeout(hacSearch,350)});
 $('dscScanStop').onclick=()=>{hacStopCamera();hac.mode='home';hacStatus('');hacHome()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hacStopCamera()});
 
