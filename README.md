@@ -27,7 +27,8 @@ Browser ──► Vercel project "muslim-lanka-live"  (bridge-v20/: fixed-origin
         Supabase project "Muslim Lanka" (tkcgbjttebqqgwdmzzhm)
           Edge Function  muslim-lanka-web              ← public app, source: release/index.ts
           Edge Function  muslim-lanka-combined-stage   ← staging
-          Edge Function  muslim-lanka-staff            ← staff/catalog tools
+          Edge Function  muslim-lanka-staff            ← staff/catalog tools (and LIVE review)
+          Edge Function  muslim-lanka-live-sync        ← LIVE collector (pg_cron, docs/LIVE.md)
           Postgres (catalog, submissions, staff; RLS on)
 
 Android ──► native/android-v21/  (WebView loads bundled assets/salah.html; Kotlin sensors + exact alarms)

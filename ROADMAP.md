@@ -84,8 +84,9 @@ The owner sets priorities. Agents add items, and mark work in progress with thei
 
 ## Muslim Lanka LIVE (plan: `docs/LIVE-PLAN.md`)
 
-- 🟨 Plan and source check (`claude/live-plan`). ⛔ Owner: decisions in section 9 of the plan
-- ⬜ Phase 1: tables + RLS, `muslim-lanka-live-sync` (ACJU, HAC changes, MRCA, DMC, Met, SLBFE), staff LIVE tab, LIVE tab + home preview, sharing and `/live/<id>` pages
+- ✅ Plan and source check; owner decisions 11 Dec (fifth tab + Today preview, all categories, no international news)
+- 🟨 Phase 1 built on `claude/live-plan` (v44): tables + RLS, `muslim-lanka-live-sync` (ACJU, MRCA, SLBFE, DMC warnings, HAC changes), staff LIVE tab, LIVE tab + Today preview, sharing and `?live=<id>` links with WhatsApp previews. ⛔ Owner: approve the migration, collector, schedule, staff portal and v44 deploys (`docs/LIVE.md`); have the Tamil/Sinhala wording read once
+- ⬜ Met Department advisories (PDF only; not in phase 1)
 - ⬜ Phase 2: AI drafts (needs an API key), duplicates, more sources
 - ⬜ Phase 3: My Town, push notifications (FCM topics), daily briefing
 - ⬜ Phase 4: share images, app links (needs Play account), own domain

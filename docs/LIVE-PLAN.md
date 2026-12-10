@@ -1,6 +1,6 @@
 # Muslim Lanka LIVE: plan (draft for owner approval)
 
-Status: **plan only, nothing built.** Written 11 Dec 2026 by Claude from the owner's master prompt ("Muslim Lanka LIVE — Everything That Matters"). The owner approves the decisions in section 9 before Phase 1 starts.
+Status: **Phase 1 built, not deployed** (see [`LIVE.md`](LIVE.md)). Written 11 Dec 2026 by Claude from the owner's master prompt ("Muslim Lanka LIVE — Everything That Matters"). Owner decisions (11 Dec): a fifth LIVE tab plus the Today preview; all categories at the start, including other useful information; international Muslim news left out for now; build Phase 1 on a branch, stage first. Still open: permission emails (ACJU, MRCA, Sailan Muslim), AI key (Phase 2), own domain.
 
 ## 1. What we already have (checked, not assumed)
 

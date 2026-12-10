@@ -77,7 +77,7 @@ with sync_playwright() as p:
     page.goto(url); page.wait_for_timeout(800)
 
     # ---- structure
-    check('bottom bar starts with today, nearby, discover (v32 adds fajr; v37 puts it second)', page.eval_on_selector_all('.bottom-nav .nav-button', 'els=>els.map(e=>e.dataset.tab).join()') in ('today,nearby,discover', 'today,nearby,discover,fajr', 'today,fajr,nearby,discover'))
+    check('bottom bar starts with today, nearby, discover (v32 adds fajr; v37 puts it second; v44 adds live, hidden until the owner turns it on)', page.eval_on_selector_all('.bottom-nav .nav-button', 'els=>els.map(e=>e.dataset.tab).join()') in ('today,nearby,discover', 'today,nearby,discover,fajr', 'today,fajr,nearby,discover', 'today,live,fajr,nearby,discover'))
     check('no More tab and no embedded discover page', page.locator('#moreTab').count() == 0 and page.locator('#discoverFrame').count() == 0)
     page.click('[data-tab="discover"]'); page.wait_for_timeout(900)
     check('discover tab is shown', page.eval_on_selector('#discoverTab', 'e=>e.classList.contains("active")'))

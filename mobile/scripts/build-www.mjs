@@ -10,6 +10,7 @@
 //  5. v29: Discover (HAC directory) reads ?api=hac and ?api=lookup from the production API too.
 //     v30/v31: My Fajr / Rijal Al-Fajr is device-only (no API), so nothing more to rewrite.
 //     v40: masjid facilities read ?api=facilities and send ?api=facility-suggest to the production API too.
+//     v44: LIVE reads ?api=live and sends ?api=live-report to the production API too.
 //  6. Ask a Scholar: islamqa.info links (and since v42 their Google-translated pages, islamqa-info.translate.goog) open in an in-app browser (Capacitor Browser: Chrome Custom Tabs on
 //     Android, Safari View Controller on iOS) instead of leaving the app. Without the plugin, links work as before.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -45,6 +46,8 @@ swap("fetch('?api=hac'", "fetch((ML_NATIVE?ML_API:'')+'?api=hac'");
 swap("fetch('?api=lookup'", "fetch((ML_NATIVE?ML_API:'')+'?api=lookup'");
 swap("fetch('?api=facilities'", "fetch((ML_NATIVE?ML_API:'')+'?api=facilities'");
 swap("fetch('?api=facility-suggest'", "fetch((ML_NATIVE?ML_API:'')+'?api=facility-suggest'");
+swap("fetch('?api=live'", "fetch((ML_NATIVE?ML_API:'')+'?api=live'");
+swap("fetch('?api=live-report'", "fetch((ML_NATIVE?ML_API:'')+'?api=live-report'");
 swap("if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){",
   "if(ML_NATIVE){offlineReady=true}else if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){");
 // Location-pause flag and Android-WebView hooks keep working; remote fetches above are the only network use.

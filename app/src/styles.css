@@ -89,3 +89,49 @@
 .hac-card .nearby-actions a:nth-child(2)::before,.hac-card .nearby-actions a:nth-child(3)::before{content:"✕";background:#f6e6e2;color:#9a4a3a;font-size:12px}
 .hac-card .nearby-actions a:active{transform:scale(.97);background:#e9f2ec}
 @media(max-width:350px){#discoverTab .more-list button{min-height:100px;padding:12px}.hac-card .nearby-actions a{font-size:11px}}
+
+/* v44: Muslim Lanka LIVE (phase 1) */
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d93a2b;box-shadow:0 0 0 3px rgba(217,58,43,.16);margin-right:7px;vertical-align:middle;animation:livePulse 2.4s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 3px rgba(217,58,43,.16)}50%{box-shadow:0 0 0 6px rgba(217,58,43,.05)}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+.live-nav-ico{position:relative;display:inline-flex}.live-nav-ico .live-dot{position:absolute;top:-1px;right:-4px;width:6px;height:6px;margin:0;box-shadow:none}
+.live-header h1{letter-spacing:.02em}
+.live-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:4px 0 10px}
+.live-bar input,.live-bar select{font:inherit;font-size:15px;border:1px solid #dce7de;border-radius:12px;background:#fff;color:#153b34;padding:10px 12px;min-height:44px;min-width:0}
+.live-bar select{max-width:42vw;font-size:13px;font-weight:650;color:#205641}
+.live-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}.live-chips::-webkit-scrollbar{display:none}
+.live-chip{flex:none;border:1px solid #dce7de;background:#fff;color:#2c5a48;border-radius:999px;padding:7px 12px;font:650 12.5px/1.1 inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.live-chip.on{background:#194c3e;border-color:#194c3e;color:#fff}.live-chip.more{color:#6b7c72}
+.live-status{font-size:12px;color:#7a6a3a;margin:2px 0 8px}.live-status:empty{display:none}
+.live-list{display:flex;flex-direction:column;gap:8px}
+.live-card{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;text-align:left;background:#fff;border:1px solid #e1eae3;border-radius:16px;padding:12px 14px;color:#153b34;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .12s ease}
+.live-card:active{transform:scale(.985);background:#f4f8f5}.live-card:focus-visible{outline:2px solid #316e5a;outline-offset:2px}
+.live-card.pinned{border-color:#f0c9c3;box-shadow:inset 3px 0 0 #d93a2b}
+.live-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:#6b7c72;margin:0}
+.live-cat{font-weight:750;color:#1d6347;background:#e9f2eb;border-radius:6px;padding:2px 7px}
+.live-cat-alerts{color:#9a3a2b;background:#fbe9e5}.live-cat-halal{color:#6b5a1d;background:#f6efd9}.live-cat-jobs,.live-cat-education{color:#28507a;background:#e7eef7}
+.live-imp{font-weight:750;color:#b3321f}
+.live-where:before,.live-when:before{content:"·";margin-right:6px;color:#b4c0b8}
+.live-title{font-size:15px;line-height:1.3;font-weight:750;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.live-card.compact .live-title{-webkit-line-clamp:2;font-size:14px}
+.live-sum{font-size:13px;line-height:1.4;color:#4a5f55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.live-src{font-size:11px;color:#7d8c83}
+.live-empty,.live-note{font-size:12.5px;line-height:1.5;color:#6b7c72;text-align:center;margin:14px 6px}
+.live-more{margin:4px 0}
+.live-preview{margin-top:16px}
+.live-preview-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.live-preview-head h2{font-size:15px;margin:0;color:#153b34;letter-spacing:.04em}
+.live-preview-head button{border:0;background:none;color:#1d6347;font-weight:750;font-size:13px;padding:8px 4px;cursor:pointer}
+#livePreviewList{display:flex;flex-direction:column;gap:8px}
+.live-item .live-meta{margin-bottom:8px}
+.live-item-title{font-size:19px;line-height:1.3;margin:0 0 10px;color:#153b34}
+.live-item-sum{font-size:15px;line-height:1.55;color:#2f463d;margin:0 0 12px}
+.live-ended{font-size:13px;color:#8a4b12;background:#fdf3e4;border-radius:10px;padding:8px 10px}
+.live-facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0 0 10px}.live-facts dt{color:#6b7c72}.live-facts dd{margin:0;color:#153b34;font-weight:650}
+.live-item-src{font-size:13px;color:#4a5f55;margin:0 0 6px}
+.live-open{display:inline-block;font-weight:750;font-size:14px;color:#1d6347;padding:6px 0}
+.live-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live-actions .primary-button,.live-actions .secondary-button{margin-top:10px}
+.live-report-btn{display:block;margin:10px auto 0;border:0;background:none;color:#8a6a5a;font-size:12.5px;text-decoration:underline;padding:8px;cursor:pointer}
+.live-getapp{margin-top:14px;padding:12px;border-radius:14px;background:#eef5ef;font-size:13px;color:#2c5a48}.live-getapp p{margin:0}
+.live-report p{margin:0 0 4px;font-weight:650}

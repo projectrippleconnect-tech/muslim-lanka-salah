@@ -166,7 +166,7 @@ insert into public.live_sources (id, name, kind, url, config, category, level, i
  ('slbfe', 'Sri Lanka Bureau of Foreign Employment', 'wp_json', 'https://www.slbfe.lk/wp-json/wp/v2/slbfe-announcement',
   '{"lang":"en","home":"https://www.slbfe.lk/"}', 'jobs', 'B', 360),
  ('dmc-weather', 'Disaster Management Centre: weather warnings', 'dmc_reports', 'https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=273&report_type_id=2&lang=en',
-  '{"only":"warning|advisory|alert|cyclon|depression|red|amber","skip":"^(weather (report|forecast)( \\(tamil language\\))?)$","home":"https://www.dmc.gov.lk/"}', 'alerts', 'C', 15),
+  '{"only":"\\b(warning|advisory|alert|cyclon\\w*|depression|red|amber)\\b","skip":"^(weather (report|forecast)( \\(tamil language\\))?)$","home":"https://www.dmc.gov.lk/"}', 'alerts', 'C', 15),
  ('dmc-landslide', 'Disaster Management Centre: landslide warnings', 'dmc_reports', 'https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=276&report_type_id=5&lang=en',
   '{"home":"https://www.dmc.gov.lk/"}', 'alerts', 'C', 15),
  ('dmc-flood', 'Disaster Management Centre: river and flood warnings', 'dmc_reports', 'https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=277&report_type_id=6&lang=en',

@@ -11,7 +11,7 @@ const ACJU = { id: 'acju', kind: 'wp_json', url: 'https://www.acju.lk/wp-json/wp
   config: { langs: { 150: 'en', 80: 'en', 170: 'ta', 158: 'ta', 164: 'si', 160: 'si' }, only_categories: true } };
 const MRCA = { id: 'mrca', kind: 'wp_json', url: 'https://muslimaffairs.gov.lk/wp-json/wp/v2/posts', config: { lang: 'en' } };
 const DMC = { id: 'dmc-weather', kind: 'dmc_reports', url: 'https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=273&report_type_id=2&lang=en',
-  config: { only: 'warning|advisory|alert|cyclon|depression|red|amber', skip: '^(weather (report|forecast)( \\(tamil language\\))?)$' } };
+  config: { only: '\\b(warning|advisory|alert|cyclon\\w*|depression|red|amber)\\b', skip: '^(weather (report|forecast)( \\(tamil language\\))?)$' } };
 const post = (id, cat, title, date, extra = {}) => ({ id, date_gmt: date, modified_gmt: date, link: 'https://www.acju.lk/p-' + id + '/', title: { rendered: title }, excerpt: { rendered: '<p>Excerpt of ' + id + ' &amp; more</p>' }, categories: [cat], ...extra });
 const ACJU_POSTS = [
   post(26689, 150, 'ACJU Calls Upon the Public to Engage in Du&#8216;a Amidst the Ongoing Floods', '2026-12-08T09:50:54'),
@@ -31,6 +31,7 @@ ${row('Warning for the Cyclonic Storm in the Southwest Bay of Bengal (Red)', '20
 ${row('Warning for the Cyclonic Storm in the Southwest Bay of Bengal (Red)', '2026-12-10', '11:00', '/images/dmcreports/Warning_for_the_Cyclonic_Storm_in_the_Southwest_Bay_of_Bengal_(Red)_at_1100hrs_on_2026__1796886324.pdf')}
 ${row('Warning for the Cyclonic Storm in the Southwest Bay of Bengal', '2026-12-10', '04:00', 'https://other.example/a.pdf')}
 ${row('Advisory for heavy rain (Amber)', '2026-11-20', '10:00', '/images/dmcreports/old__1.pdf')}
+${row('Rainfall considered normal for the season', '2026-12-10', '09:00', '/images/dmcreports/n__2.pdf')}
 </tbody></table></body></html>`;
 
 function site(routes, hits = []) {
@@ -94,7 +95,7 @@ await test('DMC reports: warnings kept, routine forecasts and duplicates dropped
   assert.equal(items[1].url, null, 'a link to another site is dropped');
   assert.ok(items.every(i => i.category === 'alerts' && i.lang === 'en'));
   const land = parseDmcReports(DMC_HTML, { ...DMC, config: {} }, NOW);
-  assert.equal(land.length, 5, 'a landslide or flood table keeps every row of the last 3 days, once each');
+  assert.equal(land.length, 6, 'a landslide or flood table keeps every row of the last 3 days, once each');
 });
 await test('safeFetch: sends ETag and Last-Modified, accepts 304', async () => {
   const hits = [];
