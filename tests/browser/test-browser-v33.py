@@ -1,5 +1,5 @@
 """Headless Chrome check of v33: the Rijal Al-Fajr milestone line (EN/TA/SI) and restaurant Directions in Discover."""
-import http.server, threading, os, json
+import http.server, threading, os, json, re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(url); page.wait_for_timeout(800); page.click('[data-tab="fajr"]'); page.wait_for_timeout(300)
     check('nothing recorded: "Next: First Fajr"', note(page) == 'Next: First Fajr', note(page))
-    check('no "1 days" anywhere in the tab', '1 days' not in page.inner_text('#fajrTab'))
+    check('no "1 days" anywhere in the tab', not re.search(r'(?<!\d)1 days', page.inner_text('#fajrTab')))  # not "0 of 11 days" on the 11th
     page.click('#fjTabMark'); page.wait_for_timeout(200)
     check('after the first Fajr: "Next: 7 days (6 to go)"', note(page) == 'Next: 7 days (6 to go)', note(page))
     page.click('#fjTabUndo'); page.wait_for_timeout(200)

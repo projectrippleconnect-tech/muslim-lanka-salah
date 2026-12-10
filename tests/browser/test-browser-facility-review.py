@@ -5,7 +5,7 @@ the tab is shown only to an administrator who completed MFA, the queue renders Y
 the right decision after confirmation, Cancel sends nothing, errors are shown, and there are no JavaScript errors.
 Run: python3 tests/browser/test-browser-facility-review.py
 """
-import http.server, threading, json, re
+import http.server, threading, json, re, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -65,7 +65,7 @@ def sign_in(page):
     page.wait_for_selector('#main:not([hidden])')
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); page = b.new_page(viewport={'width': 390, 'height': 844}); errors = []
+    b = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox']); page = b.new_page(viewport={'width': 390, 'height': 844}); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     sign_in(page)
     page.wait_for_selector('#records .item')
