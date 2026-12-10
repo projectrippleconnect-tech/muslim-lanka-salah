@@ -42,3 +42,10 @@ echo "$fac"
 ftotal=$(echo "$fac" | grep -c '|' || true); ffails=$(echo "$fac" | grep -c '|FAIL$' || true)
 echo "FACILITIES TOTAL $((ftotal-ffails))/$ftotal"
 [ "$ftotal" -ge 28 ] && [ "$ffails" -eq 0 ]
+# Owner review from the staff portal
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210184310_masjid_facility_review.sql
+rev=$(psql -d ml_test -At -F'|' -f supabase/tests/masjid_facility_review.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$rev"
+rtotal=$(echo "$rev" | grep -c '|' || true); rfails=$(echo "$rev" | grep -c '|FAIL$' || true)
+echo "REVIEW TOTAL $((rtotal-rfails))/$rtotal"
+[ "$rtotal" -ge 27 ] && [ "$rfails" -eq 0 ]

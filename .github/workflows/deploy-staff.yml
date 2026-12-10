@@ -1,0 +1,45 @@
+name: Deploy staff portal
+
+# Deploys supabase/functions/muslim-lanka-staff/index.ts to the muslim-lanka-staff Edge Function.
+# Trigger: push the approved commit to the branch claude/deploy-staff, or run it by hand from the Actions tab.
+# Only with the owner's written approval (AGENTS.md rule 4). Uses the repository secret SUPABASE_ACCESS_TOKEN.
+on:
+  push:
+    branches: ['claude/deploy-staff']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staff
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FUNCTION: muslim-lanka-staff
+      PROJECT: tkcgbjttebqqgwdmzzhm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the function before deploying
+        run: |
+          test -n "${{ secrets.SUPABASE_ACCESS_TOKEN }}" || { echo "Missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          node tests/unit/test-supabase-v21.mjs
+          echo "index.ts sha256: $(sha256sum supabase/functions/$FUNCTION/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          mkdir -p "deploy/supabase/functions/$FUNCTION"
+          cp "supabase/functions/$FUNCTION/index.ts" "deploy/supabase/functions/$FUNCTION/index.ts"
+          cd deploy
+          supabase functions deploy "$FUNCTION" --project-ref "$PROJECT" --no-verify-jwt --use-api --yes
+          echo "Deployed $FUNCTION" >> "$GITHUB_STEP_SUMMARY"
