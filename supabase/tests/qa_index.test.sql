@@ -95,4 +95,32 @@ select public.qa_ok('search: unlisted questions left out', jsonb_array_length(pu
 select public.qa_ok('search: empty input gives nothing', jsonb_array_length(public.qa_search_public('  ')->'questions') = 0 and jsonb_array_length(public.qa_search_public(null)->'questions') = 0);
 reset role;
 
+-- 8 Tamil titles (20261210100000_qa_tamil.sql)
+create or replace function public.qa_snap_ta(ids int[], complete boolean default true) returns jsonb language sql as $$
+  select jsonb_build_object('format',1,'complete',complete,'categories',jsonb_build_array(jsonb_build_object('id',15,'name',' தலைப்பு  15 ')),'questions',(select jsonb_agg(jsonb_build_object('id',i,'title','  கேள்வி   '||i||' ')) from unnest(ids) i));
+$$;
+select public.qa_ok('anon cannot call qa_ingest_i18n', not has_function_privilege('anon','public.qa_ingest_i18n(text,jsonb)','execute'));
+set role anon;
+select public.qa_expect_fail('anon cannot read Tamil titles table', $q$select * from public.qa_question_i18n$q$);
+reset role;
+set role service_role;
+select public.qa_expect_fail('only ta is accepted', $q$select public.qa_ingest_i18n('si', public.qa_snap_ta(array[1001]))$q$);
+select public.qa_ok('Tamil snapshot accepted', (public.qa_ingest_i18n('ta', public.qa_snap_ta(array[1001,1003,1005,9999]))->>'accepted')::boolean);
+reset role;
+select public.qa_ok('Tamil titles stored and trimmed', (select title from public.qa_question_i18n where question_id = 1003) = 'கேள்வி 1003');
+select public.qa_ok('Tamil topic name stored', (select name from public.qa_category_i18n where category_id = 15) = 'தலைப்பு 15');
+select public.qa_ok('Tamil run does not move the English synced_at', (public.qa_topics_public()->>'synced_at')::timestamptz < (select max(received_at) from public.qa_sync_runs));
+select public.qa_ok('topics carry the Tamil name as 6th element', (select c->>5 from jsonb_array_elements(public.qa_topics_public()->'categories') c where (c->>0)::int = 15) = 'தலைப்பு 15');
+select public.qa_ok('Tamil run logged with lang ta', (select lang from public.qa_sync_runs order by id desc limit 1) = 'ta');
+set role anon;
+select public.qa_ok('branch carries the Tamil title as 4th element', (select q->>3 from jsonb_array_elements(public.qa_branch_public(15)->'questions') q where (q->>0)::int = 1003) = 'கேள்வி 1003');
+select public.qa_ok('no Tamil title: 4th element is null', (select jsonb_typeof(q->3) from jsonb_array_elements(public.qa_branch_public(3)->'questions') q where (q->>0)::int = 1002) = 'null');
+select public.qa_ok('index carries Tamil titles', (select count(*) from jsonb_array_elements(public.qa_index_public()->'questions') q where q->>3 is not null) = 3);
+select public.qa_ok('number search carries the Tamil title', (public.qa_search_public('#1005')->'questions'->0->>3) = 'கேள்வி 1005');
+reset role;
+set role service_role;
+select public.qa_ok('Tamil: refuses a complete snapshot that drops >20%', not (public.qa_ingest_i18n('ta', public.qa_snap_ta(array[1001]))->>'accepted')::boolean);
+select public.qa_ok('Tamil: complete snapshot removes a missing title', (public.qa_ingest_i18n('ta', public.qa_snap_ta(array[1001,1003,1005,1007]))->>'removed')::int = 1);
+reset role;
+
 select name, case when ok then 'PASS' else 'FAIL' end from public.qa_results order by id;
