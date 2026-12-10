@@ -4,6 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/facility-review`: owner review page for masjid facility suggestions
+
+- **Owner request (11 Dec):** a simple owner-only page to approve or reject facility suggestions instead of the Supabase Table Editor; owner approved deploying it completely ("Go ahead and deploy it completely").
+- **Database** (`20261210184310_masjid_facility_review.sql`, additive): `facility_review_queue()` groups pending suggestions per masjid + facility with Yes/No counts and the current published value; `facility_review(osm_key, facility, 'yes'|'no'|'reject')` publishes an answer through the existing review triggers (or as `owner` if nobody reported that answer), rejects the other answer, and writes `private.masjid_facility_review_audit`. Both need an active administrator with an MFA (aal2) session, like `settings_save`.
+- **Staff portal** (`muslim-lanka-staff`): new **Masjid facilities** tab, administrators only, opened first after sign-in; Publish Yes / Publish No / Reject with confirmation, map link. Setup note: one administrator account is enough for this tab.
+- **Tests:** DB `masjid_facility_review.test.sql` 27 (anon, reviewer, no-MFA and no-user refused; counts; validation; yes/no/reject; owner answer; audit; no double review) plus all existing DB suites; `test-browser-facility-review.py` 17 (390 px and 360 px, cancel sends nothing, errors, reviewer can't see the tab, no JS errors); `test-supabase-v21.mjs`.
+- The public app (`release/index.ts`) is unchanged.
+- **Production (owner approved, 11 Dec):** migration applied as **20261210184310** (server md5 = file, `CHECKSUMS.md5` 23 lines); staff portal deployed by `Deploy staff portal` from `claude/deploy-staff`.
+- **Owner account (owner request, 11 Dec):** the owner created their Auth user in the dashboard; Claude added it to `staff_members` as the only active `administrator`. The owner enrolls their own authenticator at first sign-in.
+
 ## 2026-12-10 · Claude · release v41
 
 - Owner approved ("go ahead and don't wait for my approval", 10 Dec). Merged #49 (`5d281cb`) after CI passed, CI passed again on main, then `Deploy production` run 48508160234. Live check: `?api=qa&q=tawheed meening` → fuzzy results led by "What Is the Meaning of Tawhid?". Rollback: `release/index-v40.ts`.
