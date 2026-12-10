@@ -161,7 +161,8 @@ export async function dryRun({ fetchImpl = fetch, sleep = ms => new Promise(r =>
   await sleep(delay);
   const page = first ? await fetchPage({ fetchImpl, cat: first, page: 1, lang }) : null;
   let page2 = null;
-  if (first) { await sleep(delay); page2 = await fetchPage({ fetchImpl, cat: first, page: 2, lang }); }
+  // A small topic (the Tamil section has many with one answer) has no page 2: IslamQA answers 404, which is fine here.
+  if (first) { await sleep(delay); try { page2 = await fetchPage({ fetchImpl, cat: first, page: 2, lang }); } catch (e) { if (!/HTTP 404/.test(String(e?.message))) throw e; } }
   const ids1 = new Set((page?.answers || []).map(a => a[0]));
   return { page2_answers: page2?.answers.length ?? 0, page2_new: (page2?.answers || []).filter(a => !ids1.has(a[0])).length, page2_sample: page2?.answers.slice(0, 3) ?? [], top_categories: root.cats.length, sample_categories: root.cats.slice(0, 20), first_category: first ?? null, sub_categories: page?.cats.slice(0, 20) ?? [], last_page: page?.last ?? null, answers_on_page: page?.answers.length ?? 0, sample_answers: page?.answers.slice(0, 10) ?? [] };
 }
