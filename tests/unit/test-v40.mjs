@@ -1,7 +1,7 @@
 // v40: masjid facility icons + community suggestions. Server routes in a fake Deno, page logic in a small DOM stub.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
-const ts = fs.readFileSync('release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v40.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v40.mjs', 'utf8');
+const ts = fs.readFileSync(fs.existsSync('release/index-v40.ts') ? 'release/index-v40.ts' : 'release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v40.html', 'utf8'), mjs = fs.readFileSync('app/snapshots/live-v40.mjs', 'utf8');
 const snap = JSON.parse(fs.readFileSync('data/mosques/mosque-snapshot-v20.json', 'utf8'));
 const M0 = snap.items[0], K0 = M0.osm_type + '/' + M0.osm_id, M1 = snap.items[1], K1 = M1.osm_type + '/' + M1.osm_id;
 const SB = 'https://x.supabase.co', DEVICE = 'Abcdefghijklmnopqrstuvwxyz012345';

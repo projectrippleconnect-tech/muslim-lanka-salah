@@ -100,6 +100,33 @@ async function hacDirectory(){if(hacMemo&&Date.now()-hacMemo.t<600000)return hac
  if(!r.ok)throw Error("hac directory "+r.status);
  const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.brands))throw Error("Invalid hac directory");
  hacMemo={t:Date.now(),d};return d;}
+// v41: forgiving search over all question titles (typos, plurals, prefixes, partial matches), in memory for 6 hours.
+const QA_STOP=new Set("a an and are as at be by can do does for from he her his how i if in is it me my no not of on or she that the their there they this to was we what when which who why will with you your".split(" "));
+let qaIdx=null,qaIdxLoading=null;
+function qaSkel(w){return w.replace(/ee|ie/g,"i").replace(/oo|ou/g,"u").replace(/aa/g,"a").replace(/ck|c|q/g,"k").replace(/ph/g,"f").replace(/([bcdfgjklmnpqrstvwxz])h/g,"$1").replace(/(.)\1+/g,"$1");}
+function qaStem(w){return w.length<5?w:w.replace(/(ings|ing|ers|er|ed|ies|es|s)$/,"").replace(/(.)\1$/,"$1");}
+function qaNorm(s){return String(s??"").normalize("NFKD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/['’`ʿʾ]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
+function qaLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const cur=[i];let best=i;for(let j=1;j<=b.length;j++){let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  if(pp&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);cur.push(v);if(v<best)best=v;}
+  if(best>max)return max+1;pp=prev;prev=cur;}return prev[b.length];}
+async function qaIndexLoad(){if(qaIdx&&Date.now()-qaIdx.t<21600000)return qaIdx;if(qaIdxLoading)return qaIdxLoading;
+ qaIdxLoading=(async()=>{try{const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!anon)throw Error("Missing public gateway");
+  const r=await fetch(new URL("/rest/v1/rpc/qa_index_public",base),{method:"POST",headers:{apikey:anon,authorization:"Bearer "+anon,"content-type":"application/json",accept:"application/json"},body:"{}",signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error("qa index "+r.status);const d=await r.json();if(!d||d.format!==1||!Array.isArray(d.questions)||!d.questions.length)throw Error("Invalid qa index");
+  const titles=[],post=new Map();for(const q of d.questions){if(!Array.isArray(q)||!Number.isInteger(q[0])||typeof q[1]!=="string")continue;const i=titles.length,norm=qaNorm(q[1]);titles.push({id:q[0],title:q[1].slice(0,300),norm});
+   for(const w of new Set(norm.split(" ")))if(w){let a=post.get(w);if(!a)post.set(w,a=[]);a.push(i);}}
+  qaIdx={t:Date.now(),titles,post,vocab:[...post.keys()]};return qaIdx;}finally{qaIdxLoading=null;}})();return qaIdxLoading;}
+// Cost of each vocabulary word for one query word: 0 exact, small for prefix/plural, more for 1-2 letter typos.
+function qaWordCosts(idx,q){const out=new Map(),max=q.length>=8?2:q.length>=4?1:0,qs=qaSkel(q),qst=qaStem(q);
+ for(const w of idx.vocab){let c=-1;if(w===q)c=0;else if(q.length>=4&&(qaSkel(w)===qs||(qst.length>=3&&qaStem(w)===qst)))c=0.3;else if(q.length>=3&&w.startsWith(q))c=0.2;else if(w.length>=4&&q.startsWith(w)&&q.length-w.length<=2)c=0.3;
+  else if(max){const d=qaLev(q,w,max);if(d<=max)c=0.6*d;}if(c>=0)out.set(w,c);}return out;}
+function qaFuzzy(idx,text,limit=60){const qn=qaNorm(text),all=qn.split(" ").filter(w=>w.length>1).slice(0,8);if(!all.length)return [];
+ const words=all.filter(w=>!QA_STOP.has(w)).length?all.filter(w=>!QA_STOP.has(w)):all;const best=new Map();
+ words.forEach((qw,k)=>{for(const [w,c] of qaWordCosts(idx,qw))for(const i of idx.post.get(w)){let s=best.get(i);if(!s)best.set(i,s=new Array(words.length).fill(null));if(s[k]===null||c<s[k])s[k]=c;}});
+ const need=words.length<=2?1:Math.ceil(words.length*0.6),rows=[];
+ for(const [i,s] of best){const hit=s.filter(c=>c!==null);if(hit.length<need)continue;const t=idx.titles[i];rows.push({t,m:hit.length,c:hit.reduce((a,b)=>a+b,0),p:qn.length>3&&t.norm.includes(qn)?1:0});}
+ rows.sort((a,b)=>b.m-a.m||b.p-a.p||a.c-b.c||b.t.id-a.t.id);return rows.slice(0,limit).map(r=>[r.t.id,r.t.title,[]]);}
 const qaMemo=new Map();
 async function qaRpc(fn,args,key,ttl,shape=d=>d){const hit=qaMemo.get(key);if(hit&&Date.now()-hit.t<ttl)return hit.d;
  const base=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!anon)throw Error("Missing public gateway");
@@ -179,7 +206,11 @@ Deno.serve(async req=>{
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only index"},405);
   const cat=u.searchParams.get("cat"),q=u.searchParams.get("q");let job,age=3600;
   if(cat!==null){if(!/^[1-9][0-9]{0,8}$/.test(cat))return send({error:"Bad topic"},400);const id=Number(cat);job=()=>qaRpc("qa_branch_public",{p_cat:id},"c"+cat,3600000,d=>({format:2,category:id,questions:(Array.isArray(d.questions)?d.questions:[]).filter(q=>Array.isArray(q)&&Array.isArray(q[2])&&q[2].includes(id))}));}
-  else if(q!==null){const t=q.trim().slice(0,100);if(!t)return send({error:"Empty search"},400);age=600;job=()=>qaRpc("qa_search_public",{p_q:t},"q"+t.toLowerCase(),600000);}
+  else if(q!==null){const t=q.trim().slice(0,100);if(!t)return send({error:"Empty search"},400);age=600;
+   job=async()=>{if(/^\s*#?\s*[0-9]{1,9}\s*$/.test(t))return qaRpc("qa_search_public",{p_q:t},"q"+t,600000);
+    const key="f"+qaNorm(t),hit=qaMemo.get(key);if(hit&&Date.now()-hit.t<600000)return hit.d;
+    let d;try{d={format:2,fuzzy:true,questions:qaFuzzy(await qaIndexLoad(),t)};}catch{return qaRpc("qa_search_public",{p_q:t},"q"+t.toLowerCase(),600000);}
+    if(qaMemo.size>400)qaMemo.delete(qaMemo.keys().next().value);qaMemo.set(key,{t:Date.now(),d});return d;};}
   else job=async()=>{const d=await qaRpc("qa_topics_public",{},"topics",3600000);if(!Array.isArray(d.categories)||!d.categories.length)throw Error("Empty qa index");return d;};
   let d=null;try{d=await job();}catch{d=null;}
   if(!d)return send({available:false,error:"Question index not available yet"},503);

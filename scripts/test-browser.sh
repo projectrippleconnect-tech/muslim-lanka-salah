@@ -49,5 +49,8 @@ run 'APP_HTML=app/snapshots/live-v39.html python tests/browser/test-browser-v29.
 run 'python tests/browser/test-browser-v40.py'
 run 'APP_HTML=app/snapshots/live-v40.html python tests/browser/test-browser-v39.py'
 run 'APP_HTML=app/snapshots/live-v40.html python tests/browser/test-browser-v29.py'
+run 'python tests/browser/test-browser-v41.py'
+run 'APP_HTML=app/snapshots/live-v41.html python tests/browser/test-browser-v40.py'
+run 'APP_HTML=app/snapshots/live-v41.html python tests/browser/test-browser-v29.py'
 echo "Suites passed: $passed, failed: $failed"
 test "$failed" -eq 0

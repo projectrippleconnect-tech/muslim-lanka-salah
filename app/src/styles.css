@@ -62,3 +62,5 @@
 .fac-seg button[data-answer="null"][aria-checked="true"]{background:#edf3ed;border-color:#cfdcd2;color:#38644e}
 .fac-msg{color:#9a3b2e;min-height:0}.fac-msg:empty{display:none}
 .fac-note{font-size:12px!important;color:#62756a}.fac-thanks{font-weight:700;color:#1b5a43}
+/* v41: the HAC brand list is a dropdown, closed until tapped */
+.dsc-browse>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;font-weight:700;font-size:17px;color:#153b34}.dsc-browse>summary::-webkit-details-marker{display:none}.dsc-browse .dsc-chev{font-size:20px;color:#194c3e;transition:transform .2s}.dsc-browse[open] .dsc-chev{transform:rotate(180deg)}.dsc-browse[open]>summary{margin-bottom:10px}
