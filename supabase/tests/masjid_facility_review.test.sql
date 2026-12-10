@@ -1,4 +1,4 @@
--- Owner review from the staff portal: run after 20261211000000_masjid_facility_review.sql. Prints name|PASS or name|FAIL.
+-- Owner review from the staff portal: run after 20261210184310_masjid_facility_review.sql. Prints name|PASS or name|FAIL.
 \set ON_ERROR_STOP 0
 create table if not exists public.rev_results(id serial, name text, ok boolean); grant all on public.rev_results, public.rev_results_id_seq to public;
 create or replace function public.rev_fail(name text, sql text) returns void language plpgsql as $$
