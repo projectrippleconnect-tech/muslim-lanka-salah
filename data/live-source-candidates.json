@@ -781,6 +781,1020 @@
    "category": "local",
    "scope": "kandy",
    "url": "https://www.kandymc.lk/"
+  },
+  {
+   "id": "dgi",
+   "name": "Department of Government Information",
+   "group": "national",
+   "category": "official",
+   "scope": "national",
+   "url": "https://www.dgi.gov.lk/"
+  },
+  {
+   "id": "mfa",
+   "name": "Ministry of Foreign Affairs (consular notices)",
+   "group": "national",
+   "category": "services",
+   "scope": "national",
+   "url": "https://mfa.gov.lk/"
+  },
+  {
+   "id": "statistics",
+   "name": "Department of Census and Statistics",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.statistics.gov.lk/"
+  },
+  {
+   "id": "pucsl",
+   "name": "Public Utilities Commission (electricity tariffs)",
+   "group": "national",
+   "category": "utilities",
+   "scope": "national",
+   "url": "https://www.pucsl.gov.lk/"
+  },
+  {
+   "id": "trc",
+   "name": "Telecommunications Regulatory Commission",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.trc.gov.lk/"
+  },
+  {
+   "id": "slsi",
+   "name": "Sri Lanka Standards Institution",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.slsi.lk/"
+  },
+  {
+   "id": "cpc",
+   "name": "Ceylon Petroleum Corporation (fuel prices)",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://ceypetco.gov.lk/"
+  },
+  {
+   "id": "litro",
+   "name": "Litro Gas Lanka (gas prices)",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.litrogas.com/"
+  },
+  {
+   "id": "sec",
+   "name": "Securities and Exchange Commission",
+   "group": "national",
+   "category": "business",
+   "scope": "national",
+   "url": "https://www.sec.gov.lk/"
+  },
+  {
+   "id": "ircsl",
+   "name": "Insurance Regulatory Commission",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.ircsl.gov.lk/"
+  },
+  {
+   "id": "excise",
+   "name": "Excise Department",
+   "group": "national",
+   "category": "tax",
+   "scope": "national",
+   "url": "https://www.excise.gov.lk/"
+  },
+  {
+   "id": "edb",
+   "name": "Export Development Board",
+   "group": "national",
+   "category": "trade",
+   "scope": "national",
+   "url": "https://www.srilankabusiness.com/"
+  },
+  {
+   "id": "boi",
+   "name": "Board of Investment",
+   "group": "national",
+   "category": "business",
+   "scope": "national",
+   "url": "https://investsrilanka.com/"
+  },
+  {
+   "id": "commerce",
+   "name": "Department of Commerce",
+   "group": "national",
+   "category": "trade",
+   "scope": "national",
+   "url": "https://www.doc.gov.lk/"
+  },
+  {
+   "id": "pensions",
+   "name": "Department of Pensions",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.pensions.gov.lk/"
+  },
+  {
+   "id": "samurdhi",
+   "name": "Department of Samurdhi Development",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.samurdhi.gov.lk/"
+  },
+  {
+   "id": "moj",
+   "name": "Ministry of Justice",
+   "group": "national",
+   "category": "laws",
+   "scope": "national",
+   "url": "https://www.moj.gov.lk/"
+  },
+  {
+   "id": "ldd",
+   "name": "Legal Draftsman's Department",
+   "group": "national",
+   "category": "laws",
+   "scope": "national",
+   "url": "https://www.ldd.gov.lk/"
+  },
+  {
+   "id": "hrcsl",
+   "name": "Human Rights Commission",
+   "group": "national",
+   "category": "civic",
+   "scope": "national",
+   "url": "https://www.hrcsl.lk/"
+  },
+  {
+   "id": "rti",
+   "name": "Right to Information Commission",
+   "group": "national",
+   "category": "civic",
+   "scope": "national",
+   "url": "https://www.rticommission.lk/"
+  },
+  {
+   "id": "psc",
+   "name": "Public Service Commission",
+   "group": "national",
+   "category": "jobs",
+   "scope": "national",
+   "url": "https://www.psc.gov.lk/"
+  },
+  {
+   "id": "nhda",
+   "name": "National Housing Development Authority",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.nhda.lk/"
+  },
+  {
+   "id": "uda",
+   "name": "Urban Development Authority",
+   "group": "national",
+   "category": "local",
+   "scope": "national",
+   "url": "https://www.uda.gov.lk/"
+  },
+  {
+   "id": "doa",
+   "name": "Department of Agriculture",
+   "group": "national",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.doa.gov.lk/"
+  },
+  {
+   "id": "fisheries",
+   "name": "Department of Fisheries",
+   "group": "national",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.fisheriesdept.gov.lk/"
+  },
+  {
+   "id": "sltda",
+   "name": "Sri Lanka Tourism Development Authority",
+   "group": "national",
+   "category": "business",
+   "scope": "national",
+   "url": "https://www.sltda.gov.lk/"
+  },
+  {
+   "id": "caasl",
+   "name": "Civil Aviation Authority",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.caa.lk/"
+  },
+  {
+   "id": "airport",
+   "name": "Airport and Aviation Services",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.airport.lk/"
+  },
+  {
+   "id": "slpa",
+   "name": "Sri Lanka Ports Authority",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.slpa.lk/"
+  },
+  {
+   "id": "irrigation",
+   "name": "Irrigation Department (reservoirs, floods)",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://www.irrigation.gov.lk/"
+  },
+  {
+   "id": "coastguard",
+   "name": "Sri Lanka Coast Guard",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://www.coastguard.gov.lk/"
+  },
+  {
+   "id": "navy",
+   "name": "Sri Lanka Navy (rescue, sea notices)",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://www.navy.lk/"
+  },
+  {
+   "id": "fhb",
+   "name": "Family Health Bureau",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://fhb.health.gov.lk/"
+  },
+  {
+   "id": "nbts",
+   "name": "National Blood Transfusion Service",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.nbts.health.gov.lk/"
+  },
+  {
+   "id": "mri",
+   "name": "Medical Research Institute",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.mri.gov.lk/"
+  },
+  {
+   "id": "slmc",
+   "name": "Sri Lanka Medical Council",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.srilankamedicalcouncil.org/"
+  },
+  {
+   "id": "suwaseriya",
+   "name": "1990 Suwa Seriya Ambulance",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.1990.lk/"
+  },
+  {
+   "id": "mohe",
+   "name": "Ministry of Higher Education",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.mohe.gov.lk/"
+  },
+  {
+   "id": "nie",
+   "name": "National Institute of Education",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://nie.lk/"
+  },
+  {
+   "id": "mahapola",
+   "name": "Mahapola Higher Education Scholarship Trust",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.mahapola.lk/"
+  },
+  {
+   "id": "presfund",
+   "name": "President's Fund (scholarships, assistance)",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.presidentsfund.gov.lk/"
+  },
+  {
+   "id": "nysc",
+   "name": "National Youth Services Council",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.nysc.lk/"
+  },
+  {
+   "id": "sliate",
+   "name": "Sri Lanka Institute of Advanced Technological Education",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.sliate.ac.lk/"
+  },
+  {
+   "id": "ou",
+   "name": "Open University of Sri Lanka",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://ou.ac.lk/"
+  },
+  {
+   "id": "uoc",
+   "name": "University of Colombo",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://cmb.ac.lk/"
+  },
+  {
+   "id": "pdn",
+   "name": "University of Peradeniya",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.pdn.ac.lk/"
+  },
+  {
+   "id": "seu",
+   "name": "South Eastern University of Sri Lanka",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.seu.ac.lk/"
+  },
+  {
+   "id": "esn",
+   "name": "Eastern University, Sri Lanka",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.esn.ac.lk/"
+  },
+  {
+   "id": "jfn",
+   "name": "University of Jaffna",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.jfn.ac.lk/"
+  },
+  {
+   "id": "uom",
+   "name": "University of Moratuwa",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://uom.lk/"
+  },
+  {
+   "id": "kln",
+   "name": "University of Kelaniya",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.kln.ac.lk/"
+  },
+  {
+   "id": "sjp",
+   "name": "University of Sri Jayewardenepura",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.sjp.ac.lk/"
+  },
+  {
+   "id": "ruh",
+   "name": "University of Ruhuna",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.ruh.ac.lk/"
+  },
+  {
+   "id": "rjt",
+   "name": "Rajarata University",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.rjt.ac.lk/"
+  },
+  {
+   "id": "sab-uni",
+   "name": "Sabaragamuwa University",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.sab.ac.lk/"
+  },
+  {
+   "id": "wyb",
+   "name": "Wayamba University",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.wyb.ac.lk/"
+  },
+  {
+   "id": "uwu",
+   "name": "Uva Wellassa University",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.uwu.ac.lk/"
+  },
+  {
+   "id": "vpa",
+   "name": "University of the Visual and Performing Arts",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.vpa.ac.lk/"
+  },
+  {
+   "id": "kdu",
+   "name": "General Sir John Kotelawala Defence University",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://kdu.ac.lk/"
+  },
+  {
+   "id": "naleemiah",
+   "name": "Jamiah Naleemiah",
+   "group": "muslim",
+   "category": "community",
+   "scope": "national",
+   "url": "https://www.naleemiah.lk/"
+  },
+  {
+   "id": "wakf",
+   "name": "Wakfs Board / Wakf Tribunal (via MRCA)",
+   "group": "muslim",
+   "category": "community",
+   "scope": "national",
+   "url": "https://muslimaffairs.gov.lk/wakfs-board/"
+  },
+  {
+   "id": "mc-negombo",
+   "name": "Negombo Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "gampaha",
+   "url": "https://www.negombo.mc.gov.lk/"
+  },
+  {
+   "id": "mc-kandy",
+   "name": "Kandy Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "kandy",
+   "url": "https://www.kandy.mc.gov.lk/"
+  },
+  {
+   "id": "mc-galle",
+   "name": "Galle Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "galle",
+   "url": "https://www.galle.mc.gov.lk/"
+  },
+  {
+   "id": "mc-matara",
+   "name": "Matara Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "matara",
+   "url": "https://www.matara.mc.gov.lk/"
+  },
+  {
+   "id": "mc-jaffna",
+   "name": "Jaffna Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "jaffna",
+   "url": "https://www.jaffna.mc.gov.lk/"
+  },
+  {
+   "id": "mc-batticaloa",
+   "name": "Batticaloa Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "batticaloa",
+   "url": "https://www.batticaloa.mc.gov.lk/"
+  },
+  {
+   "id": "mc-kalmunai",
+   "name": "Kalmunai Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "ampara",
+   "url": "https://www.kalmunai.mc.gov.lk/"
+  },
+  {
+   "id": "mc-kurunegala",
+   "name": "Kurunegala Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "kurunegala",
+   "url": "https://www.kurunegala.mc.gov.lk/"
+  },
+  {
+   "id": "mc-anuradhapura",
+   "name": "Anuradhapura Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "anuradhapura",
+   "url": "https://www.anuradhapura.mc.gov.lk/"
+  },
+  {
+   "id": "mc-badulla",
+   "name": "Badulla Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "badulla",
+   "url": "https://www.badulla.mc.gov.lk/"
+  },
+  {
+   "id": "mc-ratnapura",
+   "name": "Ratnapura Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "ratnapura",
+   "url": "https://www.ratnapura.mc.gov.lk/"
+  },
+  {
+   "id": "mc-dehiwala",
+   "name": "Dehiwala Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.dehiwala.mc.gov.lk/"
+  },
+  {
+   "id": "mc-moratuwa",
+   "name": "Moratuwa Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.moratuwa.mc.gov.lk/"
+  },
+  {
+   "id": "mc-kotte",
+   "name": "Kotte Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.kotte.mc.gov.lk/"
+  },
+  {
+   "id": "mc-kaduwela",
+   "name": "Kaduwela Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.kaduwela.mc.gov.lk/"
+  },
+  {
+   "id": "mc-gampaha",
+   "name": "Gampaha Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "gampaha",
+   "url": "https://www.gampaha.mc.gov.lk/"
+  },
+  {
+   "id": "mc-nuwaraeliya",
+   "name": "Nuwaraeliya Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "nuwaraeliya",
+   "url": "https://www.nuwaraeliya.mc.gov.lk/"
+  },
+  {
+   "id": "mc-dambulla",
+   "name": "Dambulla Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "matale",
+   "url": "https://www.dambulla.mc.gov.lk/"
+  },
+  {
+   "id": "mc-akkaraipattu",
+   "name": "Akkaraipattu Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "ampara",
+   "url": "https://www.akkaraipattu.mc.gov.lk/"
+  },
+  {
+   "id": "mc-bandarawela",
+   "name": "Bandarawela Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "badulla",
+   "url": "https://www.bandarawela.mc.gov.lk/"
+  },
+  {
+   "id": "mc-matale",
+   "name": "Matale Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "matale",
+   "url": "https://www.matale.mc.gov.lk/"
+  },
+  {
+   "id": "mc-hambantota",
+   "name": "Hambantota Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "hambantota",
+   "url": "https://www.hambantota.mc.gov.lk/"
+  },
+  {
+   "id": "mc-puttalam",
+   "name": "Puttalam Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "puttalam",
+   "url": "https://www.puttalam.mc.gov.lk/"
+  },
+  {
+   "id": "mc-trincomalee",
+   "name": "Trincomalee Municipal / Urban Council",
+   "group": "local",
+   "category": "local",
+   "scope": "trincomalee",
+   "url": "https://www.trincomalee.mc.gov.lk/"
+  },
+  {
+   "id": "wp2",
+   "name": "Western Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "western",
+   "url": "https://wpc.gov.lk/"
+  },
+  {
+   "id": "nwp2",
+   "name": "North Western Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "northwestern",
+   "url": "https://www.nwpc.gov.lk/"
+  },
+  {
+   "id": "uva2",
+   "name": "Uva Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "uva",
+   "url": "https://www.uvapc.gov.lk/"
+  },
+  {
+   "id": "ncp2",
+   "name": "North Central Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "northcentral",
+   "url": "https://ncp.gov.lk/"
+  },
+  {
+   "id": "sp2",
+   "name": "Southern Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "southern",
+   "url": "https://southern.gov.lk/"
+  },
+  {
+   "id": "n-dailynews",
+   "name": "Daily News (Lake House, state-owned)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.dailynews.lk/",
+   "extra": [
+    "https://www.dailynews.lk/rss",
+    "https://www.dailynews.lk/rss.xml",
+    "https://www.dailynews.lk/feed",
+    "https://www.dailynews.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-observer",
+   "name": "Sunday Observer (Lake House)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.sundayobserver.lk/",
+   "extra": [
+    "https://www.sundayobserver.lk/rss",
+    "https://www.sundayobserver.lk/rss.xml",
+    "https://www.sundayobserver.lk/feed",
+    "https://www.sundayobserver.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-thinakaran",
+   "name": "Thinakaran (Lake House, Tamil)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.thinakaran.lk/",
+   "extra": [
+    "https://www.thinakaran.lk/rss",
+    "https://www.thinakaran.lk/rss.xml",
+    "https://www.thinakaran.lk/feed",
+    "https://www.thinakaran.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-dinamina",
+   "name": "Dinamina (Lake House, Sinhala)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.dinamina.lk/",
+   "extra": [
+    "https://www.dinamina.lk/rss",
+    "https://www.dinamina.lk/rss.xml",
+    "https://www.dinamina.lk/feed",
+    "https://www.dinamina.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-adaderana",
+   "name": "Ada Derana",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.adaderana.lk/",
+   "extra": [
+    "https://www.adaderana.lk/rss",
+    "https://www.adaderana.lk/rss.xml",
+    "https://www.adaderana.lk/feed",
+    "https://www.adaderana.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-adaderana-ta",
+   "name": "Ada Derana Tamil",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://tamil.adaderana.lk/",
+   "extra": [
+    "https://tamil.adaderana.lk/rss",
+    "https://tamil.adaderana.lk/rss.xml",
+    "https://tamil.adaderana.lk/feed",
+    "https://tamil.adaderana.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-adaderana-si",
+   "name": "Ada Derana Sinhala",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://sinhala.adaderana.lk/",
+   "extra": [
+    "https://sinhala.adaderana.lk/rss",
+    "https://sinhala.adaderana.lk/rss.xml",
+    "https://sinhala.adaderana.lk/feed",
+    "https://sinhala.adaderana.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-newsfirst",
+   "name": "Newsfirst",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.newsfirst.lk/",
+   "extra": [
+    "https://www.newsfirst.lk/rss",
+    "https://www.newsfirst.lk/rss.xml",
+    "https://www.newsfirst.lk/feed",
+    "https://www.newsfirst.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-dailymirror",
+   "name": "Daily Mirror",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.dailymirror.lk/",
+   "extra": [
+    "https://www.dailymirror.lk/rss",
+    "https://www.dailymirror.lk/rss.xml",
+    "https://www.dailymirror.lk/feed",
+    "https://www.dailymirror.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-island",
+   "name": "The Island",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://island.lk/",
+   "extra": [
+    "https://island.lk/rss",
+    "https://island.lk/rss.xml",
+    "https://island.lk/feed",
+    "https://island.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-economynext",
+   "name": "EconomyNext",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://economynext.com/",
+   "extra": [
+    "https://economynext.com/rss",
+    "https://economynext.com/rss.xml",
+    "https://economynext.com/feed",
+    "https://economynext.com/rss.php"
+   ]
+  },
+  {
+   "id": "n-hiru",
+   "name": "Hiru News",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.hirunews.lk/",
+   "extra": [
+    "https://www.hirunews.lk/rss",
+    "https://www.hirunews.lk/rss.xml",
+    "https://www.hirunews.lk/feed",
+    "https://www.hirunews.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-virakesari",
+   "name": "Virakesari (Tamil)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.virakesari.lk/",
+   "extra": [
+    "https://www.virakesari.lk/rss",
+    "https://www.virakesari.lk/rss.xml",
+    "https://www.virakesari.lk/feed",
+    "https://www.virakesari.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-tamilmirror",
+   "name": "Tamil Mirror",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.tamilmirror.lk/",
+   "extra": [
+    "https://www.tamilmirror.lk/rss",
+    "https://www.tamilmirror.lk/rss.xml",
+    "https://www.tamilmirror.lk/feed",
+    "https://www.tamilmirror.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-lankadeepa",
+   "name": "Lankadeepa (Sinhala)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.lankadeepa.lk/",
+   "extra": [
+    "https://www.lankadeepa.lk/rss",
+    "https://www.lankadeepa.lk/rss.xml",
+    "https://www.lankadeepa.lk/feed",
+    "https://www.lankadeepa.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-vidivelli",
+   "name": "Vidivelli (Muslim weekly, Tamil)",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.vidivelli.lk/",
+   "extra": [
+    "https://www.vidivelli.lk/rss",
+    "https://www.vidivelli.lk/rss.xml",
+    "https://www.vidivelli.lk/feed",
+    "https://www.vidivelli.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-sailan",
+   "name": "Sailan Muslim",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.sailanmuslim.com/",
+   "extra": [
+    "https://www.sailanmuslim.com/rss",
+    "https://www.sailanmuslim.com/rss.xml",
+    "https://www.sailanmuslim.com/feed",
+    "https://www.sailanmuslim.com/rss.php"
+   ]
+  },
+  {
+   "id": "n-jaffnamuslim",
+   "name": "Jaffna Muslim",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.jaffnamuslim.com/",
+   "extra": [
+    "https://www.jaffnamuslim.com/rss",
+    "https://www.jaffnamuslim.com/rss.xml",
+    "https://www.jaffnamuslim.com/feed",
+    "https://www.jaffnamuslim.com/rss.php"
+   ]
+  },
+  {
+   "id": "n-madawala",
+   "name": "Madawala News",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://madawalanews.com/",
+   "extra": [
+    "https://madawalanews.com/rss",
+    "https://madawalanews.com/rss.xml",
+    "https://madawalanews.com/feed",
+    "https://madawalanews.com/rss.php"
+   ]
+  },
+  {
+   "id": "n-newswire",
+   "name": "Newswire",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.newswire.lk/",
+   "extra": [
+    "https://www.newswire.lk/rss",
+    "https://www.newswire.lk/rss.xml",
+    "https://www.newswire.lk/feed",
+    "https://www.newswire.lk/rss.php"
+   ]
+  },
+  {
+   "id": "n-pmd",
+   "name": "President's Media Division",
+   "group": "news",
+   "category": "news",
+   "scope": "national",
+   "url": "https://www.pmd.lk/",
+   "extra": [
+    "https://www.pmd.lk/rss",
+    "https://www.pmd.lk/rss.xml",
+    "https://www.pmd.lk/feed",
+    "https://www.pmd.lk/rss.php"
+   ]
   }
  ]
 }

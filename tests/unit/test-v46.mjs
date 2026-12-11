@@ -97,7 +97,7 @@ await test('the candidate list: unique ids, https, known groups, registered sour
   const c = JSON.parse(fs.readFileSync('data/live-source-candidates.json', 'utf8')).candidates;
   assert.ok(c.length >= 80);
   assert.equal(new Set(c.map(x => x.id)).size, c.length);
-  for (const x of c) { assert.match(x.url, /^https:\/\//); assert.ok(['national', 'muslim', 'emergency', 'education', 'welfare', 'provincial', 'district', 'local'].includes(x.group)); }
+  for (const x of c) { assert.match(x.url, /^https:\/\//); assert.ok(['national', 'muslim', 'emergency', 'education', 'welfare', 'provincial', 'district', 'local', 'news'].includes(x.group)); }
   assert.equal(c.filter(x => x.registered).length, 4);
 });
 
