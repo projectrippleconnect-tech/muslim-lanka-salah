@@ -60,7 +60,7 @@ echo "LIVE TOTAL $((ltotal-lfails))/$ltotal"
 [ "$ltotal" -ge 69 ] && [ "$lfails" -eq 0 ]
 # v46: LIVE official sources and localization (after the applied auto-publish migration)
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211064440_live_auto_publish.sql
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211120000_live_official.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211085205_live_official.sql
 off=$(psql -d ml_test -At -F'|' -f supabase/tests/live_official.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$off"
 ototal=$(echo "$off" | grep -c '|' || true); ofails=$(echo "$off" | grep -c '|FAIL$' || true)

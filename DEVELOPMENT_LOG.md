@@ -4,12 +4,20 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · v46 deployed (owner approved: "Yes, I approve")
+
+- Merged #63 (`bbe2155`; CI passed all 5 jobs).
+- **Database:** `live_official` applied through the connector as **20261211085205** (file renamed; `CHECKSUMS.md5` 28 lines). After: 14 sources (12 with a verification note), feed 22 items, all marked official.
+- **Deployed from `bbe2155`:** `claude/deploy-live-sync` (collector version 2), `claude/deploy-production` (`muslim-lanka-web` version 44), `claude/deploy-staff` (version 9). All three workflows succeeded.
+- **First collection, 14:30 Colombo:** all six new sources answered from Supabase with no errors: Department of Labour 2 items, Northern Provincial Council 1 (regional, its 5 districts), Customs, Water Board, Police, Health 0 new (nothing within their age windows). Earlier sources unchanged.
+- Stage already ran v46 (`44334df`).
+
 ## 2026-12-11 · Claude · `claude/live-official`: v46, LIVE official sources and localization (built and tested, not deployed)
 
 - **Owner request (11 Dec):** "Muslim Lanka LIVE: official information and localized announcement system" (24 categories, source registry, localization, Important Dates, laws, ranking). This branch is the first part: audit, verified sources, localization, dates, ranking.
 - **Audit:** 8 sources, 6 collecting; 31 items published (ACJU 15, DMC 10, SLBFE 6); MRCA has posted nothing since 7 Aug.
 - **Source probe:** `data/live-source-candidates.json` (88 official candidates: national, Muslim, emergency, education, welfare, 9 provinces, 25 District Secretariats, 2 councils) and `scripts/live-sync/probe-sources.mjs`, run by `.github/workflows/live-probe.yml` (read-only). Result: 9 WordPress APIs, 5 RSS feeds, 26 HTML-only, 48 unreachable from GitHub (all `*.dist.gov.lk` have no HTTPS). Details in `docs/LIVE-SOURCES.md`.
-- **Database** (`20261211120000_live_official.sql`, not applied): 9 more categories; source scope, default districts, official flag, verification note, kind `rss`; item scope national/regional/unknown (never national by default for a regional source; unknown always reviewed), `auto_dates`; ingest takes districts and stated closing dates; utilities and transport notices expire after 7 days; `live_admin_sources_v2` (totals, coverage by district and category). Six new sources: Customs, Labour, Northern Provincial Council, Water Board interruptions (A), Police, Health (B).
+- **Database** (`20261211085205_live_official.sql`, applied as recorded above): 9 more categories; source scope, default districts, official flag, verification note, kind `rss`; item scope national/regional/unknown (never national by default for a regional source; unknown always reviewed), `auto_dates`; ingest takes districts and stated closing dates; utilities and transport notices expire after 7 days; `live_admin_sources_v2` (totals, coverage by district and category). Six new sources: Customs, Labour, Northern Provincial Council, Water Board interruptions (A), Police, Health (B).
 - **Collector:** RSS/Atom parser; language from the script (`lang: auto`); WordPress category filters and category map; districts from ~90 place names in three languages; closing dates only from explicit wording with a full date. Generated function rebuilt.
 - **App v46** (rollback `release/index-v45.ts`): header "Official information. Relevant to you."; follow several areas by district or province (phone only; the v45 district carries over); shortcuts All, Alerts, Dates, Laws & rules, Local, Jobs, Education, Muslim affairs, More; All starts with urgent alerts and upcoming deadlines; ranking by urgency, your areas, closing date and recency; cards show the place, official-source mark and "Closes in…"; item sheet adds countdown, "date taken from the notice", Add to calendar (.ics with a reminder the day before); search covers district names in all three languages. Staff portal knows the new categories.
 - **Tests:** DB `live_official.test.sql` 25/25 (all earlier suites pass: 28, 39, 59, 28, 27, 69); unit 45/45 incl. new `test-v46.mjs` (15); browser `test-browser-v46.py` 33/33; v45, v45-sw, v43, v42, qa, v29 and staff-live suites pass on the v46 page. The v44 suite still runs on its own release (v46 changes the order on purpose).

@@ -1,5 +1,5 @@
 -- Muslim Lanka LIVE v46 (official sources, localization): run after 20261211064440_live_auto_publish.sql and
--- 20261211120000_live_official.sql, on the database live.test.sql has used. Prints name|PASS or name|FAIL.
+-- 20261211085205_live_official.sql, on the database live.test.sql has used. Prints name|PASS or name|FAIL.
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 alter role service_role bypassrls;

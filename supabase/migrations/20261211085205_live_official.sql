@@ -1,5 +1,5 @@
 -- Muslim Lanka LIVE, v46: official sources and localization (docs/LIVE-SOURCES.md). Additive; runs after
--- 20261211064440_live_auto_publish.sql. NOT APPLIED until the owner approves (AGENTS.md rule 5).
+-- 20261211064440_live_auto_publish.sql. APPLIED 11 Dec 2026 as 20261211085205 (owner approved: "Yes, I approve").
 --
 --  1. More categories: laws, utilities, health, transport, welfare, tax, trade, consumer, civic.
 --  2. Every source has a scope (national, a province or a district), default districts, an "official" flag and a
