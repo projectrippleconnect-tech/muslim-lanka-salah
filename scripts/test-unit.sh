@@ -51,6 +51,7 @@ run 'node tests/unit/test-v45.mjs'
 run 'node tests/unit/test-v46.mjs'
 run 'node tests/unit/test-live-pages.mjs'
 run 'node tests/unit/test-v47.mjs'
+run 'node tests/unit/test-v48.mjs'
 run 'node scripts/live-sync/build-edge.mjs --check'
 run 'node tests/unit/test-live-sync.mjs'
 echo "Suites passed: $passed, failed: $failed"

@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/live-feed`: v48, feed quality and filtering
+
+- Owner: "utilize these sources and update the entire feed ... organize the feed in a nice way that people can select and filter".
+- **First collection of the v47 sources (18:15-18:45):** universities 60 items, news 31, BOI 3, SLIATE 2; no errors except Daily News ("refused: off-site address": its feed moved from www.dailynews.lk to dailynews.lk). Checked every new title: The Island's "Latest News" mixed in sport, foreign and celebrity stories; universities sent press releases (MoUs, rankings, visits); job posts ("Post of ...") were filed under Education.
+- **Migration `20261211140000_live_feed_polish.sql`:** public row carries the source id (`si`); Daily News at dailynews.lk; The Island's "News" category without Foreign News, Sports, Life style, Fashion, Sat Mag; a title filter on all news sources (foreign politics, sport, celebrity); a wider title filter for universities; university and Island items removed to be collected again under the new rules.
+- **Collector:** "Post of", walk-in interviews, temporary lecturer, demonstrator and internal vacancy go under Jobs. Probe shows where a feed redirects.
+- **App v48** (rollback `release/index-v47.ts`): Filter button beside search and areas: sort (most relevant, newest first, closing soon), "with a closing or event date", sources grouped (Muslim institutions, Government, Safety/health/utilities, Universities and education, Local councils, News outlets, Other) with counts; saved on the phone. Shortcut chips show counts; active filters appear as removable tags; newest-first and News are grouped by day (Today, Yesterday, This week, Earlier); picking a news outlet shows its stories in All. Sections (urgent, deadlines, latest news) show when no filter is set.
+- **Tests:** DB all suites + polish check; unit 48/48 (`test-v48.mjs` 7, incl. the skip patterns read as JavaScript); browser `test-browser-v48.py` 23/23; v47 (chip label now has a count), v46, v45, v45-sw, v43 and qa suites pass on v48.
+
 ## 2026-12-11 · Claude · `claude/live-more`: v47, more sources and a News section
 
 - Owner: as many authentic, useful sources as possible, a complete list with categories, and current news as small cards. Owner said LIVE changes need no further approval.

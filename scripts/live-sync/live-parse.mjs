@@ -48,7 +48,7 @@ const HINTS = [
   ['transport', /\b(traffic (plan|diversion)|road clos\w*|diversion|train (schedule|service)s?)\b|போக்குவரத்து|ගමනාගමන/i],
   ['laws', /\b(gazette|regulations?|act no|amendment|circular)\b|வர்த்தமானி|சுற்றறிக்கை|ගැසට්|චක්‍රලේඛ/i],
   ['tax', /\b(tax|vat|income tax|paye|wht)\b/i],
-  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring)\b|வேலைவாய்ப்பு|வெற்றிட|රැකියා|පුරප්පාඩු/i],
+  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring|post of|posts of|walk[- ]in interview|temporary (assistant )?lecturer|demonstrator|internal vacancy)\b|வேலைவாய்ப்பு|வெற்றிட|රැකියා|පුරප්පාඩු/i],
   ['education', /\b(scholarship\w*|university|admission\w*|examination|exam|school|madrasa|course|training)\b|புலமைப்பரிசில்|பரீட்சை|ශිෂ්‍යත්ව|විභාග/i],
   ['halal', /\bhalal\b|ஹலால்|හලාල්/i],
   ['events', /\b(programme|program|conference|seminar|workshop|competition|festival|ceremony)\b|மாநாடு|போட்டி|තරඟ/i],

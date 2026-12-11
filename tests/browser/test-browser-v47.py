@@ -83,7 +83,7 @@ with sync_playwright() as p:
     card = page.locator('.live-card.news', has_text='Parliament passes').first.inner_text()
     check('news card: News label and outlet, no official mark', 'News' in card and 'Daily News' in card and '✓' not in card, card)
     page.click('.live-news-more'); page.wait_for_timeout(300)
-    check('View all opens the News chip', page.locator('.live-chip.on').inner_text() == 'News')
+    check('View all opens the News chip', page.locator('.live-chip.on').inner_text().split()[0] == 'News')
     t = titles(page)
     check('News list: every English story, newest first, Tamil story left out', t == ['Parliament passes the budget', 'Rupee steady against the dollar', 'Train services resume on the coastal line', 'Fourth news story'], t)
     first = page.locator('.live-card.news').first.inner_text()
