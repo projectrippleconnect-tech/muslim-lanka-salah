@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · LIVE collector deployed through the Supabase connector (owner's written exception)
+
+- GitHub Actions still blocked (billing). Owner approved, in writing, deploying **only** `muslim-lanka-live-sync` through the Supabase connector as an exception to "function code goes through GitHub".
+- First attempt failed to bundle (nothing deployed): the connector turned the `\u200b`/`\u2028`/`\u2029` escapes into raw characters. Fixed in source (`CONTROL_CHARS` built from code points), 13 tests pass, then deployed as **version 1** (verify_jwt off, like the other sync functions). Read back and compared by eye with the generated file (no checksum available through the connector).
+- **Dry runs against the real sites (nothing written):** `acju` ok, 15 items in EN/TA/SI, fatwa categories excluded; ACJU's `date_gmt` equals `date` (site clock on UTC), so times are true UTC. `slbfe` ok, 6 items. `dmc-weather` ok, only the Red cyclone warning (routine forecasts skipped). `dmc-landslide` ok, 6 warnings. `dmc-flood` ok but 10 routine 3-hourly "Water level & Rainfall" bulletins: needs a warnings-only filter before scheduling. `mrca` ok, 0 items: its newest posts are from 7 Aug 2026 (it posts on Facebook).
+- **Not done:** schedule (not applied), staff portal and v44 (need GitHub Actions). LIVE still switched off.
+
 ## 2026-12-11 · Claude · LIVE release, part 1 (owner approved: "Yes I approve")
 
 - Merged #56 (`1d10db9`). GitHub Actions still refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"), so CI did not run; every unit, browser and database suite passed locally on the same commit.
