@@ -146,7 +146,7 @@ await test('app: calendar file has the closing date, a reminder the day before, 
 });
 
 await test('app: the shortcuts and categories match the database list', () => {
-  const sql = fs.readFileSync('supabase/migrations/20261211120000_live_official.sql', 'utf8');
+  const sql = fs.readFileSync('supabase/migrations/20261211085205_live_official.sql', 'utf8');
   const dbCats = /live_categories\(\)[\s\S]*?array\[([^\]]+)\]/.exec(sql)[1].match(/'([a-z]+)'/g).map(x => x.slice(1, -1));
   const appCats = eval(/const LIVE_CATS=(\[[^\]]+\])/.exec(js)[1]);
   assert.deepEqual([...appCats].sort(), [...dbCats].sort());
