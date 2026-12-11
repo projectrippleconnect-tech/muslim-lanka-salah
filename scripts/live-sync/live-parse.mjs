@@ -33,7 +33,7 @@ export function plain(html, max = 1500) {
 export function sameHostLink(href, base, host) {
   try {
     const u = new URL(decode(String(href ?? '')).trim(), base);
-    if (u.protocol !== 'https:' || u.hostname !== host || u.username || u.password) return null;
+    if (u.protocol !== 'https:' || !(u.hostname === host || u.hostname.replace(/^www\./, '') === host.replace(/^www\./, '')) || u.username || u.password) return null;
     u.hash = '';
     const s = u.href;
     return s.length <= 600 && !/[\s<>"]/.test(s) ? s : null;

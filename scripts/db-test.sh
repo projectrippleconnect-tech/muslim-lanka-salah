@@ -78,7 +78,7 @@ fix=$(psql -d ml_test -At -c "select (select config->>'date' from public.live_so
 echo "LIVE PAGES DATES: $fix"; [ "$fix" = "before|title|0" ]
 # LIVE: more sources and News
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211114523_live_all_automatic.sql
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211130000_live_more.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211124335_live_more.sql
 mo=$(psql -d ml_test -At -F'|' -f supabase/tests/live_more.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$mo"
 mtotal=$(echo "$mo" | grep -c '|' || true); mfails=$(echo "$mo" | grep -c '|FAIL$' || true)

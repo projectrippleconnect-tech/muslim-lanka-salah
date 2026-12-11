@@ -57,10 +57,11 @@ test('app: News chip, teaser, note and three languages', () => {
   for (const l of ['UI.en', 'UI.ta', 'UI.si']) { const b = js.slice(js.indexOf('Object.assign(' + l)); for (const k of ['live_news', 'liveNewsSection', 'liveNewsNote', 'liveReadStory']) assert.ok(b.slice(0, b.indexOf('});')).includes(k + ':'), l + ' ' + k); }
 });
 test('release v47: build.json, rollback copy of v46, page embeds the News section', () => {
-  assert.equal(JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version, 47);
+  const v = JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version;
+  assert.ok(v >= 47);
   assert.ok(fs.existsSync('release/index-v46.ts'));
   const html = fs.readFileSync('app/snapshots/live-v47.html', 'utf8');
   assert.ok(html.includes('liveNewsForLang'));
-  assert.ok(fs.readFileSync('release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
+  assert.ok(fs.readFileSync(v > 47 ? 'release/index-v47.ts' : 'release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
 });
 console.log('v47: ' + n + ' tests passed');

@@ -4,7 +4,9 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v47: LIVE News and more official sources.** A separate News section: the newest Sri Lankan stories from Daily News, The Island, EconomyNext and Newswire as small cards with the outlet's own short excerpt and a link to the full story, kept apart from official announcements and clearly labelled. Eleven more official sources: Public Utilities Commission (electricity tariffs, outages), BOI tenders, National Blood Transfusion Service, SLIATE and seven universities (vacancies, admissions, notices). Database migration `20261211130000_live_more.sql`. Rollback: `release/index-v46.ts`.
+**v48: LIVE filters.** A Filter button opens a panel to choose categories and sources (with counts), show only items with a closing date or event, and order by relevance or newest first; your choices stay on your phone. Shortcuts show how many items they have, and a line above the list shows what is filtered, with Clear. The list now mixes sources so one busy institution cannot fill it. Daily News stories now come through. Rollback: `release/index-v47.ts`.
+
+**v47: LIVE News and more official sources.** A separate News section: the newest Sri Lankan stories from Daily News, The Island, EconomyNext and Newswire as small cards with the outlet's own short excerpt and a link to the full story, kept apart from official announcements and clearly labelled. Eleven more official sources: Public Utilities Commission (electricity tariffs, outages), BOI tenders, National Blood Transfusion Service, SLIATE and seven universities (vacancies, admissions, notices). Database migration `20261211124335_live_more.sql` (applied 11 Dec). Rollback: `release/index-v46.ts`.
 
 **LIVE: four more official sources read from their pages** (no app update needed): Inland Revenue tax notices and deadlines, Colombo Municipal Council notices (for people following Colombo), Immigration news, and National Transport Commission notices (after review). Database migration `20261211093350_live_pages.sql` (applied 11 Dec); date correction `20261211101509_live_pages_dates.sql` (applied 11 Dec).
 
