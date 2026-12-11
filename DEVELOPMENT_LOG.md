@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · LIVE automatic publishing (owner approved: "For now make all approvals automatic", then "Yes")
+
+- Applied **20261211064440** (`live_auto_publish.sql`) through the connector: every collected source at level A (new items publish on arrival; `manual` stays B), the 29 review items published, and a trigger giving `alerts` items without an end time `expires_at` = source time + 24 h (also set on existing alerts). Tested first on the scratch DB (publish, expiry, feed).
+- After: 29 published, public feed 20 items (older DMC warnings already expired). LIVE switch still off; the owner turns it on in the staff portal.
+- To go back to review: `update public.live_sources set level = 'B' where id <> 'manual';` or per source in the staff portal.
+
 ## 2026-12-11 · Claude · LIVE collection started (owner approved: "Yes go ahead and do until completion")
 
 - **DMC flood filter** applied through the connector as **20261211060353** (`live_dmc_flood_filter.sql`, data only: `dmc-flood` config keeps warnings/alerts/minor/major/critical/Red/Amber, skips "Water level (& Rainfall)"). Checked against the real titles on the DMC page (all ten routine bulletins). Dry run afterwards: ok, 0 items. New unit test with those titles (14 tests).
