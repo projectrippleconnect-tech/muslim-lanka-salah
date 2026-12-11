@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-12 · Claude · `claude/qibla-live`: v51, the Qibla compass turns by itself on open
+
+- Owner report: on Android Chrome the header compass did not turn when the app was opened.
+- Cause 1: Chrome (158 here) now has `DeviceOrientationEvent.requestPermission`, which only iOS Safari used to have. `startSensor()` took that as "iOS, wait for a tap", so it never added the orientation listeners on open. Now the listeners are always added on open; on browsers with `requestPermission` the first tap anywhere (`touchend`/`click`) also asks, which iOS needs. After 5 s with no reading on a touch device with `requestPermission`, the label says "Enable compass"; otherwise "Bearing only".
+- Cause 2: `orientationReading()` rejected any reading with `|beta|>45` as tilted. People hold the phone at 50 to 70 degrees to read it, so the heading was thrown away. New `tiltHeading(alpha,beta,gamma)` works out the forward direction from the full rotation (top edge when flat, back of the phone when upright, `cos(beta)*y + sin(beta)*(-z)`), the same at every pitch from flat to upright. Only face-down (`|beta|>110`), strong roll (`|gamma|>70`) or landscape count as tilted. iOS `webkitCompassHeading` is unchanged.
+- Tests: `tests/browser/test-browser-v51.py` (no tap; tipped-up readings turn the needle; turning 90 degrees turns the needle 90 degrees; glow at 50 and 80 degrees; face-down gives no glow). `scripts/regression.sh` now runs the v22 tilt check with a face-down phone on the newest build.
+
 ## 2026-12-11 · Claude · `claude/nearby-map`: v50, the Nearby map follows the distance slider
 
 - Owner (23:26): moving the slider from 27 to 50 km left the map unchanged. Cause: the map drew only the 25 listed mosques (at most 30 pins) and kept the zoom it opened with.

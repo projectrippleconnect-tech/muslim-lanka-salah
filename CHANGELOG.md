@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v51: the Qibla compass turns by itself.** On Android it starts turning as soon as the app opens, with no tap, and keeps working while you hold the phone up to read it, not only when it lies flat. On iPhone, Apple still asks for one tap, and any tap on the screen now counts. Rollback: `release/index-v50.ts`.
+
 **v50: the Nearby map follows your distance.** Every mosque within the distance you choose gets a pin, a ring shows the distance, and the map zooms in or out to fit it as you move the slider. Rollback: `release/index-v49.ts`.
 
 **v49: Nearby shows the real number of mosques.** The status now says how many mapped mosques are within the distance you chose ("Nearest 25 of 82 mosques within 47 km"), and a Show more button lists the next 25. Before, it always said 25 once there were more. Rollback: `release/index-v48.ts`.
