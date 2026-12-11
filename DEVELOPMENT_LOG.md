@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · v45 deployed to production (owner approved: "Yes go ahead")
+
+- Owner's phone still showed v44 behaviour (no LIVE tab, "July 1, 1448 BC"). Cause: v45 was only on stage; the phone runs v44's offline worker, which serves the saved copy on slow connections. LIVE setting checked: `enabled: true` since 06:49 UTC.
+- CI on #61 passed (all 5 jobs). Merged #61 (`c7d60fd`), pushed it to `claude/deploy-production` → Deploy production success; `muslim-lanka-web` now version 43, updated 13:09 Colombo.
+- Phones with v44's worker may need the app closed and reopened twice (or site data cleared once) to pick up v45; later updates arrive through the fixed worker.
+
 ## 2026-12-11 · Claude · `claude/live-lang`: v45, LIVE in the reader's language (owner approved: "Yes")
 
 - `liveForLang` in `app/src/js/12-live.js`: per source, if any item has a title in the reader's language, items without one are hidden; sources with nothing in that language keep everything. Used by the LIVE list and the Today preview. Release v45 (rollback `release/index-v44.ts`); `test-v44.mjs` now reads the rollback copy, like earlier releases.
