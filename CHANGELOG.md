@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v52: Islamic tools.** A new "Islamic tools" section on the Today tab, in English, Tamil and Sinhala. **Quran:** read all 114 surahs in Arabic with the English, Tamil or Sinhala translation, listen to recitation (Mishary Alafasy), keep your place, and surahs you have read open offline. **Quranic duas:** 39 supplications from the Quran by topic, with recitation. **Zakat calculator:** gold or silver nisab, worn jewellery (Shafi'i or Hanafi view), debts; kept only on your phone. **Hajj & Umrah:** step-by-step guide with the Talbiyah and the verses to recite. **AR Qibla:** point your camera and see the Kaaba on screen. **Ramadan mode:** a Today card with suhoor and iftar times and a countdown, the last ten nights, and a 30-day timetable. Rollback: `release/index-v51.ts`.
+
 **v51: the Qibla compass turns by itself.** On Android it starts turning as soon as the app opens, with no tap, and keeps working while you hold the phone up to read it, not only when it lies flat. On iPhone, Apple still asks for one tap, and any tap on the screen now counts. Rollback: `release/index-v50.ts`.
 
 **v50: the Nearby map follows your distance.** Every mosque within the distance you choose gets a pin, a ring shows the distance, and the map zooms in or out to fit it as you move the slider. Rollback: `release/index-v49.ts`.

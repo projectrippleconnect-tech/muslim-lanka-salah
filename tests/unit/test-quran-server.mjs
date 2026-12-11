@@ -1,0 +1,66 @@
+// v52: the server's ?api=quran route (quranApi in server/index.template.ts) with the Quran source mocked. Checks input
+// validation, that text is passed on unchanged from the source, the translation chosen by language, and the day cache.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+let n = 0; const test = async (name, f) => { await f(); n++; console.log('PASS ' + name); };
+const src = fs.readFileSync('server/index.template.ts', 'utf8');
+const code = src.slice(src.indexOf('const QURAN_TR='), src.indexOf('Deno.serve('));
+const calls = []; let busy = 0, peak = 0, refuseNext = 0;
+const ed = (id) => ({ identifier: id });
+const fakeFetch = async (url) => {
+  calls.push(url); if (refuseNext > 0) { refuseNext--; return { ok: false, status: 429, json: async () => ({}) }; }
+  busy++; peak = Math.max(peak, busy); await new Promise(r => setTimeout(r, 2)); busy--; const path = url.replace('https://api.alquran.cloud/v1/', '');
+  let data;
+  if (path === 'surah') data = Array.from({ length: 114 }, (_, i) => ({ number: i + 1, name: 'س' + (i + 1), englishName: 'S' + (i + 1), englishNameTranslation: 'M' + (i + 1), numberOfAyahs: 7, revelationType: i % 2 ? 'Medinan' : 'Meccan' }));
+  else if (path.startsWith('surah/')) { const [, num, , eds] = path.split('/'); const [a, t] = eds.split(',');
+    data = [ed(a), ed(t)].map(e => ({ number: Number(num), name: 'NAME', englishName: 'EN', englishNameTranslation: 'MEAN', edition: e, ayahs: [1, 2].map(k => ({ number: 100 + k, numberInSurah: k, text: e.identifier + ' text ' + k + ' <b>' })) })); }
+  else if (path.startsWith('ayah/')) { const ref = path.split('/')[1]; const eds = path.split('/editions/')[1].split(',');
+    data = eds.map(e => ({ number: 208, numberInSurah: Number(ref.split(':')[1]), surah: { number: Number(ref.split(':')[0]), englishName: 'Al-Baqara' }, edition: ed(e), text: e + ' ' + ref })); }
+  else return { ok: false, status: 404, json: async () => ({}) };
+  return { ok: true, status: 200, json: async () => ({ code: 200, status: 'OK', data }) };
+};
+const fastTimers = (f) => setTimeout(f, 0);
+const { quranApi, quranCache } = new Function('fetch', 'AbortSignal', 'setTimeout', code + '\nreturn { quranApi, quranCache };')(fakeFetch, { timeout: () => undefined }, fastTimers);
+const U = q => new URL('https://x/?api=quran&' + q);
+
+await test('surah list: 114 surahs with names and ayah counts', async () => {
+  const r = await quranApi(U('list=1')); assert.equal(r.surahs.length, 114); assert.deepEqual(r.surahs[1], { n: 2, ar: 'س2', en: 'S2', meaning: 'M2', ayahs: 7, type: 'Medinan' }); assert.match(r.source, /AlQuran Cloud/);
+});
+await test('surah: Arabic Uthmani plus the translation for the language, text unchanged', async () => {
+  const r = await quranApi(U('surah=2&lang=ta')); assert.ok(calls.at(-1).endsWith('surah/2/editions/quran-uthmani,ta.tamil'));
+  assert.equal(r.ayahs.length, 2); assert.deepEqual(r.ayahs[0], { k: 1, g: 101, ar: 'quran-uthmani text 1 <b>', tr: 'ta.tamil text 1 <b>' }); assert.equal(r.translation, 'Jan Trust Foundation');
+});
+await test('Sinhala and English translations, and unknown language falls back to English', async () => {
+  await quranApi(U('surah=3&lang=si')); assert.ok(calls.at(-1).endsWith('quran-uthmani,si.naseemismail'));
+  await quranApi(U('surah=4&lang=xx')); assert.ok(calls.at(-1).endsWith('quran-uthmani,en.sahih'));
+});
+await test('verse list for duas and the guide', async () => {
+  const r = await quranApi(U('ayahs=2:201,3:8&lang=en')); assert.equal(r.ayahs.length, 2); assert.equal(r.ayahs[0].ref, '2:201'); assert.equal(r.ayahs[0].ar, 'quran-uthmani 2:201'); assert.equal(r.ayahs[1].tr, 'en.sahih 3:8');
+});
+await test('bad input is refused without calling the source', async () => {
+  const before = calls.length;
+  for (const q of ['surah=0', 'surah=115', 'surah=2x', 'surah=-1', 'ayahs=2:0', 'ayahs=115:1', 'ayahs=2:201;drop', 'ayahs=' + Array(61).fill('1:1').join(','), 'nothing=1']) assert.equal(await quranApi(U(q)), null, q);
+  assert.equal(calls.length, before);
+});
+await test('answers are cached for a day', async () => {
+  const before = calls.length; await quranApi(U('surah=2&lang=ta')); assert.equal(calls.length, before);
+  for (const v of quranCache.values()) v.at -= 86400001; await quranApi(U('surah=2&lang=ta')); assert.equal(calls.length, before + 1);
+});
+await test('every dua and guide reference in the app is valid and within the 60-verse limit', async () => {
+  const app = fs.readFileSync('app/src/js/13-tools.js', 'utf8');
+  const duas = app.slice(app.indexOf('const DUAS='), app.indexOf('const DUA_CATS=')); const refs = duas.match(/'\d+:\d+'/g).map(x => x.slice(1, -1));
+  assert.ok(refs.length >= 40 && refs.length <= 60, refs.length); assert.equal(new Set(refs).size, refs.length);
+  for (const r of refs) assert.ok(/^[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(r) && Number(r.split(':')[0]) <= 114, r);
+  const r = await quranApi(U('ayahs=' + refs.join(','))); assert.equal(r.ayahs.length, refs.length);
+});
+await test('never more than 4 requests to the source at once (it refuses bursts)', async () => {
+  quranCache.clear(); peak = 0; const refs = Array.from({ length: 50 }, (_, i) => '2:' + (i + 1));
+  const r = await quranApi(U('ayahs=' + refs.join(','))); assert.equal(r.ayahs.length, 50); assert.equal(r.ayahs[49].ref, '2:50'); assert.ok(peak <= 4 && peak >= 2, peak);
+});
+await test('a "too many requests" answer is retried', async () => {
+  quranCache.clear(); refuseNext = 2; const r = await quranApi(U('ayahs=3:8')); assert.equal(r.ayahs[0].ref, '3:8');
+  quranCache.clear(); refuseNext = 9; await assert.rejects(quranApi(U('ayahs=3:9')));
+  refuseNext = 0;
+});
+await test('recitation audio host allowed by the page policy', async () => assert.match(src, /media-src 'self' blob: https:\/\/cdn\.islamic\.network/));
+console.log('quran server: ' + n + ' tests passed');
