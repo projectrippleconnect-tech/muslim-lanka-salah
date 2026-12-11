@@ -73,6 +73,6 @@ echo "$pg"
 ptotal=$(echo "$pg" | grep -c '|' || true); pfails=$(echo "$pg" | grep -c '|FAIL$' || true)
 echo "LIVE PAGES TOTAL $((ptotal-pfails))/$ptotal"
 [ "$ptotal" -ge 8 ] && [ "$pfails" -eq 0 ]
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211100000_live_pages_dates.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211101509_live_pages_dates.sql
 fix=$(psql -d ml_test -At -c "select (select config->>'date' from public.live_sources where id='ird')||'|'||(select config->>'date' from public.live_sources where id='cmc')||'|'||(select count(*) from public.live_items where source_id in ('ird','cmc'))")
 echo "LIVE PAGES DATES: $fix"; [ "$fix" = "before|title|0" ]
