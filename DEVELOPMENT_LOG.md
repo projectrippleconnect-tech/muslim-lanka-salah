@@ -7,7 +7,8 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 ## 2026-12-11 · Claude · `claude/live-lang`: v45, LIVE in the reader's language (owner approved: "Yes")
 
 - `liveForLang` in `app/src/js/12-live.js`: per source, if any item has a title in the reader's language, items without one are hidden; sources with nothing in that language keep everything. Used by the LIVE list and the Today preview. Release v45 (rollback `release/index-v44.ts`); `test-v44.mjs` now reads the rollback copy, like earlier releases.
-- Tests: new `test-v45.mjs` (4) and `test-browser-v45.py` (7: EN/TA/SI list and preview, search); v44, v43, qa and v29 suites run on live-v45; unit 44/44; staff-live 28/28; mobile www 5/5.
+- Owner's phone (12:22) showed the old version and "July 1, 1448 BC". **Hijri:** `hijriLabel` used `Intl` with `calendar:'islamic-civil'`; that browser lacks the calendar. Now `hijriCivil` (tabular civil algorithm, Sri Lanka date) with the same month names; matches `Intl` islamic-civil every 8 h for 25 years. **Old version:** the service worker aborted the network after 6 s including the body download and then served the saved copy, so a slow connection never got the new page. Now the download continues in the background (`event.waitUntil`), the saved copy is shown after 10 s, and the next open is new. New `test-browser-v45-sw.py` (5, with a 14 s slow server).
+- Tests: new `test-v45.mjs` (6) and `test-browser-v45.py` (7: EN/TA/SI list and preview, search); v44, v43, qa and v29 suites run on live-v45; unit 44/44; staff-live 28/28; mobile www 5/5.
 
 ## 2026-12-11 · Claude · LIVE automatic publishing (owner approved: "For now make all approvals automatic", then "Yes")
 
