@@ -161,7 +161,8 @@ async function facilitySuggest(req){
  }catch{return send({error:"Suggestions unavailable"},503)}}
 // LIVE (phase 1, docs/LIVE-PLAN.md): only published items, read through live_feed_public / live_item_public (anon) and
 // checked again here before they reach a phone. Reader reports go to live_report through the service role with a hashed device id.
-const LIVE_CATS=["official","community","local","education","jobs","halal","alerts","hajj","events","services"],LIVE_LANGS=["en","ta","si"];
+// Must match private.live_categories() (newest migration that defines it); test-live-server.mjs checks this.
+const LIVE_CATS=["official","community","local","education","jobs","halal","alerts","hajj","events","services","laws","utilities","health","transport","welfare","tax","trade","consumer","civic","news"],LIVE_LANGS=["en","ta","si"];
 const LIVE_DISTRICTS=new Set(["ampara","anuradhapura","badulla","batticaloa","colombo","galle","gampaha","hambantota","jaffna","kalutara","kandy","kegalle","kilinochchi","kurunegala","mannar","matale","matara","monaragala","mullaitivu","nuwaraeliya","polonnaruwa","puttalam","ratnapura","trincomalee","vavuniya"]);
 let liveMemo=null;const liveItemMemo=new Map();
 async function liveRpc(fn,args){const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
@@ -178,11 +179,14 @@ function liveClean(x){
  if(Object.keys(s).length)o.s=s;
  const d=Array.isArray(x.d)?x.d.filter(v=>LIVE_DISTRICTS.has(v)).slice(0,25):[];if(d.length)o.d=d;
  if(x.p===1)o.p=1;if(x.r===1||x.r===2)o.r=x.r;if(LIVE_LANGS.includes(x.l))o.l=x.l;if(u)o.u=u;
+ // v46-v48 fields: regional scope, date taken from the notice, official source, source id, news teaser
+ if(x.sc==="r"&&d.length)o.sc="r";if(x.ad===1)o.ad=1;if(x.of===1)o.of=1;if(typeof x.si==="string"&&/^[a-z0-9-]{2,40}$/.test(x.si))o.si=x.si;
+ if(x.c==="news"){const tz=liveText(x.x,220);if(tz)o.x=tz;}
  for(const k of ["at","up","ev","dl","ex"]){const v=liveDate(x[k]);if(v)o[k]=v;}
  return o;}
 async function liveFeed(){if(liveMemo&&Date.now()-liveMemo.t<60000)return liveMemo.d;
  const raw=await liveRpc("live_feed_public",{});if(!raw||raw.format!==1||!Array.isArray(raw.items))throw Error("Invalid live feed");
- const d={format:1,as_of:liveDate(raw.as_of)||new Date().toISOString(),items:raw.items.slice(0,300).map(liveClean).filter(Boolean)};liveMemo={t:Date.now(),d};return d;}
+ const d={format:1,as_of:liveDate(raw.as_of)||new Date().toISOString(),items:raw.items.slice(0,400).map(liveClean).filter(Boolean)};liveMemo={t:Date.now(),d};return d;}
 async function liveItem(id){const hit=liveItemMemo.get(id);if(hit&&Date.now()-hit.t<60000)return hit.d;
  const d=liveClean(await liveRpc("live_item_public",{p_id:id}));
  if(liveItemMemo.size>300)liveItemMemo.delete(liveItemMemo.keys().next().value);liveItemMemo.set(id,{t:Date.now(),d});return d;}
