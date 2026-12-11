@@ -150,5 +150,6 @@
 .live-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.live-seg-btn{border:1px solid #dce7de;background:#fff;color:#205641;border-radius:12px;min-height:44px;font:700 13px/1.2 inherit;padding:6px;cursor:pointer}.live-seg-btn.on{background:#194c3e;border-color:#194c3e;color:#fff}
 .live-src-opt{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;font-size:14px;color:#223a33}.live-src-opt input{width:18px;height:18px;flex:none}.live-src-opt .live-count{margin-left:auto}
 .mosque-more{display:block;margin:12px auto 2px;min-height:44px}
+.map-ring{position:absolute;border-radius:50%;border:2px solid #1d6347;background:#1d634714;pointer-events:none;box-sizing:border-box}
 .live-getapp{margin-top:14px;padding:12px;border-radius:14px;background:#eef5ef;font-size:13px;color:#2c5a48}.live-getapp p{margin:0}
 .live-report p{margin:0 0 4px;font-weight:650}

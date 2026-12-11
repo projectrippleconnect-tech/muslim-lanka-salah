@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/nearby-map`: v50, the Nearby map follows the distance slider
+
+- Owner (23:26): moving the slider from 27 to 50 km left the map unchanged. Cause: the map drew only the 25 listed mosques (at most 30 pins) and kept the zoom it opened with.
+- **Fix (app v50, rollback `release/index-v49.ts`):** the map gets every mosque within the distance (up to 600 pins, only those in view are drawn), draws a ring for the distance, and zooms to fit the ring whenever the distance or your position changes, live while the slider moves. Panning or zooming by hand is kept until the distance changes again.
+- **Tests:** new `test-browser-v50.py` 11/11 (pins = mosques within 3, 10, 20, 27, 50 km from the bundled directory; zoom out for wider, in for narrower; hand zoom kept; pin card still opens); v49, v48, v47, v43, v36 suites pass on v50; unit 49/49.
+
 ## 2026-12-11 · Claude · `claude/nearby-count`: v49, Nearby shows the true number of mosques
 
 - Owner (22:56): "Nearest 25 mosques within 19 km" and "within 47 km" — the same number at both distances. Cause: the list stops at the nearest 25 (v35) and the status showed the number listed, not the number within the distance.
