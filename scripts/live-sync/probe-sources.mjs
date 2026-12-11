@@ -99,7 +99,7 @@ async function probe(c) {
     const r = await get(u);
     const items = kind === 'wp-posts' || /wp-json/.test(u) ? wpPosts(r.text) : rssItems(r.text);
     if (dump && r.status === 200 && /html/.test(r.type)) res.samples = (res.samples || []).concat({ url: u, links: linkSamples(r.text, u) });
-    res.checks.push({ kind, url: u, status: r.status, type: r.type, error: r.error, bytes: r.bytes,
+    res.checks.push({ kind, url: u, final: r.final, status: r.status, type: r.type, error: r.error, bytes: r.bytes,
       items: items || undefined,
       pdfLinks: r.type === 'text/html' ? (r.text.match(/href=["'][^"']+\.pdf["']/gi) || []).length : undefined });
   }
@@ -125,7 +125,7 @@ const md = ['| id | group | home | cms | verdict | newest item |', '|---|---|---
 const tally = Object.entries(results.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {})).map(([k, v]) => k + ' ' + v).join(', ');
 const detail = results.filter(r => r.checks.some(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks))).map(r =>
   '== ' + r.id + ' ' + r.verdict + ' ' + (r.home.final || '') + (r.feedLinks.length ? ' feeds: ' + r.feedLinks.join(' ') : '') + '\n' +
-  r.checks.filter(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks)).map(k => '   ' + k.kind + ' ' + k.url.slice(0, 110) + (k.pdfLinks ? ' pdf-links ' + k.pdfLinks : '') + '\n' +
+  r.checks.filter(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks)).map(k => '   ' + k.kind + ' ' + k.url.slice(0, 110) + (k.final && k.final !== k.url ? ' -> ' + k.final.slice(0, 110) : '') + (k.pdfLinks ? ' pdf-links ' + k.pdfLinks : '') + '\n' +
     (k.items || []).map(i => '      ' + i.date + ' ' + i.title).join('\n')).join('\n')).join('\n');
 console.log(md + '\n\n' + tally + '\n\nDETAIL\n' + detail);
 if (dump) for (const r of results) for (const sm of r.samples || []) {
