@@ -2,7 +2,7 @@
 // ?live=<id>, the "live" app setting, the page's strings in three languages and the phone build's API rewrites.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import crypto from 'node:crypto';
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('PASS ' + name); };
-const ts = fs.readFileSync('release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v44.html', 'utf8');
+const ts = fs.readFileSync(fs.existsSync('release/index-v44.ts') ? 'release/index-v44.ts' : 'release/index.ts', 'utf8'), html = fs.readFileSync('app/snapshots/live-v44.html', 'utf8');
 const js = fs.readFileSync('app/src/js/12-live.js', 'utf8');
 
 const FEED = { format: 1, as_of: '2026-12-11T00:00:00Z', items: [

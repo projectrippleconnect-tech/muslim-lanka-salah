@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v45: LIVE in the reader's language, Hijri date fix, updates on slow connections.** Hijri date now computed by the app (same as the islamic-civil calendar; some phones showed "July 1, 1448 BC"). The offline worker no longer gives up on the network after 6 s: it shows the saved copy after 10 s but keeps downloading, so the next open has the new version (phones on slow connections could stay on an old version). A source that publishes in the reader's language (ACJU posts English, Tamil and Sinhala separately) shows only those posts; a source with nothing in that language (DMC, SLBFE) still shows everything. List and Today preview. Rollback: `release/index-v44.ts`.
+
 **v44: Muslim Lanka LIVE (phase 1).** Hidden until the owner turns it on. Database migration `20261210214419_live.sql` (applied 11 Dec, LIVE switched off) DMC flood filter `20261211060353_live_dmc_flood_filter.sql` and schedule `20261211060430_live_sync_schedule.sql` (both applied 11 Dec); new function `muslim-lanka-live-sync` (deployed 11 Dec through the connector, owner's exception); staff portal updated. Rollback: `release/index-v43.ts`.
 
 - **LIVE tab**: announcements from ACJU (English, Tamil, Sinhala), the Department of Muslim Religious and Cultural Affairs, SLBFE, Disaster Management Centre warnings and HAC list changes, each reviewed before it appears. Search, categories, your district, Save, Share and Report a mistake.

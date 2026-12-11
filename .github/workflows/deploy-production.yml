@@ -44,6 +44,7 @@ jobs:
           node tests/unit/test-v41.mjs
           node tests/unit/test-v42.mjs
           node tests/unit/test-v44.mjs
+          node tests/unit/test-v45.mjs
           echo "release/index.ts sha256: $(sha256sum release/index.ts | cut -c1-64)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: supabase/setup-cli@v1
         with:
