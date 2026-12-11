@@ -2,7 +2,8 @@
 // collector reads them (JavaScript), and the app's sort, source filter and date headings.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { categoryHint, parseWpPosts } from '../../scripts/live-sync/live-parse.mjs';
+import { categoryHint, parseWpPosts, sameHostLink } from '../../scripts/live-sync/live-parse.mjs';
+import { sameSite, checkSource } from '../../scripts/live-sync/live-core.mjs';
 let n = 0; const test = (name, f) => { f(); n++; console.log('PASS ' + name); };
 const sql = fs.readFileSync(fs.readdirSync('supabase/migrations').filter(f => f.endsWith('_live_feed_polish.sql')).map(f => 'supabase/migrations/' + f)[0], 'utf8');
 const skipOf = which => new RegExp(new RegExp("jsonb_build_object\\('skip', '([^']+)'\\) where " + which).exec(sql)[1], 'i');
@@ -41,5 +42,21 @@ test('release v48: build.json, rollback copy of v47, page embeds the filter pane
   const html = fs.readFileSync('app/snapshots/live-v48.html', 'utf8');
   assert.ok(html.includes('liveFilterSheet'));
   assert.ok(fs.readFileSync('release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
+});
+test('collector: a site may move between www and the bare domain, nowhere else', () => {
+  assert.ok(sameSite('www.dailynews.lk', 'dailynews.lk') && sameSite('dailynews.lk', 'www.dailynews.lk') && sameSite('a.lk', 'a.lk'));
+  assert.ok(!sameSite('dailynews.lk.evil.com', 'dailynews.lk') && !sameSite('evil.lk', 'dailynews.lk') && !sameSite('news.dailynews.lk', 'dailynews.lk'));
+  assert.equal(sameHostLink('https://dailynews.lk/a', 'https://www.dailynews.lk/feed/', 'www.dailynews.lk'), 'https://dailynews.lk/a');
+  assert.equal(sameHostLink('https://evil.lk/a', 'https://www.dailynews.lk/feed/', 'www.dailynews.lk'), null);
+});
+test('app: ranking varies the sources, but alerts and pinned items keep their place', () => {
+  const src = js.slice(js.indexOf('function liveRank('), js.indexOf('function liveCountdown('));
+  const liveRank = new Function('liveScore', src + '\nreturn liveRank;')((x) => x.score);
+  const uni = i => ({ id: i, si: 'uoc', c: 'jobs', score: 200 - i });
+  const list = [uni(1), uni(2), uni(3), uni(4), { id: 10, si: 'ird', c: 'tax', score: 150 }, { id: 11, si: 'acju', c: 'official', score: 140 }, { id: 12, si: 'dmc-weather', c: 'alerts', score: 120 }];
+  const order = liveRank(list, []).map(x => x.id);
+  assert.deepEqual(order.slice(0, 3), [1, 10, 11], 'three sources at the top, not three posts from one university');
+  assert.ok(order.indexOf(2) < order.indexOf(3) && order.indexOf(3) < order.indexOf(4), 'repeats keep their own order');
+  assert.ok(order.indexOf(12) < order.indexOf(4), 'an alert is never pushed under repeats');
 });
 console.log('v48: ' + n + ' tests passed');

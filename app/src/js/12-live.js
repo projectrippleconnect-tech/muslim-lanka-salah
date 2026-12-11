@@ -60,7 +60,11 @@ function liveScore(it,areas,now){const at=it.at?Date.parse(it.at):now,ageH=Math.
  if(liveLocal(it,areas))sc+=180;
  const up=liveUpcoming(it,now);if(up){const days=(up-now)/86400000;sc+=days<=3?140:days<=14?90:days<=45?40:10}
  return sc+Math.max(0,120-ageH*120/(24*14))}
-function liveRank(list,areas){const now=Date.now();return list.map(x=>[liveScore(x,areas,now),x]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+// Ranked, then varied: each further item from a source that is already shown sinks a little, so one busy source (a
+// university posting ten vacancies) cannot fill the top of the list. Urgent alerts and pinned items are not held back.
+function liveRank(list,areas){const now=Date.now(),seen=new Map();
+ const scored=list.map(x=>[liveScore(x,areas,now),x]).sort((a,b)=>b[0]-a[0]);
+ return scored.map(([sc,x])=>{const k=x.si||x.src,n=seen.get(k)||0;seen.set(k,n+1);return [x.p||x.c==='alerts'?sc:sc-n*60,x]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 function liveCountdown(iso){const t=Date.parse(iso),now=Date.now(),days=Math.floor((t-now)/86400000);
  if(new Date(t).toDateString()===new Date(now).toDateString())return u('liveClosesToday');
  return u('liveCloses').replace('{when}',liveWhen(iso))}

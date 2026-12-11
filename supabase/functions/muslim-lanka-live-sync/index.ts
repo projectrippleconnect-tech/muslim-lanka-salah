@@ -36,7 +36,7 @@ function plain(html, max = 1500) {
 function sameHostLink(href, base, host) {
   try {
     const u = new URL(decode(String(href ?? '')).trim(), base);
-    if (u.protocol !== 'https:' || u.hostname !== host || u.username || u.password) return null;
+    if (u.protocol !== 'https:' || !(u.hostname === host || u.hostname.replace(/^www\./, '') === host.replace(/^www\./, '')) || u.username || u.password) return null;
     u.hash = '';
     const s = u.href;
     return s.length <= 600 && !/[\s<>"]/.test(s) ? s : null;
@@ -322,11 +322,13 @@ function parseHtmlLinks(html, source, now = Date.now()) {
 const UA = 'MuslimLankaLIVE/1 (+https://muslim-lanka-live.vercel.app)';
 const MAX_BYTES = 2 * 1024 * 1024;
 
+// The same site: the same host, or that host with or without a leading "www." (sites redirect between the two).
+const sameSite = (a, b) => a === b || a.replace(/^www\./, '') === b.replace(/^www\./, '');
 async function safeFetch(url, source, fetchImpl, { accept = '*/*', timeout = 20000 } = {}) {
   const host = new URL(source.url).hostname;
   let target = new URL(url);
   for (let hop = 0; hop < 3; hop++) {
-    if (target.protocol !== 'https:' || target.hostname !== host) throw Error('refused: off-site address');
+    if (target.protocol !== 'https:' || !sameSite(target.hostname, host)) throw Error('refused: off-site address');
     const headers = { 'user-agent': UA, accept };
     if (source.etag) headers['if-none-match'] = source.etag;
     if (source.last_modified) headers['if-modified-since'] = source.last_modified;
