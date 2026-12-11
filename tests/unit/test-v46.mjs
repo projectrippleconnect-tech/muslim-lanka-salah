@@ -146,7 +146,8 @@ await test('app: calendar file has the closing date, a reminder the day before, 
 });
 
 await test('app: the shortcuts and categories match the database list', () => {
-  const sql = fs.readFileSync('supabase/migrations/20261211085205_live_official.sql', 'utf8');
+  // the newest migration that defines the category list
+  const sql = fs.readFileSync('supabase/migrations/' + fs.readdirSync('supabase/migrations').filter(f => fs.readFileSync('supabase/migrations/' + f, 'utf8').includes('function private.live_categories()')).sort().pop(), 'utf8');
   const dbCats = /live_categories\(\)[\s\S]*?array\[([^\]]+)\]/.exec(sql)[1].match(/'([a-z]+)'/g).map(x => x.slice(1, -1));
   const appCats = eval(/const LIVE_CATS=(\[[^\]]+\])/.exec(js)[1]);
   assert.deepEqual([...appCats].sort(), [...dbCats].sort());
@@ -155,11 +156,12 @@ await test('app: the shortcuts and categories match the database list', () => {
 });
 
 await test('release v46: build.json, rollback copy of v45, page embeds the new LIVE', () => {
-  assert.equal(JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version, 46);
+  const v = JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version;
+  assert.ok(v >= 46);
   assert.ok(fs.existsSync('release/index-v45.ts'));
   const html = fs.readFileSync('app/snapshots/live-v46.html', 'utf8');
   assert.ok(html.includes('Official information. Relevant to you.'));
-  assert.ok(fs.readFileSync('release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
+  assert.ok(fs.readFileSync(v > 46 ? 'release/index-v46.ts' : 'release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
 });
 
 console.log('v46: ' + n + ' tests passed');

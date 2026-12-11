@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/live-more`: v47, more sources and a News section
+
+- Owner: as many authentic, useful sources as possible, a complete list with categories, and current news as small cards. Owner said LIVE changes need no further approval.
+- **Probe of 196 candidates** (133 new: regulators, fuel and gas, all state universities, 24 municipal councils by the `*.mc.gov.lk` pattern, alternative provincial addresses, 21 news outlets): 28 WordPress APIs, 17 RSS feeds, 54 HTML-only, 80 unreachable, 13 refuse automated reads (403).
+- **Registered** (`20261211130000_live_more.sql`): Public Utilities Commission (tariffs, outages), BOI tenders, National Blood Transfusion Service, SLIATE, Universities of Colombo, Jaffna, Sri Jayewardenepura, Rajarata, Wayamba, Peradeniya, Uva Wellassa (ceremonies, awards and sport skipped by title); News: Daily News, The Island (Latest News only), EconomyNext (Economy, Consumer Affairs), Newswire (News without International and sport).
+- **News rules:** category `news`, never marked official, expires after 48 h, feed keeps 300 announcements plus at most 60 news items, teaser = outlet's own excerpt cut at 200 characters, always linked; collector gives news no title hints. Left out: Jaffna Muslim, Madawala News (community sites without verifiable editorial standards); Ada Derana, Thinakaran, Dinamina, Virakesari, Tamil Mirror (403 to automated reads); Newsfirst, Daily Mirror, Hiru, Lankadeepa (no feed); Vidivelli (timeout).
+- **App v47** (rollback `release/index-v46.ts`): News chip; All shows "Latest news" (3 small cards, View all) between deadlines and official announcements; news only in the reader's language, else English; never in the ranked list or the Today preview; story sheet says it is a news report, not an official announcement, and links to the full story. Staff portal knows `news`.
+- **Tests:** DB `live_more.test.sql` 10/10 and all earlier suites; unit 47/47 (`test-v47.mjs` 8); browser `test-browser-v47.py` 13/13; v46, v45, v45-sw, v43, qa and staff-live suites pass on the v47 page.
+
 ## 2026-12-11 · Claude · LIVE: everything automatic (owner: "For now make everything automatic, no need for my approval or review")
 
 - Applied `live_all_automatic` as **20261211114523**: Police, Ministry of Health and NTC moved to level A like every other collected source; the 3 NTC items waiting for review published. After: 0 sources below A, 0 items in review, public feed 40 items. `CHECKSUMS.md5` 31 lines, test expects 31.

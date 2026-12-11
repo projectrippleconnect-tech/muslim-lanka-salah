@@ -88,7 +88,7 @@ function parseWpPosts(json, source, now = Date.now()) {
     if (Number.isFinite(at) && now - at > maxAge) continue;
     out.push(enrich({ key: 'wp:' + p.id, url: sameHostLink(p.link, base, host), lang, title,
       text: plain(p.excerpt?.rendered ?? '', 1500) || null, published_at: Number.isFinite(at) ? new Date(at).toISOString() : null,
-      category: mapped || categoryHint(title) }, cfg, now));
+      category: mapped || (cfg.hint === false ? null : categoryHint(title)) }, cfg, now));
   }
   return out;
 }
@@ -101,6 +101,7 @@ function wpQuery(source) {
   u.searchParams.set('_fields', 'id,date_gmt,modified_gmt,link,title,excerpt,categories');
   if (cfg.langs && cfg.only_categories) u.searchParams.set('categories', Object.keys(cfg.langs).filter(k => /^\d{1,9}$/.test(k)).join(','));
   else if (Array.isArray(cfg.categories) && cfg.categories.length) u.searchParams.set('categories', cfg.categories.map(String).filter(k => /^\d{1,9}$/.test(k)).join(','));
+  if (Array.isArray(cfg.exclude_categories) && cfg.exclude_categories.length) u.searchParams.set('categories_exclude', cfg.exclude_categories.map(String).filter(k => /^\d{1,9}$/.test(k)).join(','));
   return u.href;
 }
 
