@@ -11,7 +11,8 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Duas list only verse references (50 verses in 39 cards); some were checked against the source. The Hajj and Umrah guide's Quran verses (2:201, 2:125, 2:158) also come from the server. The Talbiyah (a hadith, not Quran) is in the code with transliteration and meanings.
 - New `app/src/js/13-tools.js`: tools grid, Quran reader (search, translation choice, audio, last read, offline copies of the last 12 answers), duas, Zakat (87.48 g gold / 612.36 g silver, 2.5%, worn jewellery off by default as in the Shafi\'i school), guide, AR Qibla (rear camera, 60 degree field, edge arrows, glow within 5 degrees), Ramadan card and 30-day timetable (Fajr and Maghrib from the ACJU timetable; the app Hijri calendar gives 1 Ramadan 1448 = 8 Feb 2027, the same as the ACJU Ramadan PDF).
 - **Owner should check:** the Tamil and Sinhala text of the guide and labels was written by Claude, and the step-by-step guide should be read by a scholar (it already tells users to follow their group scholar and the ACJU).
-- Tests: new `tests/unit/test-quran-server.mjs` (8), `tests/browser/test-browser-v52.py` (50: all six tools, Tamil, offline, escaping, Ramadan on 12 and 13 Feb and 1 Mar 2027); v51, v50, v49, v36 pass on v52; unit 50/50.
+- Stage check: 5 verses at once worked, 25 at once failed (the source refuses bursts). The server now sends at most 4 requests to the source at a time and retries "too many requests" and server errors 3 times (0.4, 0.8, 1.6 s).
+- Tests: new `tests/unit/test-quran-server.mjs` (10), `tests/browser/test-browser-v52.py` (50: all six tools, Tamil, offline, escaping, Ramadan on 12 and 13 Feb and 1 Mar 2027); v51, v50, v49, v36 pass on v52; unit 50/50.
 
 ## 2026-12-12 · Claude · `claude/qibla-live`: v51, the Qibla compass turns by itself on open
 

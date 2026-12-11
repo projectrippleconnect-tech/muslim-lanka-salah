@@ -215,7 +215,8 @@ const QURAN_TR={en:"en.sahih",ta:"ta.tamil",si:"si.naseemismail"};
 const QURAN_TR_NAME={en:"Saheeh International",ta:"Jan Trust Foundation",si:"Naseem Ismail, Masoor Maulana, Kaleel"};
 const quranCache=new Map();
 async function quranGet(path){const hit=quranCache.get(path);if(hit&&Date.now()-hit.at<86400000)return hit.data;
- const res=await fetch("https://api.alquran.cloud/v1/"+path,{signal:AbortSignal.timeout(10000),headers:{accept:"application/json"}});
+ let res=null;for(let attempt=0;attempt<4;attempt++){res=await fetch("https://api.alquran.cloud/v1/"+path,{signal:AbortSignal.timeout(10000),headers:{accept:"application/json"}});
+  if(res.status!==429&&res.status<500)break;await new Promise(r=>setTimeout(r,400*2**attempt))}
  if(!res.ok)throw new Error("quran source "+res.status);const j=await res.json();if(j?.code!==200||!j.data)throw new Error("quran source data");
  if(quranCache.size>400)quranCache.delete(quranCache.keys().next().value);quranCache.set(path,{at:Date.now(),data:j.data});return j.data}
 const qStr=v=>typeof v==="string"?v:"";
@@ -229,8 +230,10 @@ async function quranApi(u){const lang=Object.hasOwn(QURAN_TR,u.searchParams.get(
   return {...meta,n:ar.number,ar:qStr(ar.name),en:qStr(ar.englishName),meaning:qStr(ar.englishNameTranslation),ayahs:ar.ayahs.map((a,i)=>({k:a.numberInSurah,g:a.number,ar:qStr(a.text),tr:qStr(t.ayahs[i].text)}))}}
  const refs=(u.searchParams.get("ayahs")||"").split(",").filter(Boolean);
  if(refs.length&&refs.length<=60&&refs.every(r=>/^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$/.test(r)&&Number(r.split(":")[0])<=114)){
-  const out=await Promise.all(refs.map(async r=>{const d=await quranGet("ayah/"+r+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
-   if(!ar||!t)throw new Error("ayah data");return {ref:r,g:ar.number,s:ar.surah?.number,k:ar.numberInSurah,surah:qStr(ar.surah?.englishName),ar:qStr(ar.text),tr:qStr(t.text)}}));
+  // At most 4 requests to the source at a time: it refuses bursts (25 at once failed on stage).
+  const one=async r=>{const d=await quranGet("ayah/"+r+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
+   if(!ar||!t)throw new Error("ayah data");return {ref:r,g:ar.number,s:ar.surah?.number,k:ar.numberInSurah,surah:qStr(ar.surah?.englishName),ar:qStr(ar.text),tr:qStr(t.text)}};
+  const out=new Array(refs.length);let next=0;await Promise.all(Array.from({length:Math.min(4,refs.length)},async()=>{while(next<refs.length){const i=next++;out[i]=await one(refs[i])}}));
   return {...meta,ayahs:out}}
  return null}
 Deno.serve(async req=>{

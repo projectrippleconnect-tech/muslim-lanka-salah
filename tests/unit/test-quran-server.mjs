@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 let n = 0; const test = async (name, f) => { await f(); n++; console.log('PASS ' + name); };
 const src = fs.readFileSync('server/index.template.ts', 'utf8');
 const code = src.slice(src.indexOf('const QURAN_TR='), src.indexOf('Deno.serve('));
-const calls = [];
+const calls = []; let busy = 0, peak = 0, refuseNext = 0;
 const ed = (id) => ({ identifier: id });
 const fakeFetch = async (url) => {
-  calls.push(url); const path = url.replace('https://api.alquran.cloud/v1/', '');
+  calls.push(url); if (refuseNext > 0) { refuseNext--; return { ok: false, status: 429, json: async () => ({}) }; }
+  busy++; peak = Math.max(peak, busy); await new Promise(r => setTimeout(r, 2)); busy--; const path = url.replace('https://api.alquran.cloud/v1/', '');
   let data;
   if (path === 'surah') data = Array.from({ length: 114 }, (_, i) => ({ number: i + 1, name: 'س' + (i + 1), englishName: 'S' + (i + 1), englishNameTranslation: 'M' + (i + 1), numberOfAyahs: 7, revelationType: i % 2 ? 'Medinan' : 'Meccan' }));
   else if (path.startsWith('surah/')) { const [, num, , eds] = path.split('/'); const [a, t] = eds.split(',');
@@ -18,7 +19,8 @@ const fakeFetch = async (url) => {
   else return { ok: false, status: 404, json: async () => ({}) };
   return { ok: true, status: 200, json: async () => ({ code: 200, status: 'OK', data }) };
 };
-const { quranApi, quranCache } = new Function('fetch', 'AbortSignal', code + '\nreturn { quranApi, quranCache };')(fakeFetch, { timeout: () => undefined });
+const fastTimers = (f) => setTimeout(f, 0);
+const { quranApi, quranCache } = new Function('fetch', 'AbortSignal', 'setTimeout', code + '\nreturn { quranApi, quranCache };')(fakeFetch, { timeout: () => undefined }, fastTimers);
 const U = q => new URL('https://x/?api=quran&' + q);
 
 await test('surah list: 114 surahs with names and ayah counts', async () => {
@@ -50,6 +52,15 @@ await test('every dua and guide reference in the app is valid and within the 60-
   assert.ok(refs.length >= 40 && refs.length <= 60, refs.length); assert.equal(new Set(refs).size, refs.length);
   for (const r of refs) assert.ok(/^[1-9]\d{0,2}:[1-9]\d{0,2}$/.test(r) && Number(r.split(':')[0]) <= 114, r);
   const r = await quranApi(U('ayahs=' + refs.join(','))); assert.equal(r.ayahs.length, refs.length);
+});
+await test('never more than 4 requests to the source at once (it refuses bursts)', async () => {
+  quranCache.clear(); peak = 0; const refs = Array.from({ length: 50 }, (_, i) => '2:' + (i + 1));
+  const r = await quranApi(U('ayahs=' + refs.join(','))); assert.equal(r.ayahs.length, 50); assert.equal(r.ayahs[49].ref, '2:50'); assert.ok(peak <= 4 && peak >= 2, peak);
+});
+await test('a "too many requests" answer is retried', async () => {
+  quranCache.clear(); refuseNext = 2; const r = await quranApi(U('ayahs=3:8')); assert.equal(r.ayahs[0].ref, '3:8');
+  quranCache.clear(); refuseNext = 9; await assert.rejects(quranApi(U('ayahs=3:9')));
+  refuseNext = 0;
 });
 await test('recitation audio host allowed by the page policy', async () => assert.match(src, /media-src 'self' blob: https:\/\/cdn\.islamic\.network/));
 console.log('quran server: ' + n + ' tests passed');
