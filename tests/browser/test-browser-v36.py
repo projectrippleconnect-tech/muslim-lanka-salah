@@ -59,7 +59,7 @@ with sync_playwright() as p:
     v = int(pg.input_value('#mosqueRadiusRange')); d = pg.eval_on_selector_all('#mosqueResults .mosque-row small', 'e=>e.map(x=>parseFloat(x.textContent))')
     check('dragging left to the start: 1 km, list and text follow', v == 1 and pg.inner_text('#mosqueRadiusText') == 'Within 1 km' and all(x <= 1 for x in d), (v, d))
     pg.mouse.move(box['x'] + 2, y); pg.mouse.down(); pg.mouse.move(box['x'] + box['width'] - 2, y, steps=15); pg.mouse.up(); pg.wait_for_timeout(300)
-    check('dragging to the end: 50 km, nearest 25 listed', pg.input_value('#mosqueRadiusRange') == '50' and pg.inner_text('#mosqueStatus') == 'Nearest 25 mosques within 50 km' and pg.locator('#mosqueResults .mosque-row').count() == 25)
+    check('dragging to the end: 50 km, nearest 25 listed', pg.input_value('#mosqueRadiusRange') == '50' and re.fullmatch(r'Nearest 25 (of \d+ )?mosques within 50 km', pg.inner_text('#mosqueStatus')) is not None and pg.locator('#mosqueResults .mosque-row').count() == 25)
     pg.focus('#mosqueRadiusRange'); [pg.keyboard.press('ArrowLeft') for _ in range(38)]; pg.wait_for_timeout(300)
     d = pg.eval_on_selector_all('#mosqueResults .mosque-row small', 'e=>e.map(x=>parseFloat(x.textContent))')
     check('keyboard arrows work too (50 → 12 km), list nearest first within 12 km', pg.input_value('#mosqueRadiusRange') == '12' and pg.inner_text('#mosqueRadiusText') == 'Within 12 km' and d == sorted(d) and all(x <= 12 for x in d), d)

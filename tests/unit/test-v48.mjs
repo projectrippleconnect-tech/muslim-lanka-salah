@@ -37,11 +37,12 @@ test('app: filter strings in three languages', () => {
   for (const l of ['UI.en', 'UI.ta', 'UI.si']) { const b = js.slice(js.indexOf('Object.assign(' + l)); for (const k of ['liveFilter', 'liveSortNewest', 'liveSortClosing', 'liveSources', 'liveToday', 'liveSG_edu', 'liveSG_news']) assert.ok(b.slice(0, b.indexOf('});')).includes(k + ':'), l + ' ' + k); }
 });
 test('release v48: build.json, rollback copy of v47, page embeds the filter panel', () => {
-  assert.equal(JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version, 48);
+  const v = JSON.parse(fs.readFileSync('app/src/build.json', 'utf8')).version;
+  assert.ok(v >= 48);
   assert.ok(fs.existsSync('release/index-v47.ts'));
   const html = fs.readFileSync('app/snapshots/live-v48.html', 'utf8');
   assert.ok(html.includes('liveFilterSheet'));
-  assert.ok(fs.readFileSync('release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
+  assert.ok(fs.readFileSync(v > 48 ? 'release/index-v48.ts' : 'release/index.ts', 'utf8').includes(JSON.stringify(html).slice(1, 200)));
 });
 test('collector: a site may move between www and the bare domain, nowhere else', () => {
   assert.ok(sameSite('www.dailynews.lk', 'dailynews.lk') && sameSite('dailynews.lk', 'www.dailynews.lk') && sameSite('a.lk', 'a.lk'));

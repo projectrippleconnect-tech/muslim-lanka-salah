@@ -7,7 +7,8 @@ function mosqueDataValid(data){
 function mosqueQuery(s){return String(s||'').normalize('NFKC').toLocaleLowerCase().trim().replace(/\s+/g,' ')}
 function mosqueMatches(items,pos,query){
  const q=mosqueQuery(query); const valid=pos&&Number.isFinite(pos.lat)&&Number.isFinite(pos.lon)&&pos.lat>=5.7&&pos.lat<=10.1&&pos.lon>=79.5&&pos.lon<=82.2;
- if(!q&&valid)return closestMosques(items,pos);
+ if(!q&&valid){const all=closestAllMosques(items,pos);live.mosqueTotal=all.length;return all.slice(0,live.mosqueShow||25)}
+ live.mosqueTotal=0;
  return items.filter(m=>!q||mosqueQuery(m.name).includes(q)).map(m=>({...m,d:valid?geoKm(pos.lat,pos.lon,m.lat,m.lon):null})).sort((a,b)=>valid?a.d-b.d:a.name.localeCompare(b.name)).slice(0,20);
 }
 function initMosques(){
@@ -22,8 +23,8 @@ async function loadMosques(force=false){
  catch{live.mosqueError=true}finally{live.mosquePending=false;renderNearby()}
 }
 /** Radius slider (1-50 km). Built once per language so dragging never loses the thumb; moves update the list live. */
-function mosqueSlider(box,r){if(box.dataset.lang!==state.lang){box.dataset.lang=state.lang;const lab=safeElement('label','mosque-rlabel'),txt=safeElement('span','',''),inp=document.createElement('input');txt.id='mosqueRadiusText';inp.type='range';inp.id='mosqueRadiusRange';inp.min=String(MOSQUE_RMIN);inp.max=String(MOSQUE_RMAX);inp.step='1';inp.className='mosque-range';inp.oninput=()=>{const v=Math.round(Number(inp.value));if(!(v>=MOSQUE_RMIN&&v<=MOSQUE_RMAX))return;try{localStorage.setItem('ml.mosqueRadius',String(v))}catch{}renderNearby()};lab.append(txt,inp);box.replaceChildren(lab)}const inp=$('mosqueRadiusRange'),txt=$('mosqueRadiusText');if(inp&&document.activeElement!==inp)inp.value=String(r);if(inp){inp.setAttribute('aria-valuetext',r+' km');inp.setAttribute('aria-label',u('mosqueRadiusL'))}if(txt)txt.textContent=mFmt(u('mosqueWithinR'),0,r)}
-function mFmt(s,n,r){return s.split('{n}').join(String(n)).split('{r}').join(String(r))}
+function mosqueSlider(box,r){if(box.dataset.lang!==state.lang){box.dataset.lang=state.lang;const lab=safeElement('label','mosque-rlabel'),txt=safeElement('span','',''),inp=document.createElement('input');txt.id='mosqueRadiusText';inp.type='range';inp.id='mosqueRadiusRange';inp.min=String(MOSQUE_RMIN);inp.max=String(MOSQUE_RMAX);inp.step='1';inp.className='mosque-range';inp.oninput=()=>{const v=Math.round(Number(inp.value));if(!(v>=MOSQUE_RMIN&&v<=MOSQUE_RMAX))return;try{localStorage.setItem('ml.mosqueRadius',String(v))}catch{}live.mosqueShow=25;renderNearby()};lab.append(txt,inp);box.replaceChildren(lab)}const inp=$('mosqueRadiusRange'),txt=$('mosqueRadiusText');if(inp&&document.activeElement!==inp)inp.value=String(r);if(inp){inp.setAttribute('aria-valuetext',r+' km');inp.setAttribute('aria-label',u('mosqueRadiusL'))}if(txt)txt.textContent=mFmt(u('mosqueWithinR'),0,r)}
+function mFmt(s,n,r,t){return s.split('{n}').join(String(n)).split('{r}').join(String(r)).split('{t}').join(String(t??n))}
 function renderNearby(){
  const list=$('mosqueResults');if(!list)return;
  initMosques();
@@ -31,9 +32,10 @@ function renderNearby(){
  const q=mosqueQuery(search?.value),items=mosqueMatches(data.items,p,q),valid=p&&p.lat>=5.7&&p.lat<=10.1&&p.lon>=79.5&&p.lon<=82.2;
  if(search){search.placeholder=u('mosqueSearch');search.setAttribute('aria-label',u('mosqueSearch'))}
  const rad=$('mosqueRadius'),r=mosqueRadius();if(rad){rad.hidden=!valid||!!q;mosqueSlider(rad,r)}
- status.textContent=q?(items.length?'':u('mosqueNoMatch')):valid?(items.length?mFmt(u(items.length<25?'mosqueFound':'mosqueFoundMany'),items.length,r):mFmt(u('mosqueNoneR'),0,r)):u('mosqueNoLoc');status.hidden=!status.textContent;
+ const total=live.mosqueTotal||items.length;
+ status.textContent=q?(items.length?'':u('mosqueNoMatch')):valid?(items.length?(total>items.length?mFmt(u('mosqueShowing'),items.length,r,total):mFmt(u('mosqueFound'),items.length,r)):mFmt(u('mosqueNoneR'),0,r)):u('mosqueNoLoc');status.hidden=!status.textContent;
  const source=$('mosqueSourceNote');if(source)source.textContent=words.source;const cred=$('mosqueCredit');if(cred)cred.textContent='© OpenStreetMap contributors · ODbL · '+u('mosqueNotOfficial');
- const key=JSON.stringify(items.map(m=>[m.osm_id,m.osm_type,m.name,m.lat,m.lon,m.d===null?null:m.d.toFixed(1)]))+state.lang+mlRemote.maps.enabled+mlRemote.photos.enabled+(mosqueMapState?.open?1:0)+'f'+facState.ver;if(list.dataset.key===key)return;
+ const key=JSON.stringify(items.map(m=>[m.osm_id,m.osm_type,m.name,m.lat,m.lon,m.d===null?null:m.d.toFixed(1)]))+state.lang+mlRemote.maps.enabled+mlRemote.photos.enabled+(mosqueMapState?.open?1:0)+'f'+facState.ver+'t'+total;if(list.dataset.key===key)return;
  list.dataset.key=key;list.replaceChildren();renderMosqueMap(items,valid?p:null);
  for(const m of items){
   const row=safeElement('div','mosque-row'),body=safeElement('div','mosque-name'),name=m.unnamed?words.named:m.name;
@@ -42,6 +44,9 @@ function renderNearby(){
   const link=safeElement('a','mosque-attribution','OSM ↗');link.href='https://www.openstreetmap.org/'+m.osm_type+'/'+m.osm_id;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',name+' · OpenStreetMap');body.append(facRow(m,name),link);
   row.append(mosqueThumb(m),body,safeMapLink(name,m.lat,m.lon,m.d));list.append(row);
  }
+ // More within the distance than listed: show the next 25.
+ if(!q&&valid&&total>items.length){const more=safeElement('button','secondary-button mosque-more',mFmt(u('mosqueMore'),Math.min(25,total-items.length),r));more.type='button';
+  more.onclick=()=>{live.mosqueShow=(live.mosqueShow||25)+25;renderNearby()};list.append(more)}
 }
 function openNearby(){selectTab('nearby');if(!live.pause&&live.geo!=='denied')startGps();loadMosques();loadFacilities();renderNearby()}
 function initLive(){$('mosqueSearchInput').addEventListener('input',renderNearby);initMosqueMap();for(const el of document.querySelectorAll('[data-live-dial]'))el.innerHTML=compassSVG();$('stickyCompass').onclick=startQiblaNew;$('stickyPrayerButton').onclick=()=>{selectTab('today');$('todayTab').scrollTop=0};$('heroQibla').onclick=startQiblaNew;$('gpsState').onclick=locationSheet;$('locationButton').onclick=locationSheet;$('mosqueLink').onclick=()=>{if(!live.pos)startGps(true);loadMosques();renderNearby();$('mosqueResults').scrollIntoView({block:'nearest'})};$('mosqueMaps').onclick=()=>mapsSearch(live.pos?'mosque near '+live.pos.lat.toFixed(3)+','+live.pos.lon.toFixed(3):'mosque near me Sri Lanka');$('nearbyGps').onclick=()=>{startGps(true);loadMosques()};document.querySelectorAll('.nav-button[data-tab="nearby"]').forEach(b=>b.onclick=openNearby);$('locationStop').onclick=()=>{if(!live.pause)stopGps(true);else startGps(true);$('locationStop').textContent=u(live.pause?'resumeLocation':'stopLocation')};document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGps();live.pos=null;live.aligned=false;detachOrientation()}else{if(!live.pause&&live.geo!=='denied')startGps();startSensor();updateCompass()}});window.addEventListener('pagehide',()=>{stopGps();live.pos=null;live.aligned=false;detachOrientation()});window.addEventListener('pageshow',()=>{if(!document.hidden){if(!live.pause&&live.geo!=='denied')startGps();startSensor()}});setInterval(()=>{if(!document.hidden){expireLocation();updateCompass()}},1000);startSensor();if(!live.pause)startGps();updateCompass();}

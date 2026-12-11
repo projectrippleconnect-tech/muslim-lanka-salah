@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v49: Nearby shows the real number of mosques.** The status now says how many mapped mosques are within the distance you chose ("Nearest 25 of 82 mosques within 47 km"), and a Show more button lists the next 25. Before, it always said 25 once there were more. Rollback: `release/index-v48.ts`.
+
 ## v48 · deployed to production 11 Dec 2026, 19:49 Colombo (commit `0403bbb`)
 
 **v48: organize and filter LIVE.** A Filter button: sort by most relevant, newest or closing soon; show only items with a date; pick the sources you want, grouped by kind, with how many items each has. Shortcuts show their counts, active filters show as tags you can remove, and lists sorted by newest are grouped by day. Cleaner feed: no foreign, sport or celebrity stories in News, no university press releases, and university vacancies now under Jobs. Daily News is back (its feed moved). Database migration `20261211141903_live_feed_polish.sql` (applied 11 Dec). Rollback: `release/index-v47.ts`.

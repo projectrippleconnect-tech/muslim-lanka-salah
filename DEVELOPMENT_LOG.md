@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/nearby-count`: v49, Nearby shows the true number of mosques
+
+- Owner (22:56): "Nearest 25 mosques within 19 km" and "within 47 km" — the same number at both distances. Cause: the list stops at the nearest 25 (v35) and the status showed the number listed, not the number within the distance.
+- **Fix (app v49, rollback `release/index-v48.ts`):** `closestAllMosques` returns every mapped mosque within the distance; the list still shows 25 at a time. Status: "Nearest 25 of 82 mosques within 47 km" when there are more, "12 mosques within 3 km" when all are listed; a "Show 25 more" button lists the next 25; moving the slider starts again at 25. EN/TA/SI.
+- **Tests:** new `test-browser-v49.py` 11/11 (true totals computed from the bundled directory with the app's distance formula: Nawalapitiya 27 within 19 km, 82 within 47 km); v35/v36 tests accept the new wording; v36, v43, v47, v48 suites pass on v49; unit 49/49.
+
 ## 2026-12-11 · Claude · fix: the server dropped News and the newer categories (`claude/live-news-fix`)
 
 - Owner's phone (22:29): News empty. Cause: `liveClean` in `server/index.template.ts` still had the v44 category list, so since v46 every item in laws, utilities, health, transport, welfare, tax, trade, consumer, civic and news was dropped before reaching phones, and the v46-v48 fields (`sc`, `ad`, `of`, `si`, `x`) were stripped. The app's tests fed the app directly and never ran the server filter.
