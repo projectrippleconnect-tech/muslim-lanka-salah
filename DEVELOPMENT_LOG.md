@@ -4,6 +4,11 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · fix: the server dropped News and the newer categories (`claude/live-news-fix`)
+
+- Owner's phone (22:29): News empty. Cause: `liveClean` in `server/index.template.ts` still had the v44 category list, so since v46 every item in laws, utilities, health, transport, welfare, tax, trade, consumer, civic and news was dropped before reaching phones, and the v46-v48 fields (`sc`, `ad`, `of`, `si`, `x`) were stripped. The app's tests fed the app directly and never ran the server filter.
+- Fix: server category list matches the database (checked by a new test), the newer fields pass through with checks, the server keeps 400 rows (300 announcements + 60 news). New `tests/unit/test-live-server.mjs` (6) runs the real server code on the database's row format. Server-only: phones need no update.
+
 ## 2026-12-11 · Claude · v48 deployed
 
 - Merged #71 (`0403bbb`, CI all 5 jobs). Closed #70 (same goal, earlier interrupted run; never deployed) with a note. Deployed the collector (19:3x), applied `live_feed_polish` as **20261211141903** (`CHECKSUMS.md5` 33, test expects 33), deployed stage and production (19:49).
