@@ -15,6 +15,7 @@ const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const only = opt('--only')?.split(',');
 const out = opt('--out') || 'live-probe.json';
+const dump = args.includes('--dump');
 const list = JSON.parse(readFileSync(new URL('../../data/live-source-candidates.json', import.meta.url))).candidates
   .filter(c => !only || only.includes(c.id));
 
@@ -58,6 +59,20 @@ function rssItems(text) {
   });
 }
 
+// --dump: the links on an HTML page that look like announcements (text of 12+ characters), with any date near them.
+function linkSamples(html, base) {
+  const out = [], DATE = /(\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./ ]\d{1,2}[-./ ]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]{2,8}\s+\d{4}|[A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4})/;
+  for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>([\s\S]{0,400}?)<\/a>/gi)) {
+    const text = plain(m[2], 110);
+    if (text.length < 12 || /^(home|contact|about|sitemap|login|read more|more)/i.test(text)) continue;
+    const near = plain(html.slice(Math.max(0, m.index - 300), m.index + m[0].length + 300), 900);
+    let href; try { href = new URL(m[1], base).href; } catch { continue; }
+    out.push({ text, href: href.slice(0, 140), date: DATE.exec(near)?.[1] || '' });
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
 async function probe(c) {
   const origin = new URL(c.url).origin;
   const home = await get(c.url);
@@ -81,6 +96,7 @@ async function probe(c) {
   for (const [kind, u] of tries) {
     const r = await get(u);
     const items = kind === 'wp-posts' || /wp-json/.test(u) ? wpPosts(r.text) : rssItems(r.text);
+    if (dump && r.status === 200 && /html/.test(r.type)) res.samples = (res.samples || []).concat({ url: u, links: linkSamples(r.text, u) });
     res.checks.push({ kind, url: u, status: r.status, type: r.type, error: r.error, bytes: r.bytes,
       items: items || undefined,
       pdfLinks: r.type === 'text/html' ? (r.text.match(/href=["'][^"']+\.pdf["']/gi) || []).length : undefined });
@@ -110,4 +126,8 @@ const detail = results.filter(r => r.checks.some(k => k.status === 200 && ((k.it
   r.checks.filter(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks)).map(k => '   ' + k.kind + ' ' + k.url.slice(0, 110) + (k.pdfLinks ? ' pdf-links ' + k.pdfLinks : '') + '\n' +
     (k.items || []).map(i => '      ' + i.date + ' ' + i.title).join('\n')).join('\n')).join('\n');
 console.log(md + '\n\n' + tally + '\n\nDETAIL\n' + detail);
+if (dump) for (const r of results) for (const sm of r.samples || []) {
+  console.log('\nDUMP ' + r.id + ' ' + sm.url);
+  for (const l of sm.links) console.log('   ' + (l.date || '-').padEnd(12) + ' ' + l.text + '  <' + l.href + '>');
+}
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## LIVE source probe\n\n' + tally + '\n\n' + md + '\n');
