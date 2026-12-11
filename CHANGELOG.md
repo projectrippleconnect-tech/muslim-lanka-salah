@@ -4,6 +4,8 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**LIVE: four more official sources read from their pages** (no app update needed): Inland Revenue tax notices and deadlines, Colombo Municipal Council notices (for people following Colombo), Immigration news, and National Transport Commission notices (after review). Database migration `20261211150000_live_pages.sql`.
+
 ## v46 · deployed to production 11 Dec 2026, 14:22 Colombo (`muslim-lanka-web` version 44, collector version 2, staff portal version 9, commit `bbe2155`)
 
 **v46: LIVE, official information relevant to you.** Follow one or more areas (districts or a whole province, saved on your phone); LIVE shows announcements for all of Sri Lanka plus your areas. New shortcuts: Alerts, Dates, Laws & rules, Local, Jobs, Education, Muslim affairs. The list starts with urgent alerts and upcoming closing dates and ranks by relevance, not only by date. Cards show the area, an official-source mark and when an application closes; an announcement with a date can be added to your calendar with a reminder. Six more official sources (Sri Lanka Customs, Department of Labour, Northern Provincial Council, Water Board interruptions; Police traffic notices and Ministry of Health after review). Database migration `20261211085205_live_official.sql` (applied 11 Dec). Rollback: `release/index-v45.ts`.

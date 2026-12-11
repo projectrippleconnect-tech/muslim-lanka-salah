@@ -4,6 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · `claude/live-html`: LIVE official pages without a feed (built and tested, not deployed)
+
+- Owner: "Finish those as well". Merged #64 (records). **Mistake:** merged it before its CI finished; it added the 28th checksum and broke `test-supabase-v21.mjs` (expects 27) on main. Fixed here (28).
+- **Tags v45/v46:** the session's GitHub connection refuses tag pushes (twice). Owner to add them in GitHub Releases (`v45` = `c7d60fd`, `v46` = `bbe2155`).
+- **Probe `--dump`:** lists dated or news-like links on HTML-only pages (workflow input `dump`, automatic on `claude/live-html`). Used to read the layouts of 21 sites.
+- **Collector:** new kind `html_links` (`parseHtmlLinks`): links matching the source's pattern on its own host, scripts and comments removed first, date taken only from text within 60 characters of the link (title dates are treated as deadlines), plus the usual language, places and stated closing dates.
+- **Migration** `20261211150000_live_pages.sql` (not applied): kind `html_links`; sources Inland Revenue (tax, A), Colombo Municipal Council (local, Colombo district, A; first local council), NTC (transport, B), Immigration (services, A).
+- **Tests:** unit `test-live-pages.mjs` 6 (page shapes from the probe), all 46 unit suites; DB `live_pages.test.sql` 8/8 and every earlier DB suite.
+- **Still not possible here:** translated summaries (no translation service connected), push notifications (needs a push service and Play/Apple accounts), District Secretariat sites (no HTTPS).
+
 ## 2026-12-11 · Claude · v46 deployed (owner approved: "Yes, I approve")
 
 - Merged #63 (`bbe2155`; CI passed all 5 jobs).
