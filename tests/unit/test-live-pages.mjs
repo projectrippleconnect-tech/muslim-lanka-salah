@@ -6,7 +6,7 @@ import { parseHtmlLinks } from '../../scripts/live-sync/live-parse.mjs';
 import { checkSource } from '../../scripts/live-sync/live-core.mjs';
 let n = 0; const test = async (name, f) => { await f(); n++; console.log('PASS ' + name); };
 const NOW = Date.parse('2026-12-11T09:00:00Z');
-const sql = fs.readFileSync('supabase/migrations/20261211150000_live_pages.sql', 'utf8');
+const sql = fs.readFileSync('supabase/migrations/20261211093350_live_pages.sql', 'utf8');
 // the config each source really uses, read from the migration
 const cfgOf = id => { const m = new RegExp("\\('" + id + "', '[^']+', 'html_links', '([^']+)',\\s*'([^']+)'").exec(sql); return { url: m[1], config: JSON.parse(m[2]) }; };
 
@@ -69,5 +69,24 @@ await test('reader is careful: scripts are text, no pattern means an error, noth
 await test('checkSource runs page sources', async () => {
   const r = await checkSource({ id: 'cmc', kind: 'html_links', ...cfgOf('cmc') }, async () => new Response(CMC, { status: 200 }), NOW);
   assert.equal(r.ok, true); assert.equal(r.items.length, 2);
+});
+// Shapes seen in production on 11 Dec 2026 (first collection run): IRD prints each date before its link but the next
+// row's date follows closely; CMC prints the item's own date at the end of the link text, with the previous item's date before it.
+await test('IRD with date: before: each notice keeps its own date, not the next row\'s', () => {
+  const page = `<tr><td>07-12-2026</td><td><img alt="new"> New</td><td><a href="/en/Lists/Latest%20News%20%20Notices/Attachments/830/BGL.pdf">Payment of Levy on the Gross Collection of Bookmaker &amp; Gaming Business</a></td></tr>
+<tr><td>29-11-2026</td><td><a href="/en/Lists/Latest%20News%20%20Notices/Attachments/829/SEC.pdf">Furnishing Returns of Income for the Year of Assessment 2025/2026</a></td></tr>`;
+  const cfg = { url: 'https://www.ird.gov.lk/en/sitepages/default.aspx', config: { ...cfgOf('ird').config, date: 'before' } };
+  const items = parseHtmlLinks(page, cfg, NOW);
+  assert.deepEqual(items.map(i => i.published_at.slice(0, 10)), ['2026-12-07', '2026-11-29']);
+});
+await test('CMC with date: title: the date at the end of the link text is used and cut from the title', () => {
+  const page = `<li><a href="news-more.php?id=740">Vacancies - Greater Colombo Water Programme 12 November 2026</a></li> 12 November 2026
+<li><a href="news-more.php?id=739">The CMC Introduces a QR Code-Based Food Safety Complaint System 06 November 2026</a></li>
+<li><a href="news-more.php?id=745">A notice without a date at the end</a></li> 10 December 2026`;
+  const cfg = { url: 'https://www.colombo.mc.gov.lk/', config: { ...cfgOf('cmc').config, date: 'title', max_age_days: 60 } };
+  const items = parseHtmlLinks(page, cfg, NOW);
+  assert.deepEqual(items.map(i => [i.title, i.published_at && i.published_at.slice(0, 10)]),
+    [['Vacancies - Greater Colombo Water Programme', '2026-11-12'], ['The CMC Introduces a QR Code-Based Food Safety Complaint System', '2026-11-06']],
+    'an item with no date of its own is skipped when the source requires dates');
 });
 console.log('live pages: ' + n + ' tests passed');

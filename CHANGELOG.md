@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**LIVE: four more official sources read from their pages** (no app update needed): Inland Revenue tax notices and deadlines, Colombo Municipal Council notices (for people following Colombo), Immigration news, and National Transport Commission notices (after review). Database migration `20261211150000_live_pages.sql`.
+**LIVE: four more official sources read from their pages** (no app update needed): Inland Revenue tax notices and deadlines, Colombo Municipal Council notices (for people following Colombo), Immigration news, and National Transport Commission notices (after review). Database migration `20261211093350_live_pages.sql` (applied 11 Dec); date correction `20261211100000_live_pages_dates.sql`.
 
 ## v46 · deployed to production 11 Dec 2026, 14:22 Colombo (`muslim-lanka-web` version 44, collector version 2, staff portal version 9, commit `bbe2155`)
 
