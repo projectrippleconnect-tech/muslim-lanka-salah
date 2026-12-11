@@ -35,7 +35,7 @@ jobs:
           if [ -n "${{ github.event.inputs.only }}" ]; then
             node scripts/live-sync/probe-sources.mjs --only "${{ github.event.inputs.only }}" --out live-probe.json $extra
           else
-            node scripts/live-sync/probe-sources.mjs --out live-probe.json $extra $( [ "${{ github.ref_name }}" = "claude/live-html" ] && echo "--dump --only immigration,gazette,doenets,ird,elections,cabinet,wbb,drp,dmt,cp,ep,ntc,meteo,cmc,parliament,nmra,vta,naita,dss,rgd,treasury" )
+            node scripts/live-sync/probe-sources.mjs --out live-probe.json $extra 
           fi
       - uses: actions/upload-artifact@v4
         with:

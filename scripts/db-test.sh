@@ -76,3 +76,11 @@ echo "LIVE PAGES TOTAL $((ptotal-pfails))/$ptotal"
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211101509_live_pages_dates.sql
 fix=$(psql -d ml_test -At -c "select (select config->>'date' from public.live_sources where id='ird')||'|'||(select config->>'date' from public.live_sources where id='cmc')||'|'||(select count(*) from public.live_items where source_id in ('ird','cmc'))")
 echo "LIVE PAGES DATES: $fix"; [ "$fix" = "before|title|0" ]
+# LIVE: more sources and News
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211114523_live_all_automatic.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211130000_live_more.sql
+mo=$(psql -d ml_test -At -F'|' -f supabase/tests/live_more.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$mo"
+mtotal=$(echo "$mo" | grep -c '|' || true); mfails=$(echo "$mo" | grep -c '|FAIL$' || true)
+echo "LIVE MORE TOTAL $((mtotal-mfails))/$mtotal"
+[ "$mtotal" -ge 10 ] && [ "$mfails" -eq 0 ]

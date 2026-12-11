@@ -142,5 +142,6 @@
 .live-prov legend{padding:0 4px}.live-prov-name{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:#194c3e}.live-dist{font-size:14px;color:#223a33;min-height:36px;display:inline-flex;align-items:center;gap:6px}
 .live-prov input,.live-dist input{width:18px;height:18px}
 .live-cat-laws,.live-cat-tax,.live-cat-trade,.live-cat-consumer,.live-cat-civic{color:#5a3d7a;background:#f0eaf7}.live-cat-utilities,.live-cat-transport{color:#8a4b12;background:#fdf1e2}.live-cat-health{color:#1f6670;background:#e3f3f4}
+.live-card.news{padding:10px 13px;gap:4px}.live-card.news .live-title{font-size:14px}.live-cat-news{color:#4a4f57;background:#eef0f2}.live-news-more{align-self:flex-end;border:0;background:none;color:#1d6347;font-weight:750;font-size:13px;padding:2px 4px 6px;cursor:pointer}.live-newsnote{font-size:12px;color:#5a6470;background:#f1f3f5;border-radius:10px;padding:8px 10px;margin:0 0 10px}
 .live-getapp{margin-top:14px;padding:12px;border-radius:14px;background:#eef5ef;font-size:13px;color:#2c5a48}.live-getapp p{margin:0}
 .live-report p{margin:0 0 4px;font-weight:650}

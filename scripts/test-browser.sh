@@ -79,5 +79,11 @@ run 'APP_HTML=app/snapshots/live-v46.html python tests/browser/test-browser-v45-
 run 'APP_HTML=app/snapshots/live-v46.html python tests/browser/test-browser-v43.py'
 run 'APP_HTML=app/snapshots/live-v46.html python tests/browser/test-browser-qa.py'
 run 'APP_HTML=app/snapshots/live-v46.html python tests/browser/test-browser-v29.py'
+run 'python tests/browser/test-browser-v47.py'
+run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-v46.py'
+run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-v45-sw.py'
+run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-v43.py'
+run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-qa.py'
+run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-v29.py'
 echo "Suites passed: $passed, failed: $failed"
 test "$failed" -eq 0
