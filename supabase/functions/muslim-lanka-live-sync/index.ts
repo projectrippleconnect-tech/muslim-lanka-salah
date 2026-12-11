@@ -250,6 +250,66 @@ function parseRss(xml, source, now = Date.now()) {
   return out;
 }
 
+// ---- pages update: official pages without a feed. One reader for list pages: links whose address matches config.link (a regex,
+// same host only), the link text as the title, and the date printed next to the link (day first, as Sri Lankan sites write
+// it). config.require_date skips links without a date; config.skip drops titles or addresses; config.lang en/ta/si/auto.
+const NEAR_DATE = /(\d{4})[-./](\d{1,2})[-./](\d{1,2})|(\d{1,2})[-./ ](\d{1,2})[-./ ](\d{4})|(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})|([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/g;
+function dateAt(m) {
+  let y, mo, d;
+  if (m[1]) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if (m[4]) { d = +m[4]; mo = +m[5]; y = +m[6]; }
+  else if (m[7]) { d = +m[7]; mo = MONTHS[m[8].slice(0, 3).toLowerCase()]; y = +m[9]; }
+  else { mo = MONTHS[m[10].slice(0, 3).toLowerCase()]; d = +m[11]; y = +m[12]; }
+  if (!mo || mo > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null;
+  const t = Date.parse(`${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}T12:00:00+05:30`);
+  return Number.isFinite(t) && new Date(t + 19800000).getUTCDate() === d ? t : null;
+}
+// Every valid date in a piece of text, with where it starts and ends.
+function datesIn(text) {
+  const out = [];
+  for (const m of text.matchAll(NEAR_DATE)) { const t = dateAt(m); if (t != null) out.push({ t, start: m.index, end: m.index + m[0].length }); }
+  return out;
+}
+function parseHtmlLinks(html, source, now = Date.now()) {
+  const cfg = source.config || {}, base = source.url, host = new URL(base).hostname, out = [], seen = new Set();
+  if (!cfg.link) throw Error('no link pattern');
+  const link = new RegExp(cfg.link, 'i'), skip = cfg.skip ? new RegExp(cfg.skip, 'i') : null;
+  const maxAge = (Number(cfg.max_age_days) || 30) * 86400000;
+  const page = String(html ?? '').replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  for (const m of page.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])([^"']+)\1[^>]*>([\s\S]{0,600}?)<\/a>/gi)) {
+    if (out.length >= 40) break;
+    const raw = decode(m[2]);
+    if (!link.test(raw)) continue;
+    const url = sameHostLink(raw, base, host);
+    if (!url || seen.has(url)) continue;
+    const title = plain(m[3], 200);
+    if (title.length < 8 || (skip && (skip.test(title) || skip.test(url)))) continue;
+    // The date printed with the link: whichever date is nearest the link (in the page's text, tags
+    // removed), before or after it. Sites differ (IRD prints it before, CMC after), so distance decides, not position.
+    const after = plain(page.slice(m.index + m[0].length, m.index + m[0].length + 250), 250);
+    const before = plain(page.slice(Math.max(0, m.index - 300), m.index), 300);
+    const inTitle = datesIn(title)[0], a = datesIn(after)[0], b = datesIn(before).pop();
+    // Only a date close to the link counts (config.date_window characters, default 60): a date further away belongs to
+    // the next or previous notice.
+    const win = Number(cfg.date_window) || 60;
+    let da = a ? a.start : Infinity, db = b ? before.length - b.end : Infinity;
+    if (da > win) da = Infinity;
+    if (db > win) db = Infinity;
+    // A date inside the title is often a deadline ("on or before December 15"), so it is the publication date only
+    // when nothing is printed beside the link and it is not in the future.
+    const beside = (da === Infinity && db === Infinity) ? null : (cfg.date === 'before' && db < Infinity ? b.t : cfg.date === 'after' && da < Infinity ? a.t : (db <= da ? b.t : a.t));
+    const at = beside ?? (inTitle && inTitle.t <= now + 86400000 ? inTitle.t : null);
+    if (at == null && cfg.require_date) continue;
+    if (at != null && (now - at > maxAge || at > now + 86400000)) continue;
+    const lang = cfg.lang === 'auto' ? scriptLang(title) : (['en', 'ta', 'si'].includes(cfg.lang) ? cfg.lang : 'en');
+    if (!lang) continue;
+    seen.add(url);
+    out.push(enrich({ key: 'html:' + url.slice(0, 290), url, lang, title, text: null,
+      published_at: at != null ? new Date(at).toISOString() : null, category: categoryHint(title) }, cfg, now));
+  }
+  return out;
+}
+
 // Muslim Lanka LIVE collector: one careful HTTPS fetch per due source, then the matching parser.
 // Only https on the source's own host; redirects followed only on that host (at most 2); 2 MB cap; 20 s timeout;
 // ETag / Last-Modified sent so an unchanged page costs one small 304.
@@ -304,6 +364,7 @@ async function checkSource(source, fetchImpl, now = Date.now()) {
     let url, parse, accept;
     if (source.kind === 'wp_json') { url = wpQuery(source); accept = 'application/json'; parse = t => parseWpPosts(JSON.parse(t), source, now); }
     else if (source.kind === 'rss') { url = source.url; accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml'; parse = t => parseRss(t, source, now); }
+    else if (source.kind === 'html_links') { url = source.url; accept = 'text/html'; parse = t => parseHtmlLinks(t, source, now); }
     else if (source.kind === 'dmc_reports') { url = source.url; accept = 'text/html'; parse = t => parseDmcReports(t, source, now); }
     else return { ok: false, error: 'unknown kind ' + source.kind };
     const res = await safeFetch(url, source, fetchImpl, { accept });

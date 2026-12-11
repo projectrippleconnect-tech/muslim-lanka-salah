@@ -66,3 +66,10 @@ echo "$off"
 ototal=$(echo "$off" | grep -c '|' || true); ofails=$(echo "$off" | grep -c '|FAIL$' || true)
 echo "LIVE OFFICIAL TOTAL $((ototal-ofails))/$ototal"
 [ "$ototal" -ge 25 ] && [ "$ofails" -eq 0 ]
+# LIVE pages update: official pages without a feed
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211150000_live_pages.sql
+pg=$(psql -d ml_test -At -F'|' -f supabase/tests/live_pages.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$pg"
+ptotal=$(echo "$pg" | grep -c '|' || true); pfails=$(echo "$pg" | grep -c '|FAIL$' || true)
+echo "LIVE PAGES TOTAL $((ptotal-pfails))/$ptotal"
+[ "$ptotal" -ge 8 ] && [ "$pfails" -eq 0 ]

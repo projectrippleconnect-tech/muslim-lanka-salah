@@ -43,6 +43,22 @@ found only through a link on another site.
 | **Sri Lanka Police** | RSS, traffic / road / motor / notice titles only | National | B | v46 |
 | **Ministry of Health** | RSS (circulars) | National | B | v46 |
 
+### Official pages without a feed (reader `html_links`, built after v46; waiting for approval)
+
+| Source | Page and pattern | Scope | Level |
+|---|---|---|---|
+| Inland Revenue Department | Home page News/Notices: dated PDF notices (payments, returns, deadlines) | National | A |
+| Colombo Municipal Council | Home page `news-more.php?id=` notices, dated; competitions skipped | Colombo district | A |
+| National Transport Commission | Special-notice PDFs of the current year (bus fares, permits), mostly Sinhala, often undated | National | B |
+| Immigration and Emigration | English news list `newsdetails_e.php?nid=`, dated (quiet since July 2026) | National | A |
+
+The reader keeps only links that match the source's pattern on the source's own host, ignores anything written inside
+scripts, and takes the date printed right beside the link (within 60 characters), never a date from the next notice.
+
+Checked and left out: Parliament news (debates and political news, not announcements), Cabinet Office (no decisions list
+on the page), Central Provincial Council and VTA (menus only), Welfare Benefits Board (one undated circular link),
+Department of Examinations and Meteorology (the pages are built by scripts in the browser; no readable list).
+
 ### Working feed, not registered (and why)
 
 | Source | Why not |

@@ -10,7 +10,9 @@
    "url": "https://documents.gov.lk/",
    "extra": [
     "https://documents.gov.lk/view/extra-gazettes/egz.html",
-    "https://documents.gov.lk/en/gazette.php"
+    "https://documents.gov.lk/en/gazette.php",
+    "https://documents.gov.lk/view/gazettes/gazette.html",
+    "https://documents.gov.lk/en/"
    ]
   },
   {
@@ -49,7 +51,10 @@
    "group": "national",
    "category": "laws",
    "scope": "national",
-   "url": "https://www.cabinetoffice.gov.lk/"
+   "url": "https://www.cabinetoffice.gov.lk/",
+   "extra": [
+    "https://www.cabinetoffice.gov.lk/cab/index.php?option=com_content&view=article&id=16&Itemid=49&lang=en"
+   ]
   },
   {
    "id": "pubad",
@@ -65,7 +70,10 @@
    "group": "national",
    "category": "tax",
    "scope": "national",
-   "url": "https://www.ird.gov.lk/"
+   "url": "https://www.ird.gov.lk/",
+   "extra": [
+    "https://www.ird.gov.lk/en/sitepages/default.aspx"
+   ]
   },
   {
    "id": "customs",
@@ -128,7 +136,10 @@
    "group": "national",
    "category": "civic",
    "scope": "national",
-   "url": "https://elections.gov.lk/"
+   "url": "https://elections.gov.lk/",
+   "extra": [
+    "https://elections.gov.lk/en/"
+   ]
   },
   {
    "id": "acju",
@@ -179,7 +190,8 @@
    "scope": "national",
    "url": "https://meteo.gov.lk/",
    "extra": [
-    "https://meteo.gov.lk/index.php?lang=en"
+    "https://meteo.gov.lk/index.php?lang=en",
+    "https://meteo.gov.lk/"
    ]
   },
   {
@@ -302,7 +314,10 @@
    "group": "emergency",
    "category": "transport",
    "scope": "national",
-   "url": "https://www.ntc.gov.lk/"
+   "url": "https://www.ntc.gov.lk/",
+   "extra": [
+    "https://www.ntc.gov.lk/"
+   ]
   },
   {
    "id": "slbfe",
@@ -324,7 +339,8 @@
    "scope": "national",
    "url": "https://www.doenets.lk/",
    "extra": [
-    "https://www.doenets.lk/news"
+    "https://www.doenets.lk/news",
+    "https://www.doenets.lk/"
    ]
   },
   {
@@ -357,7 +373,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://www.vtasl.gov.lk/"
+   "url": "https://www.vtasl.gov.lk/",
+   "extra": [
+    "https://www.vtasl.gov.lk/index.php/news"
+   ]
   },
   {
    "id": "naita",
@@ -381,7 +400,11 @@
    "group": "welfare",
    "category": "welfare",
    "scope": "national",
-   "url": "https://www.wbb.gov.lk/"
+   "url": "https://www.wbb.gov.lk/",
+   "extra": [
+    "https://www.wbb.gov.lk/",
+    "https://www.wbb.gov.lk/Circular"
+   ]
   },
   {
    "id": "immigration",
@@ -400,7 +423,10 @@
    "group": "welfare",
    "category": "services",
    "scope": "national",
-   "url": "https://www.drp.gov.lk/"
+   "url": "https://www.drp.gov.lk/",
+   "extra": [
+    "https://www.drp.gov.lk/"
+   ]
   },
   {
    "id": "rgd",
@@ -416,7 +442,10 @@
    "group": "welfare",
    "category": "services",
    "scope": "national",
-   "url": "https://dmt.gov.lk/"
+   "url": "https://dmt.gov.lk/",
+   "extra": [
+    "https://dmt.gov.lk/"
+   ]
   },
   {
    "id": "epf",
@@ -459,7 +488,10 @@
    "group": "provincial",
    "category": "local",
    "scope": "central",
-   "url": "https://www.cp.gov.lk/"
+   "url": "https://www.cp.gov.lk/",
+   "extra": [
+    "https://www.cp.gov.lk/"
+   ]
   },
   {
    "id": "wp",
@@ -483,7 +515,10 @@
    "group": "provincial",
    "category": "local",
    "scope": "eastern",
-   "url": "https://www.ep.gov.lk/"
+   "url": "https://www.ep.gov.lk/",
+   "extra": [
+    "https://www.ep.gov.lk/"
+   ]
   },
   {
    "id": "np",
@@ -734,7 +769,10 @@
    "group": "local",
    "category": "local",
    "scope": "colombo",
-   "url": "https://www.colombo.mc.gov.lk/"
+   "url": "https://www.colombo.mc.gov.lk/",
+   "extra": [
+    "https://www.colombo.mc.gov.lk/"
+   ]
   },
   {
    "id": "kmc",

@@ -1,7 +1,7 @@
 // Muslim Lanka LIVE collector: one careful HTTPS fetch per due source, then the matching parser.
 // Only https on the source's own host; redirects followed only on that host (at most 2); 2 MB cap; 20 s timeout;
 // ETag / Last-Modified sent so an unchanged page costs one small 304.
-import { parseWpPosts, wpQuery, parseDmcReports, parseRss } from './live-parse.mjs';
+import { parseWpPosts, wpQuery, parseDmcReports, parseRss, parseHtmlLinks } from './live-parse.mjs';
 
 export const UA = 'MuslimLankaLIVE/1 (+https://muslim-lanka-live.vercel.app)';
 export const MAX_BYTES = 2 * 1024 * 1024;
@@ -52,6 +52,7 @@ export async function checkSource(source, fetchImpl, now = Date.now()) {
     let url, parse, accept;
     if (source.kind === 'wp_json') { url = wpQuery(source); accept = 'application/json'; parse = t => parseWpPosts(JSON.parse(t), source, now); }
     else if (source.kind === 'rss') { url = source.url; accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml'; parse = t => parseRss(t, source, now); }
+    else if (source.kind === 'html_links') { url = source.url; accept = 'text/html'; parse = t => parseHtmlLinks(t, source, now); }
     else if (source.kind === 'dmc_reports') { url = source.url; accept = 'text/html'; parse = t => parseDmcReports(t, source, now); }
     else return { ok: false, error: 'unknown kind ' + source.kind };
     const res = await safeFetch(url, source, fetchImpl, { accept });

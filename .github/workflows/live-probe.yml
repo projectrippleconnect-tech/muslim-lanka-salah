@@ -8,8 +8,13 @@ on:
       only:
         description: 'Comma-separated candidate ids (empty: all)'
         required: false
+      dump:
+        description: 'Also list the links found on HTML pages (yes/no)'
+        required: false
+        default: 'no'
   push:
     branches: ['claude/live-*']
+    # a push runs every candidate; the HTML link dump runs only by hand or on claude/live-html
     paths: ['data/live-source-candidates.json', 'scripts/live-sync/probe-sources.mjs', '.github/workflows/live-probe.yml']
 
 permissions:
@@ -26,10 +31,11 @@ jobs:
           node-version: 22
       - name: Probe
         run: |
+          extra=""; [ "${{ github.event.inputs.dump }}" = "yes" ] && extra="--dump"
           if [ -n "${{ github.event.inputs.only }}" ]; then
-            node scripts/live-sync/probe-sources.mjs --only "${{ github.event.inputs.only }}" --out live-probe.json
+            node scripts/live-sync/probe-sources.mjs --only "${{ github.event.inputs.only }}" --out live-probe.json $extra
           else
-            node scripts/live-sync/probe-sources.mjs --out live-probe.json
+            node scripts/live-sync/probe-sources.mjs --out live-probe.json $extra $( [ "${{ github.ref_name }}" = "claude/live-html" ] && echo "--dump --only immigration,gazette,doenets,ird,elections,cabinet,wbb,drp,dmt,cp,ep,ntc,meteo,cmc,parliament,nmra,vta,naita,dss,rgd,treasury" )
           fi
       - uses: actions/upload-artifact@v4
         with:
