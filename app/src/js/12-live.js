@@ -251,6 +251,7 @@ function liveOpenItem(it,shared){const lang=liveLang(it),body=safeElement('artic
  const rep=safeElement('button','link-button live-report-btn',u('liveReport'));rep.type='button';rep.onclick=()=>liveReportSheet(it);
  acts.append(share,save);
  const up=liveUpcoming(it,Date.now());if(up){const cal=safeElement('button','secondary-button live-cal','📅 '+u('liveCalendar'));cal.type='button';cal.onclick=()=>liveCalendar(it);acts.append(cal)}
+ if(typeof pushRemindButton==='function'){const rb=pushRemindButton(it);if(rb)acts.append(rb)}
  body.append(acts,rep,safeElement('p','live-note',u('liveNote')));
  if(shared){const get=safeElement('div','live-getapp');get.append(safeElement('p','',u('liveGetApp')));const b=safeElement('button','secondary-button',u('liveOpenApp'));b.type='button';b.onclick=closeSheet;get.append(b);body.append(get)}
  openSheet('LIVE',body)}

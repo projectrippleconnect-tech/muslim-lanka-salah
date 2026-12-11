@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-12 · Claude · `claude/push`: v53, Web Push (notifications while the app is closed)
+
+- Owner chose push notifications next. Earlier this was listed as blocked because the Android app would need Firebase and Play accounts; Web Push for the web app needs no account, so it is built for the web app now. The Android app is unchanged (its own alarms); FCM for it is still open.
+- **Database** (`supabase/migrations/*_push.sql`, private schema, server only): `push_subscriptions` (push address, its two public keys, language, LIVE districts and topics), `push_queue` (what to send when), `push_keys` (the VAPID pair, made by the server on first use, so no key passes through anyone), `push_state` (LIVE marker). Functions `push_keys`, `push_subscribe`, `push_unsubscribe`, `push_claim`, `push_result`, `push_stats`, only for `service_role`. Only known push services (Google FCM, Mozilla, Microsoft, Apple) are accepted. LIVE alerts: urgent (priority 2), pinned or `alerts` always; chosen topics; district filter; at most 3 ordinary a day; 22:00 to 05:30 held; never the backlog from before push started. Late prayer reminders (15 min) are dropped, not sent late. 404/410 removes the browser; 429/5xx retries in a minute.
+- **Server** (`server/index.template.ts`): Web Push encryption (RFC 8291 aes128gcm) and VAPID signing (RFC 8292, ES256) with WebCrypto only. `GET ?api=push` gives the public key; `POST ?api=push` subscribes/unsubscribes, optional test notification (once per 30 s); `?api=push-send` sends what is due (8 at a time), called every minute by pg_cron.
+- **Worker** v23 = the served v22 + `push` and `notificationclick` (links only inside the app).
+- **App** (`app/src/js/14-push.js`): panel at the top of "Adhan & prayer reminders" (EN/TA/SI), schedule of the next ~2 weeks from the ACJU timetable and the reminder settings (at most 150), Ramadan suhoor (Fajr − 30 min) and iftar, "Remind me" on LIVE notices with a date (2 days before 09:00 and on the day 08:00, or the evening before and morning of an event). Re-sent automatically when anything changes, at most every 6 h otherwise. Messages for blocked permission, unsupported browsers, iPhone (Add to Home Screen) and the Android app.
+- Tests: `supabase/tests/push.test.sql` 34/34; `tests/unit/test-push-server.mjs` 11 (a browser-side decrypt of the message and a signature check); `tests/unit/test-sw-v23.mjs` 6; `tests/browser/test-browser-v53.py` 26; v52, v51, v50, v48, v47, v46, v36 pass on v53; unit 52/52.
+
 ## 2026-12-12 · Claude · `claude/islamic-tools`: v52, Islamic tools (Quran, duas, Zakat, Hajj & Umrah, AR Qibla, Ramadan)
 
 - Owner asked for AR Qibla, Ramadan mode, a Zakat calculator, the Quran, Quranic duas, and Umrah and Hajj guides.
