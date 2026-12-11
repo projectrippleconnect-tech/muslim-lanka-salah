@@ -282,7 +282,10 @@ function parseHtmlLinks(html, source, now = Date.now()) {
     if (!link.test(raw)) continue;
     const url = sameHostLink(raw, base, host);
     if (!url || seen.has(url)) continue;
-    const title = plain(m[3], 200);
+    let title = plain(m[3], 200);
+    // config.date 'title': the site prints the date at the end of the link text ("... 06 November 2026"); take it, then cut it
+    const tail = cfg.date === 'title' ? datesIn(title).filter(d => d.end >= title.length - 2).pop() : null;
+    if (tail) title = title.slice(0, tail.start).replace(/[\s\-–|,:]+$/, '');
     if (title.length < 8 || (skip && (skip.test(title) || skip.test(url)))) continue;
     // The date printed with the link: whichever date is nearest the link (in the page's text, tags
     // removed), before or after it. Sites differ (IRD prints it before, CMC after), so distance decides, not position.
@@ -298,7 +301,7 @@ function parseHtmlLinks(html, source, now = Date.now()) {
     // A date inside the title is often a deadline ("on or before December 15"), so it is the publication date only
     // when nothing is printed beside the link and it is not in the future.
     const beside = (da === Infinity && db === Infinity) ? null : (cfg.date === 'before' && db < Infinity ? b.t : cfg.date === 'after' && da < Infinity ? a.t : (db <= da ? b.t : a.t));
-    const at = beside ?? (inTitle && inTitle.t <= now + 86400000 ? inTitle.t : null);
+    const at = tail ? tail.t : cfg.date === 'title' ? null : beside ?? (inTitle && inTitle.t <= now + 86400000 ? inTitle.t : null);
     if (at == null && cfg.require_date) continue;
     if (at != null && (now - at > maxAge || at > now + 86400000)) continue;
     const lang = cfg.lang === 'auto' ? scriptLang(title) : (['en', 'ta', 'si'].includes(cfg.lang) ? cfg.lang : 'en');

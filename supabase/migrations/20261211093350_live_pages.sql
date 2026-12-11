@@ -1,6 +1,6 @@
 -- Muslim Lanka LIVE (collector update; the app stays v46): official pages without a feed (docs/LIVE-SOURCES.md). New source kind 'html_links': the
 -- collector reads one list page and keeps the links that match the source's pattern, with the date printed beside them.
--- Runs after 20261211085205_live_official.sql. NOT APPLIED until the owner approves (AGENTS.md rule 5).
+-- Runs after 20261211085205_live_official.sql. APPLIED 11 Dec 2026 as 20261211093350 (owner approved: "Yes i approve").
 -- Pages checked on 11 Dec 2026 with scripts/live-sync/probe-sources.mjs --dump.
 begin;
 

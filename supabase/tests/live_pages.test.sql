@@ -1,4 +1,4 @@
--- Muslim Lanka LIVE pages update (official pages without a feed): run after 20261211150000_live_pages.sql. Prints name|PASS or name|FAIL.
+-- Muslim Lanka LIVE pages update (official pages without a feed): run after 20261211093350_live_pages.sql. Prints name|PASS or name|FAIL.
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 alter role service_role bypassrls;
