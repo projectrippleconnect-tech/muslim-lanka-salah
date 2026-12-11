@@ -209,12 +209,42 @@ async function liveShareHead(u){const raw=u.searchParams.get("live")||"";if(!/^[
  if(!it)return "";const want=u.searchParams.get("lang"),l=LIVE_LANGS.includes(want)&&it.t[want]?want:(it.l&&it.t[it.l]?it.l:(it.t.en?"en":Object.keys(it.t)[0]));
  const title=it.t[l],desc=(it.s?.[l]||it.s?.en||"")+(it.src?" · "+it.src:"");
  return '<title>'+liveAttr(title)+' · Muslim Lanka LIVE</title><meta property="og:type" content="article"><meta property="og:site_name" content="Muslim Lanka LIVE"><meta property="og:title" content="'+liveAttr(title)+'"><meta property="og:description" content="'+liveAttr(desc.slice(0,300))+'"><meta property="og:url" content="https://muslim-lanka-live.vercel.app/?live='+it.id+'"><meta name="twitter:card" content="summary"><meta name="description" content="'+liveAttr(desc.slice(0,300))+'">';}
+// v52: Quran text for the Quran reader, Quranic duas and the Hajj & Umrah guide. Arabic (Uthmani, Tanzil) and translations come
+// from AlQuran Cloud and are passed on unchanged; nothing is typed in here. Cached for a day in this instance.
+const QURAN_TR={en:"en.sahih",ta:"ta.tamil",si:"si.naseemismail"};
+const QURAN_TR_NAME={en:"Saheeh International",ta:"Jan Trust Foundation",si:"Naseem Ismail, Masoor Maulana, Kaleel"};
+const quranCache=new Map();
+async function quranGet(path){const hit=quranCache.get(path);if(hit&&Date.now()-hit.at<86400000)return hit.data;
+ const res=await fetch("https://api.alquran.cloud/v1/"+path,{signal:AbortSignal.timeout(10000),headers:{accept:"application/json"}});
+ if(!res.ok)throw new Error("quran source "+res.status);const j=await res.json();if(j?.code!==200||!j.data)throw new Error("quran source data");
+ if(quranCache.size>400)quranCache.delete(quranCache.keys().next().value);quranCache.set(path,{at:Date.now(),data:j.data});return j.data}
+const qStr=v=>typeof v==="string"?v:"";
+async function quranApi(u){const lang=Object.hasOwn(QURAN_TR,u.searchParams.get("lang")||"")?u.searchParams.get("lang"):"en",tr=QURAN_TR[lang];
+ const meta={source:"AlQuran Cloud (api.alquran.cloud)",arabic:"Tanzil Uthmani text",translation:QURAN_TR_NAME[lang],lang};
+ if(u.searchParams.get("list")){const d=await quranGet("surah");if(!Array.isArray(d)||d.length!==114)throw new Error("surah list");
+  return {...meta,surahs:d.map(x=>({n:x.number,ar:qStr(x.name),en:qStr(x.englishName),meaning:qStr(x.englishNameTranslation),ayahs:x.numberOfAyahs,type:qStr(x.revelationType)}))}}
+ const sn=u.searchParams.get("surah");if(sn!==null){if(!/^[1-9][0-9]{0,2}$/.test(sn)||Number(sn)>114)return null;
+  const d=await quranGet("surah/"+sn+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
+  if(!ar||!t||ar.ayahs?.length!==t.ayahs?.length)throw new Error("surah data");
+  return {...meta,n:ar.number,ar:qStr(ar.name),en:qStr(ar.englishName),meaning:qStr(ar.englishNameTranslation),ayahs:ar.ayahs.map((a,i)=>({k:a.numberInSurah,g:a.number,ar:qStr(a.text),tr:qStr(t.ayahs[i].text)}))}}
+ const refs=(u.searchParams.get("ayahs")||"").split(",").filter(Boolean);
+ if(refs.length&&refs.length<=60&&refs.every(r=>/^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$/.test(r)&&Number(r.split(":")[0])<=114)){
+  const out=await Promise.all(refs.map(async r=>{const d=await quranGet("ayah/"+r+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
+   if(!ar||!t)throw new Error("ayah data");return {ref:r,g:ar.number,s:ar.surah?.number,k:ar.numberInSurah,surah:qStr(ar.surah?.englishName),ar:qStr(ar.text),tr:qStr(t.text)}}));
+  return {...meta,ayahs:out}}
+ return null}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
  if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
+ if(u.searchParams.get("api")==="quran"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only"},405);
+  try{const body=await quranApi(u);if(!body)return send({error:"Unknown request"},400);
+   return new Response(req.method==="HEAD"?null:JSON.stringify(body),{headers:{...payloadHeaders,"cache-control":"public,max-age=86400,stale-while-revalidate=604800"}});}
+  catch{return send({error:"Quran text is unavailable right now"},503);}
+ }
  if(["mosques","mosque-snapshot"].includes(u.searchParams.get("api")||"")){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only map directory"},405);
   return new Response(req.method==="HEAD"?null:JSON.stringify(MOSQUE_SNAPSHOT_DATA),{headers:{...payloadHeaders,"cache-control":"public,max-age=3600,stale-while-revalidate=86400"}});
@@ -375,6 +405,6 @@ Deno.serve(async req=>{
  const shareHead=discoverView?"":await liveShareHead(u);
  let page=discoverView?html:salahHtml;if(shareHead)page=page.replace(/<title>[^<]*<\/title>/,shareHead);
  const body=page.replace(/<script(?=\s|>)/,'<script nonce="'+nonce+'"');
- const h={"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"SAMEORIGIN","content-security-policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob:"};
+ const h={"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"SAMEORIGIN","content-security-policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network"};
  return new Response(req.method==="HEAD"?null:body,{headers:h});
 });

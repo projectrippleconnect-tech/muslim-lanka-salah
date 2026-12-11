@@ -1,5 +1,5 @@
 {
-  "version": 51,
+  "version": 52,
   "js": [
     "00-core.js",
     "01-acju-data.js",
@@ -15,6 +15,7 @@
     "10-fajr.js",
     "11-qa-names.js",
     "11-qa.js",
-    "12-live.js"
+    "12-live.js",
+    "13-tools.js"
   ]
 }
