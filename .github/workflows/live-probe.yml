@@ -1,0 +1,37 @@
+name: LIVE source probe
+
+# Checks the candidate official sources in data/live-source-candidates.json (read-only GETs) and uploads the report.
+# Nothing is written anywhere. Runs by hand, or on a push to a claude/live-* branch that changes the candidates or the probe.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated candidate ids (empty: all)'
+        required: false
+  push:
+    branches: ['claude/live-*']
+    paths: ['data/live-source-candidates.json', 'scripts/live-sync/probe-sources.mjs', '.github/workflows/live-probe.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe
+        run: |
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            node scripts/live-sync/probe-sources.mjs --only "${{ github.event.inputs.only }}" --out live-probe.json
+          else
+            node scripts/live-sync/probe-sources.mjs --out live-probe.json
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-probe
+          path: live-probe.json
