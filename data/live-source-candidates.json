@@ -812,7 +812,10 @@
    "group": "national",
    "category": "utilities",
    "scope": "national",
-   "url": "https://www.pucsl.gov.lk/"
+   "url": "https://www.pucsl.gov.lk/",
+   "extra": [
+    "https://www.pucsl.gov.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "trc",
@@ -852,7 +855,10 @@
    "group": "national",
    "category": "business",
    "scope": "national",
-   "url": "https://www.sec.gov.lk/"
+   "url": "https://www.sec.gov.lk/",
+   "extra": [
+    "https://www.sec.gov.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "ircsl",
@@ -1052,7 +1058,10 @@
    "group": "emergency",
    "category": "health",
    "scope": "national",
-   "url": "https://www.nbts.health.gov.lk/"
+   "url": "https://www.nbts.health.gov.lk/",
+   "extra": [
+    "https://nbts.health.gov.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "mri",
@@ -1140,7 +1149,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://cmb.ac.lk/"
+   "url": "https://cmb.ac.lk/",
+   "extra": [
+    "https://cmb.ac.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "pdn",
@@ -1196,7 +1208,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://www.sjp.ac.lk/"
+   "url": "https://www.sjp.ac.lk/",
+   "extra": [
+    "https://www.sjp.ac.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "ruh",
@@ -1212,7 +1227,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://www.rjt.ac.lk/"
+   "url": "https://www.rjt.ac.lk/",
+   "extra": [
+    "https://www.rjt.ac.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "sab-uni",
@@ -1228,7 +1246,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://www.wyb.ac.lk/"
+   "url": "https://www.wyb.ac.lk/",
+   "extra": [
+    "https://www.wyb.ac.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+   ]
   },
   {
    "id": "uwu",
@@ -1639,7 +1660,8 @@
     "https://island.lk/rss",
     "https://island.lk/rss.xml",
     "https://island.lk/feed",
-    "https://island.lk/rss.php"
+    "https://island.lk/rss.php",
+    "https://island.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
    ]
   },
   {
@@ -1653,7 +1675,8 @@
     "https://economynext.com/rss",
     "https://economynext.com/rss.xml",
     "https://economynext.com/feed",
-    "https://economynext.com/rss.php"
+    "https://economynext.com/rss.php",
+    "https://economynext.com/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
    ]
   },
   {
@@ -1779,7 +1802,8 @@
     "https://www.newswire.lk/rss",
     "https://www.newswire.lk/rss.xml",
     "https://www.newswire.lk/feed",
-    "https://www.newswire.lk/rss.php"
+    "https://www.newswire.lk/rss.php",
+    "https://www.newswire.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
    ]
   },
   {
