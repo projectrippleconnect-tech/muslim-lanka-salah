@@ -89,7 +89,7 @@ psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211141903_live
 pol=$(psql -d ml_test -At -c "select (select url from public.live_sources where id='n-dailynews')||'|'||(select config->>'categories' from public.live_sources where id='n-island')||'|'||(select count(*) from public.live_sources where category='news' and strpos(config->>'skip','(ukrain')>0)||'|'||(select count(*) from public.live_sources where strpos(config->>'skip','|mou|')>0)||'|'||(select bool_and(x ? 'si') from jsonb_array_elements(public.live_feed_public()->'items') x)")
 echo "LIVE FEED POLISH: $pol"; [ "$pol" = "https://dailynews.lk/feed/|[1]|4|8|true" ]
 # v53: push notifications
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212000000_push.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211234333_push.sql 2>/dev/null
 push=$(psql -d ml_test -At -F'|' -f supabase/tests/push.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$push"
 ptotal=$(echo "$push" | grep -c '|' || true); pfails=$(echo "$push" | grep -c '|FAIL$' || true)

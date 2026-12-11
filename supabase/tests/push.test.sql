@@ -1,4 +1,4 @@
--- Muslim Lanka push notifications (v53). Run after 20261212000000_push.sql (uses the LIVE test helpers live_ok/live_results).
+-- Muslim Lanka push notifications (v53). Run after 20261211234333_push.sql (uses the LIVE test helpers live_ok/live_results).
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 create temp table k (n text primary key, v text);
