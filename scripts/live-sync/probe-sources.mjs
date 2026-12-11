@@ -41,7 +41,9 @@ async function get(url) {
 function wpPosts(text) {
   try {
     const j = JSON.parse(text);
+    if (j && !Array.isArray(j) && typeof j === 'object') return Object.keys(j).slice(0, 30).map(k => ({ date: 'type', title: k }));
     if (!Array.isArray(j)) return null;
+    if (j.length && 'count' in j[0]) return j.filter(x => x.count).slice(0, 40).map(x => ({ date: 'cat ' + x.id + ' (' + x.count + ')', title: plain(x.name, 60) }));
     return j.slice(0, 3).map(p => ({ date: String(p.date_gmt || p.date || '').slice(0, 10), title: plain(p.title?.rendered ?? '', 90) }));
   } catch { return null; }
 }
@@ -103,5 +105,9 @@ writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), results }, nul
 const md = ['| id | group | home | cms | verdict | newest item |', '|---|---|---|---|---|---|',
   ...results.map(r => `| ${r.id} | ${r.group} | ${r.home.status || r.home.error} | ${r.cms || ''} | ${r.verdict} | ${r.newest ? r.newest.date + ' ' + r.newest.title.replace(/\|/g, '/') : ''} |`)].join('\n');
 const tally = Object.entries(results.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {})).map(([k, v]) => k + ' ' + v).join(', ');
-console.log(md + '\n\n' + tally);
+const detail = results.filter(r => r.checks.some(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks))).map(r =>
+  '== ' + r.id + ' ' + r.verdict + ' ' + (r.home.final || '') + (r.feedLinks.length ? ' feeds: ' + r.feedLinks.join(' ') : '') + '\n' +
+  r.checks.filter(k => k.status === 200 && ((k.items && k.items.length) || k.pdfLinks)).map(k => '   ' + k.kind + ' ' + k.url.slice(0, 110) + (k.pdfLinks ? ' pdf-links ' + k.pdfLinks : '') + '\n' +
+    (k.items || []).map(i => '      ' + i.date + ' ' + i.title).join('\n')).join('\n')).join('\n');
+console.log(md + '\n\n' + tally + '\n\nDETAIL\n' + detail);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## LIVE source probe\n\n' + tally + '\n\n' + md + '\n');
