@@ -4,11 +4,16 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · page-source dates corrected (owner: "Yes, I approve everything", then "Go")
+
+- Merged #66 (`e588864`), deployed the collector from it (15:36), applied `live_pages_dates` as **20261211101509** (15:45; the first attempt waited on a Supabase confirmation that went unanswered and applied nothing). File renamed, `CHECKSUMS.md5` 30 lines, test expects 30.
+- **Run 16:00 Colombo:** Inland Revenue 7 items, each with its own date (gaming levy 7 Dec, income-tax returns 29 Nov, filing 20 Nov, October payments 16 Nov); Colombo MC 5 items with the date from the end of the title (QR food-safety system 6 Nov, title without the date). No errors.
+
 ## 2026-12-11 · Claude · page sources deployed; date fix (`claude/live-pages-dates`, not deployed)
 
 - Owner approved ("Yes i approve"): merged #65 (`fe4d133`), applied `live_pages` as **20261211093350** (file renamed, `CHECKSUMS.md5` 29 lines, test expects 29), deployed the collector from `fe4d133`.
 - **First run 15:15 Colombo:** all four answered, no errors. Inland Revenue 6 items, Colombo MC 4 (regional, Colombo), NTC 3 (review), Immigration 0 (nothing in 30 days).
-- **Found:** Inland Revenue items carry the next row's date (a few days off); Colombo MC prints the item's own date at the end of the link text, and one item took its neighbour's date. Fix: `config.date` (`before` / `title`, title date cut from the title) with tests from those shapes; migration `20261211100000_live_pages_dates.sql` sets it and re-collects the 10 items. Not applied.
+- **Found:** Inland Revenue items carry the next row's date (a few days off); Colombo MC prints the item's own date at the end of the link text, and one item took its neighbour's date. Fix: `config.date` (`before` / `title`, title date cut from the title) with tests from those shapes; migration `20261211101509_live_pages_dates.sql` sets it and re-collects the 10 items (applied, see above).
 
 ## 2026-12-11 · Claude · `claude/live-html`: LIVE official pages without a feed (built and tested, not deployed)
 
