@@ -60,7 +60,7 @@ with sync_playwright() as p:
     set_lang(page, 'ta'); page.click('#liveNav'); page.wait_for_timeout(400)
     t = titles(page)
     check('Tamil list: ACJU in Tamil only, English-only sources kept',
-          t == ['Advisory for Lightning', 'காலி மாவட்டக் கிளை: புதிய குழு', 'Job vacancies in Japan', 'அஹதிய்யா ஆலோசனைக் கூட்டம்', 'தமிழ் மட்டும் வெளியிடும் மூலம்'], t)
+          sorted(t) == sorted(['Advisory for Lightning', 'காலி மாவட்டக் கிளை: புதிய குழு', 'Job vacancies in Japan', 'அஹதிய்யா ஆலோசனைக் கூட்டம்', 'தமிழ் மட்டும் வெளியிடும் மூலம்']), t)  # order: ranking (v48 varies sources)
     set_lang(page, 'si'); page.click('#liveNav'); page.wait_for_timeout(400)
     t = titles(page)
     check('Sinhala list: ACJU in Sinhala only, others kept',
