@@ -45,10 +45,14 @@ function sameHostLink(href, base, host) {
 
 // A suggested category from the title (the administrator can change it). Returns null when nothing is clear.
 const HINTS = [
-  ['hajj', /\b(hajj|umrah|pilgrim)|ஹஜ்|உம்ரா|හජ්|උම්රා/i],
+  ['hajj', /\b(hajj|umrah|pilgrim\w*)|ஹஜ்|உம்ரா|හජ්|උම්රා/i],
   ['alerts', /\b(cyclon\w*|flood\w*|landslide\w*|tsunami|depression|severe weather|red alert|amber)\b|வெள்ள|புயல்|ගංවතුර|නායයෑම්/i],
-  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring)\b|வேலைவாய்ப்பு|රැකියා/i],
-  ['education', /\b(scholarship\w*|university|admission\w*|examination|exam|school|madrasa|course|training)\b|புலமைப்பரிசில்|ශිෂ්‍යත්ව/i],
+  ['utilities', /\b(power (cut|interruption|outage)|electricity interruption|water (cut|interruption|supply interruption))\b|மின் தடை|நீர் விநியோகத் தடை|විදුලි බිඳ|ජල සැපයුම් බාධා/i],
+  ['transport', /\b(traffic (plan|diversion)|road clos\w*|diversion|train (schedule|service)s?)\b|போக்குவரத்து|ගමනාගමන/i],
+  ['laws', /\b(gazette|regulations?|act no|amendment|circular)\b|வர்த்தமானி|சுற்றறிக்கை|ගැසට්|චක්‍රලේඛ/i],
+  ['tax', /\b(tax|vat|income tax|paye|wht)\b/i],
+  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring)\b|வேலைவாய்ப்பு|வெற்றிட|රැකියා|පුරප්පාඩු/i],
+  ['education', /\b(scholarship\w*|university|admission\w*|examination|exam|school|madrasa|course|training)\b|புலமைப்பரிசில்|பரீட்சை|ශිෂ්‍යත්ව|විභාග/i],
   ['halal', /\bhalal\b|ஹலால்|හලාල්/i],
   ['events', /\b(programme|program|conference|seminar|workshop|competition|festival|ceremony)\b|மாநாடு|போட்டி|තරඟ/i],
 ];
@@ -71,16 +75,20 @@ function parseWpPosts(json, source, now = Date.now()) {
       for (const c of cats) if (['en', 'ta', 'si'].includes(cfg.langs[c])) { lang = cfg.langs[c]; break; }
       if (!lang && cfg.only_categories) continue;
     }
-    lang = lang || (['en', 'ta', 'si'].includes(cfg.lang) ? cfg.lang : null);
-    if (!lang) continue;
     const title = plain(p.title?.rendered ?? p.title, 200);
     if (!title) continue;
+    lang = lang || (cfg.lang === 'auto' ? scriptLang(title) : (['en', 'ta', 'si'].includes(cfg.lang) ? cfg.lang : null));
+    if (!lang) continue;
+    if (cfg.only && !new RegExp(cfg.only, 'i').test(title)) continue;
+    if (cfg.skip && new RegExp(cfg.skip, 'i').test(title)) continue;
+    let mapped = null;
+    if (cfg.cat_map && typeof cfg.cat_map === 'object') for (const c of cats) if (typeof cfg.cat_map[c] === 'string') { mapped = cfg.cat_map[c]; break; }
     const gmt = typeof p.date_gmt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(p.date_gmt) ? p.date_gmt + 'Z' : null;
     const at = gmt ? Date.parse(gmt) : NaN;
     if (Number.isFinite(at) && now - at > maxAge) continue;
-    out.push({ key: 'wp:' + p.id, url: sameHostLink(p.link, base, host), lang, title,
+    out.push(enrich({ key: 'wp:' + p.id, url: sameHostLink(p.link, base, host), lang, title,
       text: plain(p.excerpt?.rendered ?? '', 1500) || null, published_at: Number.isFinite(at) ? new Date(at).toISOString() : null,
-      category: categoryHint(title) });
+      category: mapped || categoryHint(title) }, cfg, now));
   }
   return out;
 }
@@ -92,6 +100,7 @@ function wpQuery(source) {
   u.searchParams.set('orderby', 'date');
   u.searchParams.set('_fields', 'id,date_gmt,modified_gmt,link,title,excerpt,categories');
   if (cfg.langs && cfg.only_categories) u.searchParams.set('categories', Object.keys(cfg.langs).filter(k => /^\d{1,9}$/.test(k)).join(','));
+  else if (Array.isArray(cfg.categories) && cfg.categories.length) u.searchParams.set('categories', cfg.categories.map(String).filter(k => /^\d{1,9}$/.test(k)).join(','));
   return u.href;
 }
 
@@ -114,8 +123,129 @@ function parseDmcReports(html, source, now = Date.now()) {
     const key = 'dmc:' + date + ' ' + time + ' ' + title.toLowerCase().slice(0, 200);
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ key, url: href ? sameHostLink(href, base, host) : null, lang: 'en', title, text: null,
-      published_at: new Date(at).toISOString(), category: 'alerts' });
+    const it = { key, url: href ? sameHostLink(href, base, host) : null, lang: 'en', title, text: null,
+      published_at: new Date(at).toISOString(), category: 'alerts' };
+    const d = findDistricts(title);
+    if (d.length) it.districts = d;
+    out.push(it);
+  }
+  return out;
+}
+
+// ---- v46: language, place and date helpers (docs/LIVE-SOURCES.md) ----
+
+// The language of a title from its script: Tamil or Sinhala letters, else English when it has Latin letters.
+function scriptLang(text) {
+  const t = String(text ?? '');
+  const ta = (t.match(/[\u0B80-\u0BFF]/g) || []).length, si = (t.match(/[\u0D80-\u0DFF]/g) || []).length, en = (t.match(/[A-Za-z]/g) || []).length;
+  if (ta > si && ta >= 3) return 'ta';
+  if (si > ta && si >= 3) return 'si';
+  return en >= 3 ? 'en' : null;
+}
+
+// Districts, and towns that people write instead, in English, Tamil and Sinhala. A district is matched only on a whole word
+// (English) or the exact name (Tamil, Sinhala). Nothing is guessed: no match means no district.
+const DISTRICT_NAMES = {
+  ampara: ['ampara', 'amparai', 'kalmunai', 'sammanthurai', 'akkaraipattu', 'nintavur', 'addalaichenai', 'pottuvil', 'maruthamunai', 'sainthamaruthu', 'அம்பாறை', 'கல்முனை', 'சம்மாந்துறை', 'அக்கரைப்பற்று', 'நிந்தவூர்', 'அட்டாளைச்சேனை', 'பொத்துவில்', 'அම්පාර', 'කල්මුණේ'],
+  anuradhapura: ['anuradhapura', 'kekirawa', 'அனுராதபுரம்', 'අනුරාධපුර'],
+  badulla: ['badulla', 'bandarawela', 'welimada', 'பதுளை', 'බදුල්ල', 'බණ්ඩාරවෙල'],
+  batticaloa: ['batticaloa', 'kattankudy', 'kattankudi', 'eravur', 'valaichchenai', 'oddamavadi', 'ottamavadi', 'மட்டக்களப்பு', 'காத்தான்குடி', 'ஏறாவூர்', 'வாழைச்சேனை', 'ஓட்டமாவடி', 'මඩකලපුව', 'කාත්තන්කුඩි'],
+  colombo: ['colombo', 'dehiwala', 'mount lavinia', 'maharagama', 'moratuwa', 'kolonnawa', 'kotte', 'homagama', 'avissawella', 'கொழும்பு', 'தெஹிவளை', 'කොළඹ', 'දෙහිවල', 'මහරගම', 'මොරටුව'],
+  galle: ['galle', 'ambalangoda', 'hikkaduwa', 'காலி', 'ගාල්ල'],
+  gampaha: ['gampaha', 'negombo', 'ja-ela', 'wattala', 'kelaniya', 'minuwangoda', 'கம்பஹா', 'நீர்கொழும்பு', 'ගම්පහ', 'මීගමුව'],
+  hambantota: ['hambantota', 'tangalle', 'ambalantota', 'அம்பாந்தோட்டை', 'හම්බන්තොට'],
+  jaffna: ['jaffna', 'யாழ்ப்பாணம்', 'யாழ்', 'යාපනය'],
+  kalutara: ['kalutara', 'beruwala', 'beruwela', 'dharga town', 'aluthgama', 'panadura', 'horana', 'களுத்துறை', 'பேருவளை', 'தர்கா நகர்', 'කළුතර', 'බේරුවල', 'අළුත්ගම'],
+  kandy: ['kandy', 'gampola', 'akurana', 'nawalapitiya', 'katugastota', 'peradeniya', 'kadugannawa', 'galagedara', 'gelioya', 'pilimathalawa', 'கண்டி', 'கம்பளை', 'அக்குறணை', 'நாவலப்பிட்டி', 'මහනුවර', 'ගම්පොළ', 'අකුරණ', 'නාවලපිටිය'],
+  kegalle: ['kegalle', 'mawanella', 'hemmathagama', 'warakapola', 'கேகாலை', 'மாவனெல்லை', 'කෑගල්ල', 'මාවනැල්ල'],
+  kilinochchi: ['kilinochchi', 'கிளிநொச்சி', 'කිලිනොච්චිය'],
+  kurunegala: ['kurunegala', 'kuliyapitiya', 'pannala', 'polgahawela', 'குருநாகல்', 'කුරුණෑගල'],
+  mannar: ['mannar', 'மன்னார்', 'මන්නාරම'],
+  matale: ['matale', 'ukuwela', 'dambulla', 'மாத்தளை', 'මාතලේ', 'දඹුල්ල'],
+  matara: ['matara', 'weligama', 'மாத்தறை', 'මාතර'],
+  monaragala: ['monaragala', 'moneragala', 'wellawaya', 'மொனராகலை', 'මොණරාගල'],
+  mullaitivu: ['mullaitivu', 'mullaittivu', 'முல்லைத்தீவு', 'මුලතිව්'],
+  nuwaraeliya: ['nuwara eliya', 'nuwaraeliya', 'hatton', 'talawakele', 'நுவரெலியா', 'ஹட்டன்', 'නුවරඑළිය'],
+  polonnaruwa: ['polonnaruwa', 'பொலன்னறுவை', 'පොළොන්නරුව'],
+  puttalam: ['puttalam', 'chilaw', 'kalpitiya', 'புத்தளம்', 'சிலாபம்', 'கற்பிட்டி', 'පුත්තලම', 'හලාවත'],
+  ratnapura: ['ratnapura', 'balangoda', 'embilipitiya', 'இரத்தினபுரி', 'රත්නපුර'],
+  trincomalee: ['trincomalee', 'kinniya', 'mutur', 'muttur', 'kantale', 'திருகோணமலை', 'கிண்ணியா', 'மூதூர்', 'ත්‍රිකුණාමලය'],
+  vavuniya: ['vavuniya', 'வவுனியா', 'වව්නියාව'],
+};
+const PROVINCE_DISTRICTS = {
+  western: ['colombo', 'gampaha', 'kalutara'], central: ['kandy', 'matale', 'nuwaraeliya'], southern: ['galle', 'matara', 'hambantota'],
+  northern: ['jaffna', 'kilinochchi', 'mannar', 'mullaitivu', 'vavuniya'], eastern: ['ampara', 'batticaloa', 'trincomalee'],
+  northwestern: ['kurunegala', 'puttalam'], northcentral: ['anuradhapura', 'polonnaruwa'], uva: ['badulla', 'monaragala'],
+  sabaragamuwa: ['ratnapura', 'kegalle'],
+};
+function provinceDistricts(p) { return PROVINCE_DISTRICTS[p] ? [...PROVINCE_DISTRICTS[p]] : []; }
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const PLACE_RE = Object.entries(DISTRICT_NAMES).map(([d, names]) => [d, new RegExp(names.map(n => /[a-z]/.test(n)
+  ? '(?<![a-z])' + esc(n).replace(/[ -]/g, '[\\s-]?') + '(?![a-z])' : esc(n)).join('|'), 'i')]);
+function findDistricts(text) {
+  const t = String(text ?? '').toLowerCase(), out = [];
+  for (const [d, re] of PLACE_RE) if (re.test(t)) out.push(d);
+  return out.slice(0, 25);
+}
+
+// A closing date only when the notice says so in English: "closing date", "deadline", "on or before", "applications close",
+// "last date", "before" followed by a full date with a year. Returns an ISO time (end of that day, Sri Lanka time) or null.
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function dateFrom(s) {
+  let m, d, mo, y;
+  if ((m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = /^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/.exec(s))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = /^(\d{1,2})(?:st|nd|rd|th)?(?:\s+of)?\s+([a-z]{3})[a-z]*\.?,?\s+(\d{4})/i.exec(s))) { d = +m[1]; mo = MONTHS[m[2].toLowerCase()]; y = +m[3]; }
+  else if ((m = /^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(s))) { mo = MONTHS[m[1].toLowerCase()]; d = +m[2]; y = +m[3]; }
+  else return null;
+  if (!mo || mo > 12 || d < 1 || d > 31 || y < 2000 || y > 2100) return null;
+  const iso = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}T23:59:00+05:30`, t = Date.parse(iso);
+  return Number.isFinite(t) && new Date(t + 5.5 * 3600000).getUTCDate() === d ? new Date(t).toISOString() : null;
+}
+function findDeadline(text, now = Date.now()) {
+  const t = String(text ?? '');
+  const re = /\b(?:closing date(?: of applications| for applications)?|deadline(?: for applications)?|applications? (?:will )?close(?:s|d)?(?: on)?|last date(?: for applications| of receiving applications)?|on or before|not later than|before)\s*(?:is|:|-|on|–)?\s*(?:the\s+)?/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    const at = dateFrom(t.slice(m.index + m[0].length, m.index + m[0].length + 40));
+    if (at) { const ms = Date.parse(at); return ms > now - 86400000 && ms < now + 400 * 86400000 ? at : null; }
+  }
+  return null;
+}
+
+// What every parser adds: the language (when the source says "auto"), districts named in the text, a closing date.
+function enrich(item, cfg, now) {
+  const both = item.title + ' ' + (item.text || '');
+  const d = findDistricts(both);
+  if (d.length) item.districts = d;
+  const dl = findDeadline(both, now);
+  if (dl) item.deadline_at = dl;
+  return item;
+}
+
+// RSS 2.0 or Atom. config.only / config.skip (regex on the title) keep or drop items; config.lang ("auto" or en/ta/si).
+function parseRss(xml, source, now = Date.now()) {
+  const text = String(xml ?? '');
+  if (!/<(rss|feed)\b/i.test(text)) throw Error('not a feed');
+  const cfg = source.config || {}, base = source.url, host = new URL(base).hostname, out = [];
+  const only = cfg.only ? new RegExp(cfg.only, 'i') : null, skip = cfg.skip ? new RegExp(cfg.skip, 'i') : null;
+  const maxAge = (Number(cfg.max_age_days) || 14) * 86400000;
+  const tag = (b, n) => { const m = new RegExp('<' + n + '\\b[^>]*>([\\s\\S]*?)</' + n + '>', 'i').exec(b); return m ? m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1') : ''; };
+  for (const m of text.matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/gi)) {
+    if (out.length >= 40) break;
+    const b = m[0];
+    const title = plain(tag(b, 'title'), 200);
+    if (!title || (only && !only.test(title)) || (skip && skip.test(title))) continue;
+    const href = tag(b, 'link').trim() || /<link\b[^>]*href=["']([^"']+)["']/i.exec(b)?.[1] || '';
+    const url = sameHostLink(href, base, host);
+    const at = Date.parse((tag(b, 'pubDate') || tag(b, 'updated') || tag(b, 'published') || tag(b, 'dc:date')).trim());
+    if (Number.isFinite(at) && now - at > maxAge) continue;
+    const lang = cfg.lang === 'auto' ? scriptLang(title) : (['en', 'ta', 'si'].includes(cfg.lang) ? cfg.lang : 'en');
+    if (!lang) continue;
+    const key = 'rss:' + (tag(b, 'guid').trim() || tag(b, 'id').trim() || url || title).slice(0, 280);
+    out.push(enrich({ key, url, lang, title, text: plain(tag(b, 'description') || tag(b, 'summary'), 1500) || null,
+      published_at: Number.isFinite(at) ? new Date(at).toISOString() : null,
+      category: (cfg.hint === false ? null : categoryHint(title)) }, cfg, now));
   }
   return out;
 }
@@ -173,6 +303,7 @@ async function checkSource(source, fetchImpl, now = Date.now()) {
   try {
     let url, parse, accept;
     if (source.kind === 'wp_json') { url = wpQuery(source); accept = 'application/json'; parse = t => parseWpPosts(JSON.parse(t), source, now); }
+    else if (source.kind === 'rss') { url = source.url; accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml'; parse = t => parseRss(t, source, now); }
     else if (source.kind === 'dmc_reports') { url = source.url; accept = 'text/html'; parse = t => parseDmcReports(t, source, now); }
     else return { ok: false, error: 'unknown kind ' + source.kind };
     const res = await safeFetch(url, source, fetchImpl, { accept });
