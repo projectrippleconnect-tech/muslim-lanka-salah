@@ -339,7 +339,8 @@
    "scope": "national",
    "url": "https://www.doenets.lk/",
    "extra": [
-    "https://www.doenets.lk/news"
+    "https://www.doenets.lk/news",
+    "https://www.doenets.lk/"
    ]
   },
   {
@@ -372,7 +373,10 @@
    "group": "education",
    "category": "education",
    "scope": "national",
-   "url": "https://www.vtasl.gov.lk/"
+   "url": "https://www.vtasl.gov.lk/",
+   "extra": [
+    "https://www.vtasl.gov.lk/index.php/news"
+   ]
   },
   {
    "id": "naita",
@@ -398,7 +402,8 @@
    "scope": "national",
    "url": "https://www.wbb.gov.lk/",
    "extra": [
-    "https://www.wbb.gov.lk/"
+    "https://www.wbb.gov.lk/",
+    "https://www.wbb.gov.lk/Circular"
    ]
   },
   {

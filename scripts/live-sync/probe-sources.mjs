@@ -67,7 +67,9 @@ function linkSamples(html, base) {
     if (text.length < 12 || /^(home|contact|about|sitemap|login|read more|more)/i.test(text)) continue;
     const near = plain(html.slice(Math.max(0, m.index - 300), m.index + m[0].length + 300), 900);
     let href; try { href = new URL(m[1], base).href; } catch { continue; }
-    out.push({ text, href: href.slice(0, 140), date: DATE.exec(near)?.[1] || '' });
+    const date = DATE.exec(near)?.[1] || '';
+    if (!date && !/news|notice|announce|circular|gazette|vacanc|press|media|detail|nid=|[?&]id=\d|\/\d{4}\/\d{2}\//i.test(href)) continue;
+    out.push({ text, href: href.slice(0, 140), date });
     if (out.length >= 25) break;
   }
   return out;
