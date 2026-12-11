@@ -1,0 +1,748 @@
+{
+ "_about": "Candidate official sources for Muslim Lanka LIVE. A candidate is only a site to check: scripts/live-sync/probe-sources.mjs tests each one and a source is registered in live_sources only after the probe (and a person) confirms a working, official announcement channel. group: national | muslim | emergency | education | welfare | provincial | district | local. scope: national, or province/district slug.",
+ "candidates": [
+  {
+   "id": "gazette",
+   "name": "Department of Government Printing (Gazette)",
+   "group": "national",
+   "category": "laws",
+   "scope": "national",
+   "url": "https://documents.gov.lk/",
+   "extra": [
+    "https://documents.gov.lk/view/extra-gazettes/egz.html",
+    "https://documents.gov.lk/en/gazette.php"
+   ]
+  },
+  {
+   "id": "newslk",
+   "name": "Government News Portal",
+   "group": "national",
+   "category": "official",
+   "scope": "national",
+   "url": "https://www.news.lk/"
+  },
+  {
+   "id": "parliament",
+   "name": "Parliament of Sri Lanka",
+   "group": "national",
+   "category": "laws",
+   "scope": "national",
+   "url": "https://www.parliament.lk/",
+   "extra": [
+    "https://www.parliament.lk/en/news-en"
+   ]
+  },
+  {
+   "id": "govlk",
+   "name": "Government Information Centre (gov.lk)",
+   "group": "national",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.gov.lk/",
+   "extra": [
+    "https://www.gov.lk/wp-json/wp/v2/types"
+   ]
+  },
+  {
+   "id": "cabinet",
+   "name": "Cabinet Office (Cabinet decisions)",
+   "group": "national",
+   "category": "laws",
+   "scope": "national",
+   "url": "https://www.cabinetoffice.gov.lk/"
+  },
+  {
+   "id": "pubad",
+   "name": "Ministry of Public Administration",
+   "group": "national",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.pubad.gov.lk/"
+  },
+  {
+   "id": "ird",
+   "name": "Inland Revenue Department",
+   "group": "national",
+   "category": "tax",
+   "scope": "national",
+   "url": "https://www.ird.gov.lk/"
+  },
+  {
+   "id": "customs",
+   "name": "Sri Lanka Customs",
+   "group": "national",
+   "category": "trade",
+   "scope": "national",
+   "url": "https://www.customs.gov.lk/",
+   "extra": [
+    "https://www.customs.gov.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "caa",
+   "name": "Consumer Affairs Authority",
+   "group": "national",
+   "category": "consumer",
+   "scope": "national",
+   "url": "https://www.caa.gov.lk/"
+  },
+  {
+   "id": "cbsl",
+   "name": "Central Bank of Sri Lanka",
+   "group": "national",
+   "category": "official",
+   "scope": "national",
+   "url": "https://www.cbsl.gov.lk/",
+   "extra": [
+    "https://www.cbsl.gov.lk/en/rss.xml",
+    "https://www.cbsl.gov.lk/en/press-releases"
+   ]
+  },
+  {
+   "id": "treasury",
+   "name": "Ministry of Finance",
+   "group": "national",
+   "category": "tax",
+   "scope": "national",
+   "url": "https://www.treasury.gov.lk/"
+  },
+  {
+   "id": "imexport",
+   "name": "Department of Import and Export Control",
+   "group": "national",
+   "category": "trade",
+   "scope": "national",
+   "url": "https://www.imexport.gov.lk/"
+  },
+  {
+   "id": "drc",
+   "name": "Department of the Registrar of Companies",
+   "group": "national",
+   "category": "business",
+   "scope": "national",
+   "url": "https://www.drc.gov.lk/"
+  },
+  {
+   "id": "elections",
+   "name": "Election Commission",
+   "group": "national",
+   "category": "civic",
+   "scope": "national",
+   "url": "https://elections.gov.lk/"
+  },
+  {
+   "id": "acju",
+   "name": "All Ceylon Jamiyyathul Ulama",
+   "group": "muslim",
+   "category": "community",
+   "scope": "national",
+   "url": "https://www.acju.lk/",
+   "registered": true
+  },
+  {
+   "id": "mrca",
+   "name": "Department of Muslim Religious and Cultural Affairs",
+   "group": "muslim",
+   "category": "community",
+   "scope": "national",
+   "url": "https://muslimaffairs.gov.lk/",
+   "registered": true,
+   "extra": [
+    "https://muslimaffairs.gov.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "acju-moon",
+   "name": "ACJU Crescent Committee (moon sighting)",
+   "group": "muslim",
+   "category": "hajj",
+   "scope": "national",
+   "url": "https://www.acju.lk/",
+   "extra": [
+    "https://www.acju.lk/wp-json/wp/v2/categories?per_page=100&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "dmc",
+   "name": "Disaster Management Centre",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://www.dmc.gov.lk/",
+   "registered": true
+  },
+  {
+   "id": "meteo",
+   "name": "Department of Meteorology",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://meteo.gov.lk/",
+   "extra": [
+    "https://meteo.gov.lk/index.php?lang=en"
+   ]
+  },
+  {
+   "id": "nbro",
+   "name": "National Building Research Organisation",
+   "group": "emergency",
+   "category": "alerts",
+   "scope": "national",
+   "url": "https://www.nbro.gov.lk/",
+   "extra": [
+    "https://www.nbro.gov.lk/index.php?lang=en"
+   ]
+  },
+  {
+   "id": "ceb",
+   "name": "Ceylon Electricity Board",
+   "group": "emergency",
+   "category": "utilities",
+   "scope": "national",
+   "url": "https://www.ceb.lk/",
+   "extra": [
+    "https://cebcare.ceb.lk/Incognito/OutageMap"
+   ]
+  },
+  {
+   "id": "leco",
+   "name": "Lanka Electricity Company",
+   "group": "emergency",
+   "category": "utilities",
+   "scope": "western",
+   "url": "https://www.leco.lk/"
+  },
+  {
+   "id": "nwsdb",
+   "name": "National Water Supply and Drainage Board",
+   "group": "emergency",
+   "category": "utilities",
+   "scope": "national",
+   "url": "https://waterboard.lk/",
+   "extra": [
+    "https://waterboard.lk/water-interruptions/",
+    "https://waterboard.lk/notice/",
+    "https://waterboard.lk/wp-json/wp/v2/types",
+    "https://waterboard.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "police",
+   "name": "Sri Lanka Police",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.police.lk/",
+   "extra": [
+    "https://www.police.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "health",
+   "name": "Ministry of Health",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.health.gov.lk/",
+   "extra": [
+    "https://www.health.gov.lk/wp-json/wp/v2/types"
+   ]
+  },
+  {
+   "id": "epid",
+   "name": "Epidemiology Unit",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.epid.gov.lk/"
+  },
+  {
+   "id": "dengue",
+   "name": "National Dengue Control Unit",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.dengue.health.gov.lk/"
+  },
+  {
+   "id": "hpb",
+   "name": "Health Promotion Bureau",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.hpb.health.gov.lk/"
+  },
+  {
+   "id": "nmra",
+   "name": "National Medicines Regulatory Authority",
+   "group": "emergency",
+   "category": "health",
+   "scope": "national",
+   "url": "https://www.nmra.gov.lk/"
+  },
+  {
+   "id": "rda",
+   "name": "Road Development Authority",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.rda.gov.lk/"
+  },
+  {
+   "id": "railway",
+   "name": "Sri Lanka Railways",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.railway.gov.lk/"
+  },
+  {
+   "id": "ntc",
+   "name": "National Transport Commission",
+   "group": "emergency",
+   "category": "transport",
+   "scope": "national",
+   "url": "https://www.ntc.gov.lk/"
+  },
+  {
+   "id": "slbfe",
+   "name": "Sri Lanka Bureau of Foreign Employment",
+   "group": "education",
+   "category": "jobs",
+   "scope": "national",
+   "url": "https://www.slbfe.lk/",
+   "registered": true,
+   "extra": [
+    "https://www.slbfe.lk/wp-json/wp/v2/slbfe-announcement?per_page=3&_fields=id,date_gmt,title,link"
+   ]
+  },
+  {
+   "id": "doenets",
+   "name": "Department of Examinations",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.doenets.lk/",
+   "extra": [
+    "https://www.doenets.lk/news"
+   ]
+  },
+  {
+   "id": "ugc",
+   "name": "University Grants Commission",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.ugc.ac.lk/"
+  },
+  {
+   "id": "moe",
+   "name": "Ministry of Education",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://moe.gov.lk/"
+  },
+  {
+   "id": "dtet",
+   "name": "Department of Technical Education and Training",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://dtet.gov.lk/"
+  },
+  {
+   "id": "vta",
+   "name": "Vocational Training Authority",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.vtasl.gov.lk/"
+  },
+  {
+   "id": "naita",
+   "name": "National Apprentice and Industrial Training Authority",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.naita.gov.lk/"
+  },
+  {
+   "id": "tvec",
+   "name": "Tertiary and Vocational Education Commission",
+   "group": "education",
+   "category": "education",
+   "scope": "national",
+   "url": "https://www.tvec.gov.lk/"
+  },
+  {
+   "id": "wbb",
+   "name": "Welfare Benefits Board",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.wbb.gov.lk/"
+  },
+  {
+   "id": "immigration",
+   "name": "Department of Immigration and Emigration",
+   "group": "welfare",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.immigration.gov.lk/",
+   "extra": [
+    "https://www.immigration.gov.lk/index_e.php"
+   ]
+  },
+  {
+   "id": "drp",
+   "name": "Department of Registration of Persons",
+   "group": "welfare",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.drp.gov.lk/"
+  },
+  {
+   "id": "rgd",
+   "name": "Registrar General's Department",
+   "group": "welfare",
+   "category": "services",
+   "scope": "national",
+   "url": "https://www.rgd.gov.lk/"
+  },
+  {
+   "id": "dmt",
+   "name": "Department of Motor Traffic",
+   "group": "welfare",
+   "category": "services",
+   "scope": "national",
+   "url": "https://dmt.gov.lk/"
+  },
+  {
+   "id": "epf",
+   "name": "Employees' Provident Fund",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://epf.lk/"
+  },
+  {
+   "id": "etf",
+   "name": "Employees' Trust Fund Board",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.etfb.lk/"
+  },
+  {
+   "id": "labour",
+   "name": "Department of Labour",
+   "group": "welfare",
+   "category": "jobs",
+   "scope": "national",
+   "url": "https://www.labourdept.gov.lk/",
+   "extra": [
+    "https://www.labourdept.gov.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "dss",
+   "name": "Department of Social Services",
+   "group": "welfare",
+   "category": "welfare",
+   "scope": "national",
+   "url": "https://www.socialservices.gov.lk/"
+  },
+  {
+   "id": "cp",
+   "name": "Central Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "central",
+   "url": "https://www.cp.gov.lk/"
+  },
+  {
+   "id": "wp",
+   "name": "Western Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "western",
+   "url": "https://www.wp.gov.lk/"
+  },
+  {
+   "id": "sp",
+   "name": "Southern Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "southern",
+   "url": "https://www.sp.gov.lk/"
+  },
+  {
+   "id": "ep",
+   "name": "Eastern Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "eastern",
+   "url": "https://www.ep.gov.lk/"
+  },
+  {
+   "id": "np",
+   "name": "Northern Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "northern",
+   "url": "https://www.np.gov.lk/",
+   "extra": [
+    "https://www.np.gov.lk/wp-json/wp/v2/categories?per_page=50&_fields=id,name,count"
+   ]
+  },
+  {
+   "id": "nwp",
+   "name": "North Western Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "northwestern",
+   "url": "https://www.nwp.gov.lk/"
+  },
+  {
+   "id": "ncp",
+   "name": "North Central Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "northcentral",
+   "url": "https://www.ncp.gov.lk/"
+  },
+  {
+   "id": "uva",
+   "name": "Uva Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "uva",
+   "url": "https://www.uva.gov.lk/"
+  },
+  {
+   "id": "sab",
+   "name": "Sabaragamuwa Provincial Council",
+   "group": "provincial",
+   "category": "local",
+   "scope": "sabaragamuwa",
+   "url": "https://www.sg.gov.lk/"
+  },
+  {
+   "id": "ds-ampara",
+   "name": "District Secretariat, Ampara",
+   "group": "district",
+   "category": "local",
+   "scope": "ampara",
+   "url": "https://www.ampara.dist.gov.lk/"
+  },
+  {
+   "id": "ds-anuradhapura",
+   "name": "District Secretariat, Anuradhapura",
+   "group": "district",
+   "category": "local",
+   "scope": "anuradhapura",
+   "url": "https://www.anuradhapura.dist.gov.lk/"
+  },
+  {
+   "id": "ds-badulla",
+   "name": "District Secretariat, Badulla",
+   "group": "district",
+   "category": "local",
+   "scope": "badulla",
+   "url": "https://www.badulla.dist.gov.lk/"
+  },
+  {
+   "id": "ds-batticaloa",
+   "name": "District Secretariat, Batticaloa",
+   "group": "district",
+   "category": "local",
+   "scope": "batticaloa",
+   "url": "https://www.batticaloa.dist.gov.lk/"
+  },
+  {
+   "id": "ds-colombo",
+   "name": "District Secretariat, Colombo",
+   "group": "district",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.colombo.dist.gov.lk/"
+  },
+  {
+   "id": "ds-galle",
+   "name": "District Secretariat, Galle",
+   "group": "district",
+   "category": "local",
+   "scope": "galle",
+   "url": "https://www.galle.dist.gov.lk/"
+  },
+  {
+   "id": "ds-gampaha",
+   "name": "District Secretariat, Gampaha",
+   "group": "district",
+   "category": "local",
+   "scope": "gampaha",
+   "url": "https://www.gampaha.dist.gov.lk/"
+  },
+  {
+   "id": "ds-hambantota",
+   "name": "District Secretariat, Hambantota",
+   "group": "district",
+   "category": "local",
+   "scope": "hambantota",
+   "url": "https://www.hambantota.dist.gov.lk/"
+  },
+  {
+   "id": "ds-jaffna",
+   "name": "District Secretariat, Jaffna",
+   "group": "district",
+   "category": "local",
+   "scope": "jaffna",
+   "url": "https://www.jaffna.dist.gov.lk/"
+  },
+  {
+   "id": "ds-kalutara",
+   "name": "District Secretariat, Kalutara",
+   "group": "district",
+   "category": "local",
+   "scope": "kalutara",
+   "url": "https://www.kalutara.dist.gov.lk/"
+  },
+  {
+   "id": "ds-kandy",
+   "name": "District Secretariat, Kandy",
+   "group": "district",
+   "category": "local",
+   "scope": "kandy",
+   "url": "https://www.kandy.dist.gov.lk/"
+  },
+  {
+   "id": "ds-kegalle",
+   "name": "District Secretariat, Kegalle",
+   "group": "district",
+   "category": "local",
+   "scope": "kegalle",
+   "url": "https://www.kegalle.dist.gov.lk/"
+  },
+  {
+   "id": "ds-kilinochchi",
+   "name": "District Secretariat, Kilinochchi",
+   "group": "district",
+   "category": "local",
+   "scope": "kilinochchi",
+   "url": "https://www.kilinochchi.dist.gov.lk/"
+  },
+  {
+   "id": "ds-kurunegala",
+   "name": "District Secretariat, Kurunegala",
+   "group": "district",
+   "category": "local",
+   "scope": "kurunegala",
+   "url": "https://www.kurunegala.dist.gov.lk/"
+  },
+  {
+   "id": "ds-mannar",
+   "name": "District Secretariat, Mannar",
+   "group": "district",
+   "category": "local",
+   "scope": "mannar",
+   "url": "https://www.mannar.dist.gov.lk/"
+  },
+  {
+   "id": "ds-matale",
+   "name": "District Secretariat, Matale",
+   "group": "district",
+   "category": "local",
+   "scope": "matale",
+   "url": "https://www.matale.dist.gov.lk/"
+  },
+  {
+   "id": "ds-matara",
+   "name": "District Secretariat, Matara",
+   "group": "district",
+   "category": "local",
+   "scope": "matara",
+   "url": "https://www.matara.dist.gov.lk/"
+  },
+  {
+   "id": "ds-monaragala",
+   "name": "District Secretariat, Monaragala",
+   "group": "district",
+   "category": "local",
+   "scope": "monaragala",
+   "url": "https://www.monaragala.dist.gov.lk/"
+  },
+  {
+   "id": "ds-mullaitivu",
+   "name": "District Secretariat, Mullaitivu",
+   "group": "district",
+   "category": "local",
+   "scope": "mullaitivu",
+   "url": "https://www.mullaitivu.dist.gov.lk/"
+  },
+  {
+   "id": "ds-nuwaraeliya",
+   "name": "District Secretariat, Nuwara Eliya",
+   "group": "district",
+   "category": "local",
+   "scope": "nuwaraeliya",
+   "url": "https://www.nuwaraeliya.dist.gov.lk/"
+  },
+  {
+   "id": "ds-polonnaruwa",
+   "name": "District Secretariat, Polonnaruwa",
+   "group": "district",
+   "category": "local",
+   "scope": "polonnaruwa",
+   "url": "https://www.polonnaruwa.dist.gov.lk/"
+  },
+  {
+   "id": "ds-puttalam",
+   "name": "District Secretariat, Puttalam",
+   "group": "district",
+   "category": "local",
+   "scope": "puttalam",
+   "url": "https://www.puttalam.dist.gov.lk/"
+  },
+  {
+   "id": "ds-ratnapura",
+   "name": "District Secretariat, Ratnapura",
+   "group": "district",
+   "category": "local",
+   "scope": "ratnapura",
+   "url": "https://www.ratnapura.dist.gov.lk/"
+  },
+  {
+   "id": "ds-trincomalee",
+   "name": "District Secretariat, Trincomalee",
+   "group": "district",
+   "category": "local",
+   "scope": "trincomalee",
+   "url": "https://www.trincomalee.dist.gov.lk/"
+  },
+  {
+   "id": "ds-vavuniya",
+   "name": "District Secretariat, Vavuniya",
+   "group": "district",
+   "category": "local",
+   "scope": "vavuniya",
+   "url": "https://www.vavuniya.dist.gov.lk/"
+  },
+  {
+   "id": "cmc",
+   "name": "Colombo Municipal Council",
+   "group": "local",
+   "category": "local",
+   "scope": "colombo",
+   "url": "https://www.colombo.mc.gov.lk/"
+  },
+  {
+   "id": "kmc",
+   "name": "Kandy Municipal Council",
+   "group": "local",
+   "category": "local",
+   "scope": "kandy",
+   "url": "https://www.kandymc.lk/"
+  }
+ ]
+}
