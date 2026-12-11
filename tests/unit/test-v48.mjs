@@ -1,4 +1,4 @@
-// v48: feed quality and filtering. The title filters written by 20261211140000_live_feed_polish.sql, read the way the
+// v48: feed quality and filtering. The title filters written by 20261211141903_live_feed_polish.sql, read the way the
 // collector reads them (JavaScript), and the app's sort, source filter and date headings.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';

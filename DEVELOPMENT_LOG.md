@@ -4,11 +4,17 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · v48 deployed
+
+- Merged #71 (`0403bbb`, CI all 5 jobs). Closed #70 (same goal, earlier interrupted run; never deployed) with a note. Deployed the collector (19:3x), applied `live_feed_polish` as **20261211141903** (`CHECKSUMS.md5` 33, test expects 33), deployed stage and production (19:49).
+- **Runs 20:00 and 20:15 Colombo:** Daily News back (9 stories, after the move to dailynews.lk), The Island 19 local stories (no sport or foreign news), universities re-collected under the new filters with vacancies under Jobs (Colombo 8, Jaffna 8, Rajarata 8, Sri Jayewardenepura 8, Uva Wellassa 4, Wayamba 4, Peradeniya 1, SLIATE 2).
+- After: 32 sources collecting, none failing; public feed 144 items (jobs 35, education 12, official 12, tax 7, local 5, alerts 4, events 4, trade 3, transport 3, services 1, news 58).
+
 ## 2026-12-11 · Claude · `claude/live-feed`: v48, feed quality and filtering
 
 - Owner: "utilize these sources and update the entire feed ... organize the feed in a nice way that people can select and filter".
 - **First collection of the v47 sources (18:15-18:45):** universities 60 items, news 31, BOI 3, SLIATE 2; no errors except Daily News ("refused: off-site address": its feed moved from www.dailynews.lk to dailynews.lk). Checked every new title: The Island's "Latest News" mixed in sport, foreign and celebrity stories; universities sent press releases (MoUs, rankings, visits); job posts ("Post of ...") were filed under Education.
-- **Migration `20261211140000_live_feed_polish.sql`:** public row carries the source id (`si`); Daily News at dailynews.lk; The Island's "News" category without Foreign News, Sports, Life style, Fashion, Sat Mag; a title filter on all news sources (foreign politics, sport, celebrity); a wider title filter for universities; university and Island items removed to be collected again under the new rules.
+- **Migration `20261211141903_live_feed_polish.sql`:** public row carries the source id (`si`); Daily News at dailynews.lk; The Island's "News" category without Foreign News, Sports, Life style, Fashion, Sat Mag; a title filter on all news sources (foreign politics, sport, celebrity); a wider title filter for universities; university and Island items removed to be collected again under the new rules.
 - **Collector:** "Post of", walk-in interviews, temporary lecturer, demonstrator and internal vacancy go under Jobs. Probe shows where a feed redirects.
 - **App v48** (rollback `release/index-v47.ts`): Filter button beside search and areas: sort (most relevant, newest first, closing soon), "with a closing or event date", sources grouped (Muslim institutions, Government, Safety/health/utilities, Universities and education, Local councils, News outlets, Other) with counts; saved on the phone. Shortcut chips show counts; active filters appear as removable tags; newest-first and News are grouped by day (Today, Yesterday, This week, Earlier); picking a news outlet shows its stories in All. Sections (urgent, deadlines, latest news) show when no filter is set.
 - **Also in this PR (from #70, an earlier interrupted run of this session with the same goal, closed in favour of this one):** the collector accepts a move between `www.` and the bare domain of the same site (Daily News); ranking varies the sources (each further item from a source already shown sinks, except alerts and pinned items); records `live_more` as applied (**20261211124335**, `CHECKSUMS.md5` 32, test expects 32); older browser tests click cards in the LIVE list (not the hidden Today preview) and the v45 test compares contents, not order.

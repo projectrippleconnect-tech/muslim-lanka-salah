@@ -1,4 +1,4 @@
--- Muslim Lanka LIVE: feed quality and source filtering (owner: "organize the feed in a nice way that people can select
+-- Muslim Lanka LIVE: feed quality and source filtering (APPLIED 11 Dec 2026 as 20261211141903) (owner: "organize the feed in a nice way that people can select
 -- and filter", 11 Dec 2026; LIVE changes pre-approved). Runs after 20261211124335_live_more.sql.
 --  1. The public row carries the source id ("si"), so the app can filter by source.
 --  2. Daily News moved its feed to dailynews.lk (the collector refuses redirects to another host).
