@@ -6,11 +6,13 @@ import { parseWpPosts, wpQuery, parseDmcReports, parseRss, parseHtmlLinks } from
 export const UA = 'MuslimLankaLIVE/1 (+https://muslim-lanka-live.vercel.app)';
 export const MAX_BYTES = 2 * 1024 * 1024;
 
+// The same site: the same host, or that host with or without a leading "www." (sites redirect between the two).
+export const sameSite = (a, b) => a === b || a.replace(/^www\./, '') === b.replace(/^www\./, '');
 export async function safeFetch(url, source, fetchImpl, { accept = '*/*', timeout = 20000 } = {}) {
   const host = new URL(source.url).hostname;
   let target = new URL(url);
   for (let hop = 0; hop < 3; hop++) {
-    if (target.protocol !== 'https:' || target.hostname !== host) throw Error('refused: off-site address');
+    if (target.protocol !== 'https:' || !sameSite(target.hostname, host)) throw Error('refused: off-site address');
     const headers = { 'user-agent': UA, accept };
     if (source.etag) headers['if-none-match'] = source.etag;
     if (source.last_modified) headers['if-modified-since'] = source.last_modified;

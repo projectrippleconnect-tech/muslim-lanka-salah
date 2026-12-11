@@ -1,4 +1,4 @@
--- Muslim Lanka LIVE: more sources and the News section. Run after 20261211130000_live_more.sql (and live_all_automatic).
+-- Muslim Lanka LIVE: more sources and the News section. Run after 20261211124335_live_more.sql (and live_all_automatic).
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 alter role service_role bypassrls;

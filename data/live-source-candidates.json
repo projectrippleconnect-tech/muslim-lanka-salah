@@ -1661,7 +1661,9 @@
     "https://island.lk/rss.xml",
     "https://island.lk/feed",
     "https://island.lk/rss.php",
-    "https://island.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count"
+    "https://island.lk/wp-json/wp/v2/categories?per_page=60&_fields=id,name,count",
+    "https://island.lk/wp-json/wp/v2/categories?per_page=100&orderby=count&order=desc&_fields=id,name,count",
+    "https://island.lk/wp-json/wp/v2/posts?per_page=8&categories=1&categories_exclude=4131&_fields=id,date_gmt,title,link"
    ]
   },
   {

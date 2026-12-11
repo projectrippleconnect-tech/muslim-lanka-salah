@@ -76,14 +76,14 @@ with sync_playwright() as p:
     latest = t[3:]
     check('ranking: the local water interruption comes above the national press release', latest.index('Water interruption in Gampola') < latest.index('Press release on a ministry visit'), latest)
     check('ranking: a 40-day-old circular comes last', latest[-1] == 'Old circular', latest)
-    card = page.locator('.live-card', has_text='Water interruption in Gampola').first
+    card = page.locator('#liveList .live-card', has_text='Water interruption in Gampola').first
     check('card shows the place', 'Kandy' in card.inner_text(), card.inner_text())
     check('card marks an official source', '✓ Water Board' in card.inner_text())
-    nat = page.locator('.live-card', has_text='Press release').first.inner_text()
+    nat = page.locator('#liveList .live-card', has_text='Press release').first.inner_text()
     check('a national item says All Sri Lanka', 'All Sri Lanka' in nat, nat)
-    hac = page.locator('.live-card', has_text='HAC halal list update').first.inner_text()
+    hac = page.locator('#liveList .live-card', has_text='HAC halal list update').first.inner_text()
     check('our HAC copy is not marked official', '✓' not in hac, hac)
-    dl = page.locator('.live-card', has_text='Vacancies: closing soon').first.inner_text()
+    dl = page.locator('#liveList .live-card', has_text='Vacancies: closing soon').first.inner_text()
     check('card shows when it closes', 'Closes' in dl, dl)
 
     # followed areas: a province and a second area
@@ -91,7 +91,7 @@ with sync_playwright() as p:
     t = titles(page)
     check('following Northern Province and Colombo', 'வட மாகாண அறிவித்தல்' in t and 'Water interruption in Dehiwala' in t and 'Water interruption in Gampola' not in t, t)
     check('area button names the first area and the count', page.inner_text('.live-areas').strip() == '📍 Colombo +5', page.inner_text('.live-areas'))
-    np_card = page.locator('.live-card', has_text='வட மாகாண').first.inner_text()
+    np_card = page.locator('#liveList .live-card', has_text='வட மாகாண').first.inner_text()
     check('an item covering a whole province says so', 'Northern Province' in np_card, np_card)
     chip(page, 'Local')
     t = titles(page)
@@ -115,7 +115,7 @@ with sync_playwright() as p:
     chip(page, 'All')
 
     # item sheet
-    page.locator('.live-card', has_text='Vacancies: closing soon').first.click(); page.wait_for_timeout(400)
+    page.locator('#liveList .live-card', has_text='Vacancies: closing soon').first.click(); page.wait_for_timeout(400)
     sheet = page.inner_text('.sheet')
     check('item: closing date with a countdown', 'Closing date' in sheet and 'Closes' in sheet, sheet)
     check('item: a date taken from the notice says so', 'Date taken from the notice' in sheet, sheet)
@@ -127,7 +127,7 @@ with sync_playwright() as p:
     page.keyboard.press('Escape'); page.wait_for_timeout(200)
     if page.locator('.sheet .close-button').count() and page.locator('.sheet .close-button').first.is_visible(): page.locator('.sheet .close-button').first.click()
     page.wait_for_timeout(200)
-    page.locator('.live-card', has_text='Press release').first.click(); page.wait_for_timeout(300)
+    page.locator('#liveList .live-card', has_text='Press release').first.click(); page.wait_for_timeout(300)
     check('an item without a date has no calendar button', page.locator('.live-cal').count() == 0)
     page.locator('.sheet .close-button').first.click(); page.wait_for_timeout(200)
 

@@ -1,5 +1,5 @@
 -- Muslim Lanka LIVE: more official sources and a separate News section (docs/LIVE-SOURCES.md). Runs after
--- 20261211114523_live_all_automatic.sql. Owner: "Try to get as many sources that are authentic ... and current news as
+-- 20261211114523_live_all_automatic.sql. APPLIED 11 Dec 2026 as 20261211124335. Owner: "Try to get as many sources that are authentic ... and current news as
 -- small cards or summaries" (11 Dec 2026); owner said LIVE changes need no further approval.
 --  1. Category 'news': reports from established news outlets, shown apart from official announcements, never marked
 --     official, expire after 48 hours. The feed keeps at most 300 announcements plus the newest 60 news items, so news

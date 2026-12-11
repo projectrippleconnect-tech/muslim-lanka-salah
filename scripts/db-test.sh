@@ -78,9 +78,13 @@ fix=$(psql -d ml_test -At -c "select (select config->>'date' from public.live_so
 echo "LIVE PAGES DATES: $fix"; [ "$fix" = "before|title|0" ]
 # LIVE: more sources and News
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211114523_live_all_automatic.sql
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211130000_live_more.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211124335_live_more.sql
 mo=$(psql -d ml_test -At -F'|' -f supabase/tests/live_more.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$mo"
 mtotal=$(echo "$mo" | grep -c '|' || true); mfails=$(echo "$mo" | grep -c '|FAIL$' || true)
 echo "LIVE MORE TOTAL $((mtotal-mfails))/$mtotal"
 [ "$mtotal" -ge 10 ] && [ "$mfails" -eq 0 ]
+# LIVE feed polish (the skip patterns are JavaScript regexes, tested in test-v47.mjs; Postgres reads \b differently)
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211140000_live_feed_polish.sql
+pol=$(psql -d ml_test -At -c "select (select url from public.live_sources where id='n-dailynews')||'|'||(select config->>'categories' from public.live_sources where id='n-island')||'|'||(select count(*) from public.live_sources where category='news' and strpos(config->>'skip','(ukrain')>0)||'|'||(select count(*) from public.live_sources where strpos(config->>'skip','|mou|')>0)||'|'||(select bool_and(x ? 'si') from jsonb_array_elements(public.live_feed_public()->'items') x)")
+echo "LIVE FEED POLISH: $pol"; [ "$pol" = "https://dailynews.lk/feed/|[1]|4|8|true" ]

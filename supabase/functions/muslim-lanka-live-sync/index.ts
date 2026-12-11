@@ -36,7 +36,7 @@ function plain(html, max = 1500) {
 function sameHostLink(href, base, host) {
   try {
     const u = new URL(decode(String(href ?? '')).trim(), base);
-    if (u.protocol !== 'https:' || u.hostname !== host || u.username || u.password) return null;
+    if (u.protocol !== 'https:' || !(u.hostname === host || u.hostname.replace(/^www\./, '') === host.replace(/^www\./, '')) || u.username || u.password) return null;
     u.hash = '';
     const s = u.href;
     return s.length <= 600 && !/[\s<>"]/.test(s) ? s : null;
@@ -51,7 +51,7 @@ const HINTS = [
   ['transport', /\b(traffic (plan|diversion)|road clos\w*|diversion|train (schedule|service)s?)\b|போக்குவரத்து|ගමනාගමන/i],
   ['laws', /\b(gazette|regulations?|act no|amendment|circular)\b|வர்த்தமானி|சுற்றறிக்கை|ගැසට්|චක්‍රලේඛ/i],
   ['tax', /\b(tax|vat|income tax|paye|wht)\b/i],
-  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring)\b|வேலைவாய்ப்பு|வெற்றிட|රැකියා|පුරප්පාඩු/i],
+  ['jobs', /\b(vacanc\w*|recruit\w*|job|jobs|employment|career|hiring|post of|posts of|walk[- ]in interview|temporary (assistant )?lecturer|demonstrator|internal vacancy)\b|வேலைவாய்ப்பு|வெற்றிட|රැකියා|පුරප්පාඩු/i],
   ['education', /\b(scholarship\w*|university|admission\w*|examination|exam|school|madrasa|course|training)\b|புலமைப்பரிசில்|பரீட்சை|ශිෂ්‍යත්ව|විභාග/i],
   ['halal', /\bhalal\b|ஹலால்|හලාල්/i],
   ['events', /\b(programme|program|conference|seminar|workshop|competition|festival|ceremony)\b|மாநாடு|போட்டி|තරඟ/i],
@@ -322,11 +322,13 @@ function parseHtmlLinks(html, source, now = Date.now()) {
 const UA = 'MuslimLankaLIVE/1 (+https://muslim-lanka-live.vercel.app)';
 const MAX_BYTES = 2 * 1024 * 1024;
 
+// The same site: the same host, or that host with or without a leading "www." (sites redirect between the two).
+const sameSite = (a, b) => a === b || a.replace(/^www\./, '') === b.replace(/^www\./, '');
 async function safeFetch(url, source, fetchImpl, { accept = '*/*', timeout = 20000 } = {}) {
   const host = new URL(source.url).hostname;
   let target = new URL(url);
   for (let hop = 0; hop < 3; hop++) {
-    if (target.protocol !== 'https:' || target.hostname !== host) throw Error('refused: off-site address');
+    if (target.protocol !== 'https:' || !sameSite(target.hostname, host)) throw Error('refused: off-site address');
     const headers = { 'user-agent': UA, accept };
     if (source.etag) headers['if-none-match'] = source.etag;
     if (source.last_modified) headers['if-modified-since'] = source.last_modified;
