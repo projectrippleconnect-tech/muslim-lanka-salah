@@ -4,4 +4,6 @@ let drag=null;view.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clie
 const end=()=>{if(drag){const moved=drag.moving;drag=null;if(moved)drawMosqueMap()}};view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);wrap.querySelector('.map-card').onclick=e=>e.stopPropagation()}
 function safeMapLink(name,lat,lon,km){const a=safeElement('a','mosque-directions','➤');a.href=navigateUrl(lat,lon,km);a.target='_blank';a.rel='noopener noreferrer';a.title=name+' · Maps';a.setAttribute('aria-label',name+' · Maps');return a}
 const MOSQUE_RMIN=1,MOSQUE_RMAX=50;function mosqueRadius(){let r=10;try{const s=localStorage.getItem('ml.mosqueRadius'),v=Number(s);if(s!==null&&Number.isInteger(v)&&v>=MOSQUE_RMIN&&v<=MOSQUE_RMAX)r=v}catch{}return r}
-function closestMosques(items,pos){if(!pos)return[];const r=mosqueRadius();return items.map(m=>({...m,d:geoKm(pos.lat,pos.lon,m.lat,m.lon)})).filter(m=>m.d<=r).sort((a,b)=>a.d-b.d).slice(0,25)}
+// Every mapped mosque within the chosen distance, nearest first (v49: the list shows 25 at a time, the count is the true total).
+function closestAllMosques(items,pos){if(!pos)return[];const r=mosqueRadius();return items.map(m=>({...m,d:geoKm(pos.lat,pos.lon,m.lat,m.lon)})).filter(m=>m.d<=r).sort((a,b)=>a.d-b.d)}
+function closestMosques(items,pos){return closestAllMosques(items,pos).slice(0,25)}

@@ -53,7 +53,7 @@ await test('status: one short line, no directory count, date or disclaimer', () 
 });
 await test('with location: "{n} mosques within {r} km" and radius buttons that save the choice', () => {
   x.live.pos = colombo; x.live.pause = false; store.delete('ml.mosqueRadius'); render();
-  assert.match(els.mosqueStatus.textContent, /^(\d+ mosques|Nearest 25 mosques) within 10 km$/);
+  assert.match(els.mosqueStatus.textContent, /^(\d+ mosques|Nearest 25 mosques|Nearest 25 of \d+ mosques) within 10 km$/);
   assert.equal(els.mosqueRadius.hidden, false);
   const btns = els.mosqueRadius.children.filter(c => c.dataset && c.dataset.km);
   assert.deepEqual(btns.map(b => b.dataset.km), ['5', '10', '25', '50']);
