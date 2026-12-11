@@ -46,7 +46,11 @@ function liveLoad(force){if(lv.loading&&!force)return lv.loading;
   catch{lv.error=true;if(lv.data)lv.offline=true}
   finally{lv.loading=null;livePaint()}})();return lv.loading}
 
-function liveFiltered(){const p=livePrefs();let list=lv.cat==='saved'?p.saved:(lv.data||[]);
+// v45: a source that publishes in the reader's language (ACJU posts EN, TA and SI separately) shows only those posts;
+// a source with nothing in that language (DMC, SLBFE: English only) still shows everything it has.
+function liveForLang(list){const has=new Set();for(const x of list)if(x.t[state.lang])has.add(x.src);
+ return list.filter(x=>x.t[state.lang]||!has.has(x.src))}
+function liveFiltered(){const p=livePrefs();let list=lv.cat==='saved'?p.saved:liveForLang(lv.data||[]);
  if(lv.cat!=='all'&&lv.cat!=='saved')list=list.filter(x=>x.c===lv.cat);
  if(p.district&&lv.cat!=='saved')list=list.filter(x=>!x.d.length||x.d.includes(p.district));
  const q=lv.q.trim().toLowerCase();if(q){const words=q.split(/\s+/).filter(Boolean);list=list.filter(x=>{const hay=[...Object.values(x.t),...Object.values(x.s),x.src,...x.d.map(liveDistrictName)].join(' ').toLowerCase();return words.every(w=>hay.includes(w))})}
@@ -89,7 +93,7 @@ function liveRenderList(){const list=$('liveList'),status=$('liveStatus');if(!li
  list.append(safeElement('p','live-note',u('liveNote')))}
 
 function livePaintPreview(){const box=$('livePreview'),list=$('livePreviewList');if(!box||!list)return;
- const p=livePrefs(),items=(lv.data||[]).filter(x=>!p.district||!x.d.length||x.d.includes(p.district)).slice(0,3);
+ const p=livePrefs(),items=liveForLang(lv.data||[]).filter(x=>!p.district||!x.d.length||x.d.includes(p.district)).slice(0,3);
  box.hidden=!liveOn()||!items.length;list.replaceChildren();for(const it of items)list.append(liveCard(it,true))}
 function livePaint(){if(!liveReady)return;const on=liveOn(),nav=$('liveNav');if(nav)nav.hidden=!on;
  if(on&&!lv.data&&!lv.loading&&/^https?:$/.test(location.protocol))liveLoad();
