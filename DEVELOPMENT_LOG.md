@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · LIVE: everything automatic (owner: "For now make everything automatic, no need for my approval or review")
+
+- Applied `live_all_automatic` as **20261211114523**: Police, Ministry of Health and NTC moved to level A like every other collected source; the 3 NTC items waiting for review published. After: 0 sources below A, 0 items in review, public feed 40 items. `CHECKSUMS.md5` 31 lines, test expects 31.
+- Still held back by design (not a review step): an item whose place cannot be decided would wait as "unknown"; no current source can produce one (every regional source has districts).
+- Owner also said future LIVE work needs no approval or review from them; agents still test, stage first, and record every change here.
+
 ## 2026-12-11 · Claude · page-source dates corrected (owner: "Yes, I approve everything", then "Go")
 
 - Merged #66 (`e588864`), deployed the collector from it (15:36), applied `live_pages_dates` as **20261211101509** (15:45; the first attempt waited on a Supabase confirmation that went unanswered and applied nothing). File renamed, `CHECKSUMS.md5` 30 lines, test expects 30.
