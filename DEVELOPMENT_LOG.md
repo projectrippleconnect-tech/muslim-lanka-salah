@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · v44 and staff portal deployed (owner approved: "completely deploy", "make it live")
+
+- Owner made the repo public at 11:54 Colombo, which lifted the GitHub Actions billing block. CI on main (`e0164b0`, includes #58) passed every job.
+- Pushed `e0164b0` to `claude/stage-deploy` → Deploy stage success; stage `?api=live` 200 (empty feed, 60 s cache), `?api=settings` shows `live: {enabled:false}`.
+- Pushed `e0164b0` to `claude/deploy-production` and `claude/deploy-staff` → both success. Checked through the Vercel link: page is v44 (has the LIVE nav, hidden), `?api=live` 200 and empty; staff portal serves the LIVE tab.
+- LIVE switch still off; 29 collected items wait in review. Owner reviews them in the staff portal, then turns LIVE on in App settings.
+
 ## 2026-12-11 · Claude · LIVE collection started (owner approved: "Yes go ahead and do until completion")
 
 - **DMC flood filter** applied through the connector as **20261211060353** (`live_dmc_flood_filter.sql`, data only: `dmc-flood` config keeps warnings/alerts/minor/major/critical/Red/Amber, skips "Water level (& Rainfall)"). Checked against the real titles on the DMC page (all ten routine bulletins). Dry run afterwards: ok, 0 items. New unit test with those titles (14 tests).
