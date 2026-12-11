@@ -18,7 +18,8 @@ Everything is hidden until the owner turns on **LIVE tab** in the staff portal (
 | Part | File |
 |---|---|
 | Database (tables, public feed, collector inputs, admin functions) | `supabase/migrations/20261210214419_live.sql`, tests `supabase/tests/live.test.sql` (69) |
-| Collection schedule (every 15 min) | `supabase/migrations/20261211030100_live_sync_schedule.sql` |
+| Collection schedule (every 15 min) | `supabase/migrations/20261211060430_live_sync_schedule.sql` |
+| DMC flood table: warnings only | `supabase/migrations/20261211060353_live_dmc_flood_filter.sql` |
 | Collector | `scripts/live-sync/live-parse.mjs`, `live-core.mjs` → generated `supabase/functions/muslim-lanka-live-sync/index.ts` (`node scripts/live-sync/build-edge.mjs`), tests `tests/unit/test-live-sync.mjs` (13), deploy `.github/workflows/deploy-live-sync.yml` (branch `claude/deploy-live-sync`) |
 | App | `app/src/js/12-live.js`, `app/src/page.html`, `app/src/styles.css`; server routes in `server/index.template.ts` (`?api=live`, `?api=live&id=`, `?api=live-report`, share preview for `?live=`) |
 | Staff portal LIVE tab | `supabase/functions/muslim-lanka-staff/index.ts`, test `tests/browser/test-browser-staff-live.py` |
@@ -53,7 +54,7 @@ Janazah, moon sighting and Eid, halal claims beyond HAC's own list, fundraising,
 
 1. Apply `20261210214419_live.sql` (additive; LIVE stays off).
 2. Deploy the collector (push to `claude/deploy-live-sync`), then dry-run each source: `…/functions/v1/muslim-lanka-live-sync?dry=1&source=acju` (and `mrca`, `slbfe`, `dmc-weather`, `dmc-landslide`, `dmc-flood`). Each must return `ok: true` with sensible items.
-3. Apply `20261211030100_live_sync_schedule.sql`.
+3. Apply `20261211060353_live_dmc_flood_filter.sql`, then `20261211060430_live_sync_schedule.sql`. (Steps 1–3 done 11 Dec. To stop collecting: `select cron.unschedule(jobid) from cron.job where jobname = 'live-sync';`)
 4. Deploy the staff portal (push to `claude/deploy-staff`). Review and publish the first items.
 5. Deploy v44 to stage, check `?api=live`, then production.
 6. Staff portal → App settings → **LIVE tab** → on.

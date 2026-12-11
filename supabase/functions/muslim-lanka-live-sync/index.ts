@@ -17,13 +17,17 @@ function decode(s) {
   });
 }
 
+// Control characters, zero-width space and the two Unicode line separators, built from code points so the source
+// holds no \u escapes (some deploy paths turn those into the raw characters, which breaks the regex).
+const CONTROL_CHARS = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(0x1f, 0x7f, 0x200b, 0x2028, 0x2029) + ']+', 'g');
+
 // Plain text from a fragment of HTML: scripts, styles and tags removed, entities decoded, one line.
 function plain(html, max = 1500) {
   const t = decode(String(html ?? '')
     .replace(/<(script|style|noscript|iframe|svg)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<br\s*\/?>|<\/p>|<\/div>|<\/li>/gi, ' ')
     .replace(/<[^>]*>/g, ' '))
-    .replace(/[\u0000-\u001f\u007f\u200b\u2028\u2029]+/g, ' ')
+    .replace(CONTROL_CHARS, ' ')
     .replace(/\s+/g, ' ').trim();
   return t.length > max ? t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…' : t;
 }
