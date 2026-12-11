@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-11 · Claude · LIVE collection started (owner approved: "Yes go ahead and do until completion")
+
+- **DMC flood filter** applied through the connector as **20261211060353** (`live_dmc_flood_filter.sql`, data only: `dmc-flood` config keeps warnings/alerts/minor/major/critical/Red/Amber, skips "Water level (& Rainfall)"). Checked against the real titles on the DMC page (all ten routine bulletins). Dry run afterwards: ok, 0 items. New unit test with those titles (14 tests).
+- **Schedule** applied as **20261211060430** (`live_sync_schedule.sql`, renamed from `20261211030100`). `CHECKSUMS.md5` 26 lines.
+- **First run, 06:15 UTC (11:45 Colombo):** cron succeeded; every source ok, no failures. Into review: ACJU 15, SLBFE 6, DMC landslide 6, DMC weather 2 (Red cyclone warning, lightning advisory). DMC flood 0, MRCA 0, HAC 0 (no new HAC changes). Published 0; public feed empty; LIVE switch still off.
+- Local: unit 43/43, database suites incl. LIVE 69/69 (scratch DB now also applies the flood filter; the schedule needs pg_cron, not available there).
+- **Still waiting for GitHub Actions:** staff portal (to review the 29 items) and v44.
+
 ## 2026-12-11 · Claude · LIVE collector deployed through the Supabase connector (owner's written exception)
 
 - GitHub Actions still blocked (billing). Owner approved, in writing, deploying **only** `muslim-lanka-live-sync` through the Supabase connector as an exception to "function code goes through GitHub".

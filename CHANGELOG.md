@@ -4,7 +4,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
-**v44: Muslim Lanka LIVE (phase 1).** Hidden until the owner turns it on. Database migration `20261210214419_live.sql` (applied 11 Dec, LIVE switched off) and schedule `20261211030100_live_sync_schedule.sql`; new function `muslim-lanka-live-sync`; staff portal updated. Rollback: `release/index-v43.ts`.
+**v44: Muslim Lanka LIVE (phase 1).** Hidden until the owner turns it on. Database migration `20261210214419_live.sql` (applied 11 Dec, LIVE switched off) DMC flood filter `20261211060353_live_dmc_flood_filter.sql` and schedule `20261211060430_live_sync_schedule.sql` (both applied 11 Dec); new function `muslim-lanka-live-sync` (deployed 11 Dec through the connector, owner's exception); staff portal updated. Rollback: `release/index-v43.ts`.
 
 - **LIVE tab**: announcements from ACJU (English, Tamil, Sinhala), the Department of Muslim Religious and Cultural Affairs, SLBFE, Disaster Management Centre warnings and HAC list changes, each reviewed before it appears. Search, categories, your district, Save, Share and Report a mistake.
 - **Today** shows the 3 newest LIVE items under the Rijal Al-Fajr card.

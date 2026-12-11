@@ -97,6 +97,16 @@ await test('DMC reports: warnings kept, routine forecasts and duplicates dropped
   const land = parseDmcReports(DMC_HTML, { ...DMC, config: {} }, NOW);
   assert.equal(land.length, 6, 'a landslide or flood table keeps every row of the last 3 days, once each');
 });
+await test('DMC flood table: routine water-level bulletins dropped, flood warnings kept', () => {
+  const FLOOD = { id: 'dmc-flood', kind: 'dmc_reports', url: 'https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=277&report_type_id=6&lang=en',
+    config: { only: '\\b(warning|alert|flood\\w*|minor|major|critical|danger|evacuat\\w*|spill\\w*|red|amber)\\b', skip: '^water levels?( (&|and) rainfall)?$' } };
+  const html = '<table>' + [
+    row('water level', '2026-12-10', '21:30', '/a.pdf'), row('Water level &amp; Rainfall', '2026-12-10', '18:30', '/b.pdf'),
+    row('Water level', '2026-12-10', '15:30', '/c.pdf'), row('Flood Warning - Kalu Ganga (Major Flood)', '2026-12-10', '12:00', '/d.pdf'),
+    row('Minor flood alert for Kelani Ganga', '2026-12-10', '10:00', '/e.pdf'),
+  ].join('') + '</table>';
+  assert.deepEqual(parseDmcReports(html, FLOOD, NOW).map(i => i.title), ['Flood Warning - Kalu Ganga (Major Flood)', 'Minor flood alert for Kelani Ganga']);
+});
 await test('safeFetch: sends ETag and Last-Modified, accepts 304', async () => {
   const hits = [];
   const f = site(() => new Response(null, { status: 304 }), hits);
