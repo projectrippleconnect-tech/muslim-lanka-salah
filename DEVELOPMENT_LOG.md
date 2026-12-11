@@ -56,6 +56,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - **Tests:** unit `test-live-pages.mjs` 6 (page shapes from the probe), all 46 unit suites; DB `live_pages.test.sql` 8/8 and every earlier DB suite.
 - **Still not possible here:** translated summaries (no translation service connected), push notifications (needs a push service and Play/Apple accounts), District Secretariat sites (no HTTPS).
 
+## 2026-12-11 · Claude · v45 deployed to production (owner approved: "Yes go ahead") (recorded late; replaces #62)
+
+- Owner's phone still showed v44 behaviour (no LIVE tab, "July 1, 1448 BC"). Cause: v45 was only on stage; the phone ran v44's offline worker, which serves the saved copy on slow connections. LIVE setting was `enabled: true` since 06:49 UTC.
+- CI on #61 passed. Merged #61 (`c7d60fd`), pushed it to `claude/deploy-production` → success; `muslim-lanka-web` version 43, 13:09 Colombo.
+- Phones with v44's worker may need the app closed and reopened twice (or site data cleared once) to pick up v45; later updates arrive through the fixed worker.
+
 ## 2026-12-11 · Claude · v46 deployed (owner approved: "Yes, I approve")
 
 - Merged #63 (`bbe2155`; CI passed all 5 jobs).
