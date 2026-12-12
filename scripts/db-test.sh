@@ -98,8 +98,10 @@ echo "PUSH TOTAL $((ptotal-pfails))/$ptotal"
 # v56: boycott scanner data (sources, listings, ownership chains, Sri Lanka operators)
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063626_boycott.sql 2>/dev/null
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063805_boycott_seed.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212071233_boycott_reports_linkcheck.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212071416_boycott_seed_2.sql 2>/dev/null
 bc=$(psql -d ml_test -At -F'|' -f supabase/tests/boycott.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$bc"
 btotal=$(echo "$bc" | grep -c '|' || true); bfails=$(echo "$bc" | grep -c '|FAIL$' || true)
 echo "BOYCOTT TOTAL $((btotal-bfails))/$btotal"
-[ "$btotal" -ge 15 ] && [ "$bfails" -eq 0 ]
+[ "$btotal" -ge 26 ] && [ "$bfails" -eq 0 ]

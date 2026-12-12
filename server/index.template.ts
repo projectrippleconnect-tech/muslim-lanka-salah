@@ -198,6 +198,34 @@ async function liveFeed(){if(liveMemo&&Date.now()-liveMemo.t<60000)return liveMe
 async function liveItem(id){const hit=liveItemMemo.get(id);if(hit&&Date.now()-hit.t<60000)return hit.d;
  const d=liveClean(await liveRpc("live_item_public",{p_id:id}));
  if(liveItemMemo.size>300)liveItemMemo.delete(liveItemMemo.keys().next().value);liveItemMemo.set(id,{t:Date.now(),d});return d;}
+// v57: boycott reports ("missing brand", "this is wrong") and the monthly source-link check. Both use the service role on the
+// server only; the device id is hashed before it leaves this function. The link check does work only when the database says a
+// check is due (once a month), so extra calls from anyone do nothing.
+async function bcService(fn,args){const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)throw Error("no service");
+ return await fetch(new URL("/rest/v1/rpc/"+fn,url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(args),signal:AbortSignal.timeout(8000)});}
+async function bcReport(req){
+ const text=await req.text();if(text.length>1500)return send({error:"Too large"},413);
+ let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
+ const kind=b?.kind,ent=b?.entity??null,code=b?.barcode??null,brand=b?.brand??null,note=b?.note??null,dev=typeof b?.device==="string"?b.device:"";
+ const str=(v,n)=>v===null||(typeof v==="string"&&v.length<=n);
+ if(!["missing","wrong","outdated","other"].includes(kind)||!/^[A-Za-z0-9_-]{22,64}$/.test(dev)||!(ent===null||(typeof ent==="string"&&/^[a-z0-9][a-z0-9-]{1,79}$/.test(ent)))
+  ||!(code===null||(typeof code==="string"&&/^\d{8,14}$/.test(code)))||!str(brand,100)||!str(note,300)||(ent===null&&code===null&&!brand))return send({error:"Invalid report"},400);
+ const clean=v=>v===null?null:v.replace(/[\u0000-\u001f\u007f<>]/g," ").replace(/\s+/g," ").trim()||null;
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-bc-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");
+ try{const r=await bcService("bc_report",{p_kind:kind,p_entity:ent,p_barcode:code,p_brand:clean(brand),p_note:clean(note),p_device_hash:hash});
+  if(r.ok){const j=await r.json().catch(()=>null);return send({saved:j?.saved===true});}
+  const e=await r.json().catch(()=>({}));if(e?.code==="54000")return send({error:"Too many reports"},429);if(e?.code==="P0002")return send({error:"Not found"},404);if(e?.code==="22023")return send({error:"Invalid report"},400);
+  return send({error:"Reports unavailable"},503);
+ }catch{return send({error:"Reports unavailable"},503)}}
+async function bcLinkCheck(){
+ const due=await bcService("bc_linkcheck_due",{});if(!due.ok)throw Error("due");const urls=(await due.json()).filter(x=>typeof x==="string"&&/^https:\/\/[^\s]+$/.test(x)).slice(0,300);
+ if(!urls.length)return {checked:0};
+ const one=async(url)=>{for(const method of ["HEAD","GET"]){try{const r=await fetch(url,{method,redirect:"follow",headers:{"user-agent":"MuslimLankaLinkCheck/1.0 (+https://muslim-lanka-live.vercel.app)"},signal:AbortSignal.timeout(10000)});
+   try{await r.body?.cancel()}catch{}if(r.ok||method==="GET"||![403,405,501].includes(r.status))return {url,status:r.status,ok:r.ok,error:null};}catch(e){if(method==="GET")return {url,status:null,ok:false,error:String(e?.name||"error").slice(0,60)};}}
+  return {url,status:null,ok:false,error:"unreachable"}};
+ const out=[];for(let i=0;i<urls.length;i+=6)out.push(...await Promise.all(urls.slice(i,i+6).map(one)));
+ const rec=await bcService("bc_linkcheck_record",{p_results:out});if(!rec.ok)throw Error("record");
+ return {checked:out.length,broken:out.filter(x=>!x.ok).length};}
 async function liveReport(req){
  const text=await req.text();if(text.length>1000)return send({error:"Too large"},413);
  let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
@@ -342,7 +370,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send","bc-report","bc-linkcheck"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(u.searchParams.get("asset")==="font-nastaleeq"){try{const b=await nastaleeqFontBytes();
    return new Response(req.method==="HEAD"?null:b,{headers:{"content-type":"font/ttf","cache-control":"public,max-age=31536000,immutable","x-content-type-options":"nosniff","access-control-allow-origin":"*"}})}
@@ -390,6 +418,8 @@ Deno.serve(async req=>{
   if(!d)return send({available:false,error:"HAC directory not available yet"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
  }
+ if(u.searchParams.get("api")==="bc-report"){if(req.method!=="POST")return send({error:"POST only"},405);return await bcReport(req);}
+ if(u.searchParams.get("api")==="bc-linkcheck"){if(req.method!=="POST")return send({error:"POST only"},405);try{return send(await bcLinkCheck())}catch{return send({error:"Unavailable"},503)}}
  if(u.searchParams.get("api")==="boycott"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only directory"},405);
   let d=null;try{d=await bcDirectory();}catch{d=bcMemo?.d||null;}
