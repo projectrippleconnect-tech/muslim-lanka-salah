@@ -1,9 +1,255 @@
 {
- "as_of": "2026-12-12",
- "release": "none",
+ "as_of": "2026-11-18",
+ "release": "2026-11-18.0",
  "source": "Overture Maps Foundation · Places",
  "source_url": "https://docs.overturemaps.org/attribution/",
  "license": "CDLA-Permissive-2.0",
  "coverage": "Mosques from public place listings that the OpenStreetMap snapshot does not have. Positions can be approximate; not an official register.",
- "items": []
+ "items": [
+  {
+   "id": "93d93460-a815-479f-a2e5-91e31b027428",
+   "name": "Abu Bakkar Siddeeq Jummu'aa Masjidh, Hapugastalawa",
+   "lat": 7.06667,
+   "lon": 80.5667,
+   "conf": 0.64
+  },
+  {
+   "id": "c4028ac7-36c8-4b64-a453-79d5b4de1ddb",
+   "name": "Abu Bakkar Siddeeq Jummu'aa Masjidh, Hapugastalawa",
+   "lat": 7.0661463,
+   "lon": 80.5717934,
+   "conf": 0.64
+  },
+  {
+   "id": "48c1e36e-974b-464a-98ea-3bba32af7a6b",
+   "name": "Al Masjidul Jamiun Noor Medhakekila",
+   "lat": 7.1753761,
+   "lon": 80.70813,
+   "conf": 0.67
+  },
+  {
+   "id": "48bba96c-c03d-4e44-b130-2c966f680cb1",
+   "name": "An Noor Jumma Masjid Elluchenai",
+   "lat": 7.940107,
+   "lon": 79.8077095,
+   "conf": 0.53
+  },
+  {
+   "id": "1b425169-3ec7-4a3e-83d9-5c736e20efa6",
+   "name": "An-Noor Jumma Masjid",
+   "lat": 7.0290367,
+   "lon": 80.3036478,
+   "conf": 0.69
+  },
+  {
+   "id": "3d313cfc-f388-472d-a9dd-727ec10f27a4",
+   "name": "An-Noor Jumma Masjid",
+   "lat": 7.0268892,
+   "lon": 80.2731014,
+   "conf": 0.72
+  },
+  {
+   "id": "b7c39a8b-603e-41dc-baf5-277e22250ca8",
+   "name": "Ar-Rahman Jum'ah Masjid",
+   "lat": 7.8999432,
+   "lon": 81.5214247,
+   "conf": 0.55
+  },
+  {
+   "id": "b91beead-c578-4f8a-bfd4-0e11a6628578",
+   "name": "DA'WA side hijra masjid",
+   "lat": 8.5011111,
+   "lon": 81.1804138,
+   "conf": 0.7
+  },
+  {
+   "id": "b5bd0797-2c87-4a57-a891-331ecd331e28",
+   "name": "Dharul Hudha Masjid Dharga Town",
+   "lat": 6.4440969,
+   "lon": 80.0047822,
+   "conf": 0.7
+  },
+  {
+   "id": "27eccc52-fac3-4c14-a93b-f83fc228d318",
+   "name": "Firthows Jummah Mosque - Nintavur",
+   "lat": 7.3413432,
+   "lon": 81.8598,
+   "conf": 0.68
+  },
+  {
+   "id": "90d27e09-a4f7-432b-9c2b-040748bd9387",
+   "name": "Grand Mosque Kinniya",
+   "lat": 8.5092527,
+   "lon": 81.1797178,
+   "conf": 0.71
+  },
+  {
+   "id": "4197382f-273b-40d2-8272-62d3c26b05c7",
+   "name": "Jalaliya Dharga Zaviya Jummah Masjid",
+   "lat": 6.4786634,
+   "lon": 79.99558,
+   "conf": 0.72
+  },
+  {
+   "id": "7c7ee812-c25b-493b-acc8-e7465871fa45",
+   "name": "Jamiul Ashar Jummah Masjid Thalgaspitiya",
+   "lat": 7.4626417,
+   "lon": 80.4675802,
+   "conf": 0.55
+  },
+  {
+   "id": "ef3d2ca3-e49e-4d98-ae57-9e9ee23187b1",
+   "name": "Kataragama Mosque and Shrine",
+   "lat": 6.4159973,
+   "lon": 81.3345769,
+   "conf": 0.71
+  },
+  {
+   "id": "dd57abc2-db83-4a46-95d4-835b2d0b330d",
+   "name": "King's Street Jumma Mosque",
+   "lat": 7.2949432,
+   "lon": 80.6377521,
+   "conf": 0.6
+  },
+  {
+   "id": "3f626e26-774b-46d2-b393-f61e56beda6e",
+   "name": "Madawala Jamiul Khairath Jummah Masjid",
+   "lat": 7.33339,
+   "lon": 80.67084,
+   "conf": 0.57
+  },
+  {
+   "id": "adef1c22-7c11-4f2f-8466-3e845037179a",
+   "name": "Masjid Muhyiddeen Thaika.",
+   "lat": 6.047309,
+   "lon": 80.2256337,
+   "conf": 0.57
+  },
+  {
+   "id": "67b9a0f9-2963-40a8-8729-4b18a793be46",
+   "name": "Masjidul Abraar",
+   "lat": 7.29501,
+   "lon": 80.31053,
+   "conf": 0.56
+  },
+  {
+   "id": "62afd401-f8b9-47a8-9392-c2e520d2550c",
+   "name": "Masjidul Al-Azeeza",
+   "lat": 6.8592571,
+   "lon": 80.0843247,
+   "conf": 0.77
+  },
+  {
+   "id": "b27768b8-e0e0-4d8b-bc3e-4d33776fc3cc",
+   "name": "Masjidul FALAH JUMMA Masjid stadium gama, sirimuthu uyana",
+   "lat": 6.9512522,
+   "lon": 79.87201,
+   "conf": 0.74
+  },
+  {
+   "id": "c735bf89-72cb-4e0a-93e9-21a92db92be1",
+   "name": "Masjidul Ibrahimiya",
+   "lat": 7.11638,
+   "lon": 80.0662,
+   "conf": 0.65
+  },
+  {
+   "id": "684fce9a-7a71-47c8-aa56-028ceb993bd8",
+   "name": "Masjidul Salam Jummah Mosque Gonawala Kelaniya",
+   "lat": 6.9543749,
+   "lon": 79.92944,
+   "conf": 0.71
+  },
+  {
+   "id": "f50635de-39ff-4ddf-9ae7-c3ac8f973523",
+   "name": "Masjidul umar jumma mosque nawagampura",
+   "lat": 6.9462052,
+   "lon": 79.87716,
+   "conf": 0.58
+  },
+  {
+   "id": "6f197591-e1ca-4a6e-ad71-7e8d036af4d2",
+   "name": "Masjidur Rahman",
+   "lat": 6.46016,
+   "lon": 79.984245,
+   "conf": 0.84
+  },
+  {
+   "id": "3573eb84-4ef9-4724-befd-a1bf3011f5ed",
+   "name": "Mohideen Jumma Masjid Nawalapitiya",
+   "lat": 7.05411,
+   "lon": 80.52939,
+   "conf": 0.71
+  },
+  {
+   "id": "4cb96f2f-26cf-4dc5-904a-56bbfe1c9bf4",
+   "name": "Muhiyiddeen Jumma Masjidh. Dickwella Dahwa Page.",
+   "lat": 5.9652643,
+   "lon": 80.6948583,
+   "conf": 0.52
+  },
+  {
+   "id": "7f267e52-d4c7-4737-947e-d65873e0a87e",
+   "name": "Nangalla Jumma Masjid",
+   "lat": 7.2620287,
+   "lon": 80.21665,
+   "conf": 0.86
+  },
+  {
+   "id": "e2d72f86-81c3-4cab-9b87-c7b8eb079354",
+   "name": "Neerottumunai Muhaiyidheen Jumma Mosque",
+   "lat": 8.513457,
+   "lon": 81.1915929,
+   "conf": 0.64
+  },
+  {
+   "id": "2e7fbf53-e849-446e-88c1-0ecb5c0891db",
+   "name": "Nooraniyyah Jummah Masjid",
+   "lat": 6.9303724,
+   "lon": 79.8994871,
+   "conf": 0.85
+  },
+  {
+   "id": "54bd95cd-3eab-45a3-aac9-47eb8a398f7d",
+   "name": "Omar Masjid",
+   "lat": 6.939196,
+   "lon": 79.9020365,
+   "conf": 0.64
+  },
+  {
+   "id": "8f54aee9-9a28-4240-9115-aa5d41aa7932",
+   "name": "Riyalus Saliheen Jumma Masjidh",
+   "lat": 6.4807779,
+   "lon": 79.9862368,
+   "conf": 0.79
+  },
+  {
+   "id": "59065347-77fa-44d5-b615-7a97b19c28c9",
+   "name": "Saliheen Masjid Puttalam",
+   "lat": 8.0340512,
+   "lon": 79.8315982,
+   "conf": 0.64
+  },
+  {
+   "id": "b811dda0-62bc-4de4-883d-7c044d838385",
+   "name": "Thaikkanagar Jummah Masjid",
+   "lat": 7.2562394,
+   "lon": 81.8614119,
+   "conf": 0.83
+  },
+  {
+   "id": "9e46cfee-d13e-452c-b0d7-4ab7f1cbe816",
+   "name": "Thalapitiya Muhiyadeen Jumma Masjid",
+   "lat": 6.0381636,
+   "lon": 80.2283206,
+   "conf": 0.87
+  },
+  {
+   "id": "55e52978-23a5-440a-a90c-01945747075d",
+   "name": "Wekada Jummah Masjid",
+   "lat": 6.7087311,
+   "lon": 79.9272148,
+   "conf": 0.59
+  }
+ ]
 }
