@@ -95,6 +95,13 @@ echo "$push"
 ptotal=$(echo "$push" | grep -c '|' || true); pfails=$(echo "$push" | grep -c '|FAIL$' || true)
 echo "PUSH TOTAL $((ptotal-pfails))/$ptotal"
 [ "$ptotal" -ge 34 ] && [ "$pfails" -eq 0 ]
+# v58: planner task reminders
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212160000_push_task_kind.sql 2>/dev/null
+pt=$(psql -d ml_test -At -F'|' -f supabase/tests/push_task.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$pt"
+pttotal=$(echo "$pt" | grep -c '|' || true); ptfails=$(echo "$pt" | grep -c '|FAIL$' || true)
+echo "PUSH TASK TOTAL $((pttotal-ptfails))/$pttotal"
+[ "$pttotal" -ge 3 ] && [ "$ptfails" -eq 0 ]
 # v56: boycott scanner data (sources, listings, ownership chains, Sri Lanka operators)
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063626_boycott.sql 2>/dev/null
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063805_boycott_seed.sql 2>/dev/null

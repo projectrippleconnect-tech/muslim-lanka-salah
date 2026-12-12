@@ -52,7 +52,9 @@ function pushSchedule(now=new Date(),p=pushPrefs()){const out=[],lim=now.getTime
  const dls=[];for(const r of p.remind){const url='/?live='+r.id,t=r.t.slice(0,60);
   if(r.dl){const a=atLocalDate(pushDay(r.dl,-2),'09:00'),b=atLocalDate(pushDay(r.dl),'08:00');if(soon(a))dls.push({at:a.toISOString(),kind:'deadline',tag:'d:'+r.id+':2',title:pt('dl2'),body:t,url});if(soon(b)&&b.getTime()<Date.parse(r.dl))dls.push({at:b.toISOString(),kind:'deadline',tag:'d:'+r.id+':0',title:pt('dl0'),body:t,url})}
   else if(r.ev){const a=atLocalDate(pushDay(r.ev,-1),'18:00'),b=atLocalDate(pushDay(r.ev),'07:00');if(soon(a))dls.push({at:a.toISOString(),kind:'deadline',tag:'e:'+r.id+':1',title:pt('ev1'),body:t,url});if(soon(b)&&b.getTime()<Date.parse(r.ev))dls.push({at:b.toISOString(),kind:'deadline',tag:'e:'+r.id+':0',title:pt('ev0'),body:t,url})}}
- out.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);return [...dls,...out.slice(0,150-dls.length)].sort((a,b)=>a.at<b.at?-1:1)}
+ // v58: planner task reminders (at most 60), kept before prayer reminders when the 150 limit is reached.
+ const tks=typeof planPushItems==='function'?planPushItems(now,lim).slice(0,60):[];
+ out.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);return [...dls,...tks,...out.slice(0,Math.max(0,150-dls.length-tks.length))].sort((a,b)=>a.at<b.at?-1:1)}
 
 async function pushReg(){if(!navigator.serviceWorker)throw Error('no sw');const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(Error('sw timeout')),10000))]);return r}
 async function pushPost(body){const r=await fetch('/?api=push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(Error(j&&j.error||'push '+r.status),{status:r.status});return j}

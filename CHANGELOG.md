@@ -2,6 +2,14 @@
 
 All user-visible changes are listed here, newest first. Add to **Unreleased** in every PR that users will notice.
 
+## v58 — My Day planner (2026-12-12)
+- My Day on the Today tab: your tasks on one timeline with the day's prayers, tick off as you go, Hijri date at the top.
+- Tasks: title, notes, checklist, photo/file attachments (kept on the phone in IndexedDB, 10 MB each), a fixed time or a time around a prayer ("15 minutes after Fajr") that follows the ACJU zone each day; repeat daily, on chosen weekdays, monthly, or on Hijri days.
+- Calendar: month view with Hijri day numbers, Jumuʻah, Ayyam al-Bid and Ramadan marked; tap a day to see and add tasks.
+- Reminders: web push (kind 'task', needs migration 20261212160000_push_task_kind), Android local notifications, and an in-app alarm sound (chime/beep) with Done.
+- Islamic routines, one tap each: morning and evening adhkar, Duha, Surah Al-Mulk, Tahajjud, Monday/Thursday and Ayyam al-Bid fasts, Surah Al-Kahf.
+- Backup and restore (JSON, tasks only). Rollback: release/index-v57.ts.
+
 ## v57 — Boycott check, phases 2 and 3 (2026-12-12)
 - Local alternatives: a brand on the BDS lists gets a "Local HAC-certified alternatives" button that opens HAC's own matching categories (soft drinks, snacks, restaurants…).
 - Report a missing brand or a mistake, from every boycott card. Reports are private (hashed device id, 5 a day per device), and a person checks the sources before anything changes.
