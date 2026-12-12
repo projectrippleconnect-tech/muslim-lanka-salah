@@ -68,7 +68,8 @@ with sync_playwright() as p:
     page.select_option('#qrLang', 'si'); page.wait_for_function("document.querySelector('.qr-text-tr')&&document.querySelector('.qr-text-tr').textContent.startsWith('si-text')")
     check('Quran: switching translation to Sinhala asks the server for Sinhala', any('surah=2&lang=si' in r for r in REQ))
     page.locator('.qr-ayah').nth(1).locator('.qr-play').click(); page.wait_for_timeout(300)
-    check('Quran: play asks for that verse\'s recitation', any(r.endswith('/ar.alafasy/1002.mp3') for r in REQ) and page.locator('.qr-ayah.playing').count() == 1)
+    # The fake audio here is empty: v52 kept showing "playing"; from v54 the app says it could not load (both are fine here).
+    check('Quran: play asks for that verse\'s recitation', any(r.endswith('/ar.alafasy/1002.mp3') for r in REQ) and (page.locator('.qr-ayah.playing').count() == 1 or 'could not be loaded' in page.locator('#qrStatus').inner_text()))
     page.locator('.qr-ayah').nth(2).locator('.qr-mark').click()
     close(page); page.click('[data-tool="quran"]'); page.wait_for_selector('#qrLast:not([hidden])')
     check('Quran: continue reading from the marked verse', '2:3' in page.locator('#qrLast').inner_text())

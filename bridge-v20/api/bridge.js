@@ -10,19 +10,36 @@ export function route(relative,stage=false){
  if(!staff){for(const [k,v] of u.searchParams)target.searchParams.append(k,v);target.searchParams.set('ml_bridge','1')}
  return {staff,target,asset:u.searchParams.get('asset'),api:u.searchParams.get('api'),html:!u.searchParams.has('api')&&!u.searchParams.has('asset')&&!u.searchParams.has('format')};
 }
-export function secureHtml(text,staff){
+export function secureHtml(text,staff,upstreamPolicy=''){
  const matches=[...text.matchAll(/<script\b[^>]*\bnonce\s*=\s*(['"])([A-Za-z0-9_-]{16,120})\1/gi)];
  // Do not serve script-capable HTML unless it contains a valid single nonce.
  if(!matches.length||new Set(matches.map(m=>m[2])).size!==1)return null;
  const nonce=matches[0][2];
+ // v54: the app server's own policy wins when it is at least as strict about scripts (default-src 'none', scripts only by this
+ // page's nonce). Then new media or font hosts added to the app server need no bridge redeploy.
+ if(!staff&&upstreamPolicy&&safeUpstreamPolicy(upstreamPolicy,nonce))return upstreamPolicy;
  const policy=staff
   ? "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self' "+BASE+"; form-action 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'"
-  : "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob:";
+  : "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com; font-src 'self'";
  return policy;
+}
+// Accept the app server's policy only if: default-src 'none'; base-uri 'none'; script-src is exactly this page's nonce;
+// connect-src only 'self'; no wildcard source and no 'unsafe-eval' anywhere; only https hosts besides 'self', blob: and data:.
+export function safeUpstreamPolicy(p,nonce){
+ if(typeof p!=='string'||p.length>2000||/[\r\n]/.test(p))return false;
+ const d=Object.fromEntries(p.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const [k,...v]=x.split(/\s+/);return [k.toLowerCase(),v]}));
+ if(String(d['default-src'])!=="'none'"||String(d['base-uri'])!=="'none'")return false;
+ if(!d['script-src']||d['script-src'].length!==1||d['script-src'][0]!=="'nonce-"+nonce+"'")return false;
+ if(!d['connect-src']||d['connect-src'].join(' ')!=="'self'")return false;
+ for(const [k,v] of Object.entries(d)){if(!/^[a-z-]+$/.test(k))return false;
+  for(const src of v){if(src==='*'||/unsafe-eval|unsafe-hashes|strict-dynamic/.test(src))return false;
+   if(k!=='style-src'&&src==="'unsafe-inline'")return false;
+   if(!["'self'","'none'","blob:","data:","'unsafe-inline'"].includes(src)&&!/^'nonce-[A-Za-z0-9_-]+'$/.test(src)&&!/^https:\/\/(\*\.)?[a-z0-9.-]+\.[a-z]{2,}(\/[^\s;,]*)?$/.test(src))return false}}
+ return true;
 }
 export default async function handler(req,res){
  const method=(req.method||'GET').toUpperCase();
- res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','11');
+ res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','12');
  res.setHeader('content-security-policy',"default-src 'none'");
  const r=route(req.url,process.env.ML_STAGE==='1');
  if(!r)return res.status(404).end('Not found');
@@ -35,14 +52,14 @@ export default async function handler(req,res){
   if(method==='POST'){
    if(!String(req.headers?.['content-type']||'').toLowerCase().startsWith('application/json'))return res.status(415).end('JSON required');
    headers['content-type']='application/json';body=typeof req.body==='string'?req.body:JSON.stringify(req.body??{});
-   if(Buffer.byteLength(body)>10000)return res.status(413).end('Request too large');
+   if(Buffer.byteLength(body)>65536)return res.status(413).end('Request too large');
   }
   const upstream=await fetch(r.target,{method,headers,body,redirect:'manual',signal:AbortSignal.timeout(16000)});
   for(const name of HEADERS){const value=upstream.headers.get(name);if(value)res.setHeader(name,value)}
   const bytes=Buffer.from(await upstream.arrayBuffer()),status=upstream.status,ctype=upstream.headers.get('content-type')||'application/octet-stream';
   if(status>=300&&status<400){res.setHeader('cache-control','no-store');return res.status(502).end('Unexpected upstream redirect')}
   if(r.html&&status===200&&method!=='HEAD'){
-   const html=bytes.toString('utf8'),policy=secureHtml(html,r.staff);
+   const html=bytes.toString('utf8'),policy=secureHtml(html,r.staff,upstream.headers.get('content-security-policy')||'');
    if(!/^\s*<!doctype html>/i.test(html)||!policy){res.setHeader('cache-control','no-store');return res.status(502).end('Unexpected document response')}
    res.setHeader('content-type','text/html; charset=utf-8');res.setHeader('content-security-policy',policy);
    res.setHeader('cache-control','no-store');res.setHeader('referrer-policy','no-referrer');res.setHeader('x-frame-options',r.staff?'DENY':'SAMEORIGIN');

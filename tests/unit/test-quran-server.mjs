@@ -5,10 +5,21 @@ import assert from 'node:assert/strict';
 let n = 0; const test = async (name, f) => { await f(); n++; console.log('PASS ' + name); };
 const src = fs.readFileSync('server/index.template.ts', 'utf8');
 const code = src.slice(src.indexOf('const QURAN_TR='), src.indexOf('Deno.serve('));
-const calls = []; let busy = 0, peak = 0, refuseNext = 0;
+const calls = []; let qcomBroken = false, fontOk = true;
+const fontBytes = new Uint8Array(60000); fontBytes.set([0, 1, 0, 0]);
+// quran.com: chapter pages of 50 verses with text_qpc_nastaleeq_hafs, and single verses by key.
+const qcom = path => { let data;
+  const m = path.match(/^verses\/by_chapter\/(\d+)\?fields=text_qpc_nastaleeq_hafs&per_page=50&page=(\d+)$/), k = path.match(/^verses\/by_key\/(\d+:\d+)\?fields=text_qpc_nastaleeq_hafs$/);
+  if (m) { const n = +m[1], page = +m[2], total = n === 2 ? 120 : 2; const from = (page - 1) * 50 + 1, to = Math.min(total, page * 50);
+    data = { verses: from > total ? [] : Array.from({ length: to - from + 1 }, (_, i) => ({ verse_key: n + ':' + (from + i), text_qpc_nastaleeq_hafs: qcomBroken && from + i === 2 ? '' : 'IP ' + n + ':' + (from + i) })) }; }
+  else if (k) data = { verse: { verse_key: k[1], text_qpc_nastaleeq_hafs: 'IP ' + k[1] } };
+  else return { ok: false, status: 404, json: async () => ({}) };
+  return { ok: true, status: 200, json: async () => data }; }; let busy = 0, peak = 0, refuseNext = 0;
 const ed = (id) => ({ identifier: id });
 const fakeFetch = async (url) => {
-  calls.push(url); if (refuseNext > 0) { refuseNext--; return { ok: false, status: 429, json: async () => ({}) }; }
+  calls.push(url);
+  if (url.startsWith('https://api.quran.com/api/v4/')) return qcom(url.slice(29));
+  if (url.startsWith('https://static-cdn.tarteel.ai/')) return { ok: fontOk, status: fontOk ? 200 : 404, arrayBuffer: async () => fontBytes.buffer }; if (refuseNext > 0) { refuseNext--; return { ok: false, status: 429, json: async () => ({}) }; }
   busy++; peak = Math.max(peak, busy); await new Promise(r => setTimeout(r, 2)); busy--; const path = url.replace('https://api.alquran.cloud/v1/', '');
   let data;
   if (path === 'surah') data = Array.from({ length: 114 }, (_, i) => ({ number: i + 1, name: 'س' + (i + 1), englishName: 'S' + (i + 1), englishNameTranslation: 'M' + (i + 1), numberOfAyahs: 7, revelationType: i % 2 ? 'Medinan' : 'Meccan' }));
@@ -20,7 +31,7 @@ const fakeFetch = async (url) => {
   return { ok: true, status: 200, json: async () => ({ code: 200, status: 'OK', data }) };
 };
 const fastTimers = (f) => setTimeout(f, 0);
-const { quranApi, quranCache } = new Function('fetch', 'AbortSignal', 'setTimeout', code + '\nreturn { quranApi, quranCache };')(fakeFetch, { timeout: () => undefined }, fastTimers);
+const { quranApi, quranCache, nastaleeqFontBytes } = new Function('fetch', 'AbortSignal', 'setTimeout', code + '\nreturn { quranApi, quranCache, nastaleeqFontBytes };')(fakeFetch, { timeout: () => undefined }, fastTimers);
 const U = q => new URL('https://x/?api=quran&' + q);
 
 await test('surah list: 114 surahs with names and ayah counts', async () => {
@@ -61,6 +72,28 @@ await test('a "too many requests" answer is retried', async () => {
   quranCache.clear(); refuseNext = 2; const r = await quranApi(U('ayahs=3:8')); assert.equal(r.ayahs[0].ref, '3:8');
   quranCache.clear(); refuseNext = 9; await assert.rejects(quranApi(U('ayahs=3:9')));
   refuseNext = 0;
+});
+await test('Indo-Pak: Arabic from the King Fahd Nastaleeq text, translation unchanged', async () => {
+  quranCache.clear(); const r = await quranApi(U('surah=4&lang=ta&script=indopak'));
+  assert.equal(r.script, 'indopak'); assert.match(r.arabic, /Nastaleeq/); assert.deepEqual(r.ayahs.map(a => a.ar), ['IP 4:1', 'IP 4:2']); assert.equal(r.ayahs[0].tr, 'ta.tamil text 1 <b>');
+  assert.ok(calls.some(c => c.includes('api.quran.com/api/v4/verses/by_chapter/4?fields=text_qpc_nastaleeq_hafs&per_page=50&page=1')));
+});
+await test('Indo-Pak: verses for duas by reference', async () => {
+  const r = await quranApi(U('ayahs=2:201,3:8&script=indopak')); assert.deepEqual(r.ayahs.map(a => a.ar), ['IP 2:201', 'IP 3:8']); assert.equal(r.ayahs[1].tr, 'en.sahih 3:8');
+});
+await test('Indo-Pak: a missing verse fails the request instead of showing a gap', async () => {
+  quranCache.clear(); qcomBroken = true; await assert.rejects(quranApi(U('surah=5&script=indopak'))); qcomBroken = false;
+});
+await test('without script=indopak the Uthmani text is used (no quran.com call)', async () => {
+  quranCache.clear(); const before = calls.filter(c => c.includes('quran.com')).length; const r = await quranApi(U('surah=6'));
+  assert.equal(r.script, 'uthmani'); assert.equal(r.ayahs[0].ar, 'quran-uthmani text 1 <b>'); assert.equal(calls.filter(c => c.includes('quran.com')).length, before);
+});
+await test('Nastaleeq font: fetched once, checked to be a font, then served from memory', async () => {
+  const b = await nastaleeqFontBytes(); assert.equal(b.length, 60000); const n = calls.length; await nastaleeqFontBytes(); assert.equal(calls.length, n);
+  assert.match(src, /"content-type":"font\/ttf","cache-control":"public,max-age=31536000,immutable"/);
+});
+await test('page policy: fonts only from the app; recitation and adhan audio hosts allowed', async () => {
+  assert.match(src, /media-src 'self' blob: https:\/\/cdn\.islamic\.network https:\/\/cdn\.aladhan\.com; font-src 'self'/);
 });
 await test('recitation audio host allowed by the page policy', async () => assert.match(src, /media-src 'self' blob: https:\/\/cdn\.islamic\.network/));
 console.log('quran server: ' + n + ' tests passed');

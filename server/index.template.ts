@@ -220,19 +220,35 @@ async function quranGet(path){const hit=quranCache.get(path);if(hit&&Date.now()-
  if(!res.ok)throw new Error("quran source "+res.status);const j=await res.json();if(j?.code!==200||!j.data)throw new Error("quran source data");
  if(quranCache.size>400)quranCache.delete(quranCache.keys().next().value);quranCache.set(path,{at:Date.now(),data:j.data});return j.data}
 const qStr=v=>typeof v==="string"?v:"";
+// v54: Indo-Pak (Nastaleeq) script for huffaz: the King Fahd Complex's Hafs Nastaleeq text (Quran.com API field
+// text_qpc_nastaleeq_hafs), passed on unchanged and shown with the Complex's matching KFGQPC Nastaleeq font (?asset=font-nastaleeq).
+const QCOM="https://api.quran.com/api/v4/";
+async function qcomGet(path){const hit=quranCache.get("qc:"+path);if(hit&&Date.now()-hit.at<86400000)return hit.data;
+ const res=await fetch(QCOM+path,{signal:AbortSignal.timeout(10000),headers:{accept:"application/json"}});if(!res.ok)throw new Error("quran.com "+res.status);const j=await res.json();
+ if(quranCache.size>400)quranCache.delete(quranCache.keys().next().value);quranCache.set("qc:"+path,{at:Date.now(),data:j});return j}
+async function indopakSurah(n,count){const out=[];for(let page=1;page<=10&&out.length<count;page++){const j=await qcomGet("verses/by_chapter/"+n+"?fields=text_qpc_nastaleeq_hafs&per_page=50&page="+page);
+  const v=Array.isArray(j?.verses)?j.verses:[];if(!v.length)break;for(const x of v)out.push({key:qStr(x.verse_key),text:qStr(x.text_qpc_nastaleeq_hafs)})}
+ if(out.length!==count||out.some((x,i)=>x.key!==n+":"+(i+1)||!x.text))throw new Error("indopak surah "+n);return out.map(x=>x.text)}
+async function indopakAyah(ref){const j=await qcomGet("verses/by_key/"+ref+"?fields=text_qpc_nastaleeq_hafs");const v=j?.verse;if(!v||v.verse_key!==ref||!qStr(v.text_qpc_nastaleeq_hafs))throw new Error("indopak "+ref);return v.text_qpc_nastaleeq_hafs}
+let nastaleeqFont=null;
+async function nastaleeqFontBytes(){if(nastaleeqFont)return nastaleeqFont;const r=await fetch("https://static-cdn.tarteel.ai/qul/fonts/nastaleeq/KFGQPCNastaleeq-Regular.ttf",{signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw new Error("font "+r.status);const b=new Uint8Array(await r.arrayBuffer());const sig=String.fromCharCode(...b.slice(0,4));
+ if(b.length<20000||b.length>3000000||!(b[0]===0&&b[1]===1&&b[2]===0&&b[3]===0||sig==="OTTO"||sig==="true"))throw new Error("font bytes");nastaleeqFont=b;return b}
 async function quranApi(u){const lang=Object.hasOwn(QURAN_TR,u.searchParams.get("lang")||"")?u.searchParams.get("lang"):"en",tr=QURAN_TR[lang];
- const meta={source:"AlQuran Cloud (api.alquran.cloud)",arabic:"Tanzil Uthmani text",translation:QURAN_TR_NAME[lang],lang};
+ const indopak=u.searchParams.get("script")==="indopak";
+ const meta={source:"AlQuran Cloud (api.alquran.cloud)",arabic:indopak?"King Fahd Complex Hafs Nastaleeq (Indo-Pak) text via Quran.com":"Tanzil Uthmani text",script:indopak?"indopak":"uthmani",translation:QURAN_TR_NAME[lang],lang};
  if(u.searchParams.get("list")){const d=await quranGet("surah");if(!Array.isArray(d)||d.length!==114)throw new Error("surah list");
   return {...meta,surahs:d.map(x=>({n:x.number,ar:qStr(x.name),en:qStr(x.englishName),meaning:qStr(x.englishNameTranslation),ayahs:x.numberOfAyahs,type:qStr(x.revelationType)}))}}
  const sn=u.searchParams.get("surah");if(sn!==null){if(!/^[1-9][0-9]{0,2}$/.test(sn)||Number(sn)>114)return null;
   const d=await quranGet("surah/"+sn+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
   if(!ar||!t||ar.ayahs?.length!==t.ayahs?.length)throw new Error("surah data");
-  return {...meta,n:ar.number,ar:qStr(ar.name),en:qStr(ar.englishName),meaning:qStr(ar.englishNameTranslation),ayahs:ar.ayahs.map((a,i)=>({k:a.numberInSurah,g:a.number,ar:qStr(a.text),tr:qStr(t.ayahs[i].text)}))}}
+  const ip=indopak?await indopakSurah(ar.number,ar.ayahs.length):null;
+  return {...meta,n:ar.number,ar:qStr(ar.name),en:qStr(ar.englishName),meaning:qStr(ar.englishNameTranslation),ayahs:ar.ayahs.map((a,i)=>({k:a.numberInSurah,g:a.number,ar:ip?ip[i]:qStr(a.text),tr:qStr(t.ayahs[i].text)}))}}
  const refs=(u.searchParams.get("ayahs")||"").split(",").filter(Boolean);
  if(refs.length&&refs.length<=60&&refs.every(r=>/^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$/.test(r)&&Number(r.split(":")[0])<=114)){
   // At most 4 requests to the source at a time: it refuses bursts (25 at once failed on stage).
   const one=async r=>{const d=await quranGet("ayah/"+r+"/editions/quran-uthmani,"+tr);const ar=d.find(x=>x.edition?.identifier==="quran-uthmani"),t=d.find(x=>x.edition?.identifier===tr);
-   if(!ar||!t)throw new Error("ayah data");return {ref:r,g:ar.number,s:ar.surah?.number,k:ar.numberInSurah,surah:qStr(ar.surah?.englishName),ar:qStr(ar.text),tr:qStr(t.text)}};
+   if(!ar||!t)throw new Error("ayah data");return {ref:r,g:ar.number,s:ar.surah?.number,k:ar.numberInSurah,surah:qStr(ar.surah?.englishName),ar:indopak?await indopakAyah(r):qStr(ar.text),tr:qStr(t.text)}};
   const out=new Array(refs.length);let next=0;await Promise.all(Array.from({length:Math.min(4,refs.length)},async()=>{while(next<refs.length){const i=next++;out[i]=await one(refs[i])}}));
   return {...meta,ayahs:out}}
  return null}
@@ -299,6 +315,9 @@ Deno.serve(async req=>{
  const u=new URL(req.url);
  if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
+ if(u.searchParams.get("asset")==="font-nastaleeq"){try{const b=await nastaleeqFontBytes();
+   return new Response(req.method==="HEAD"?null:b,{headers:{"content-type":"font/ttf","cache-control":"public,max-age=31536000,immutable","x-content-type-options":"nosniff","access-control-allow-origin":"*"}})}
+  catch{return send({error:"Font unavailable"},503)}}
  if(u.searchParams.get("api")==="quran"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only"},405);
   try{const body=await quranApi(u);if(!body)return send({error:"Unknown request"},400);
@@ -471,6 +490,6 @@ Deno.serve(async req=>{
  const shareHead=discoverView?"":await liveShareHead(u);
  let page=discoverView?html:salahHtml;if(shareHead)page=page.replace(/<title>[^<]*<\/title>/,shareHead);
  const body=page.replace(/<script(?=\s|>)/,'<script nonce="'+nonce+'"');
- const h={"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"SAMEORIGIN","content-security-policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network"};
+ const h={"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","referrer-policy":"no-referrer","x-frame-options":"SAMEORIGIN","content-security-policy":"default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com; font-src 'self'"};
  return new Response(req.method==="HEAD"?null:body,{headers:h});
 });

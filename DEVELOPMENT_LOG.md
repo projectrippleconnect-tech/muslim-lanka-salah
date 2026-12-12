@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-12 · Claude · `claude/v54-audio-indopak`: v54, verse audio fix, Indo-Pak script, reciters, adhan recordings
+
+- Owner: verse audio does not play; wants Indo-Pak script for huffaz, several reciters, Makkah/Madinah style adhans.
+- **Audio bug:** the Vercel bridge (`bridge-v20/api/bridge.js`) replaces the page policy with its own, whose `media-src` was `'self' blob:` only, so `cdn.islamic.network` audio was blocked on muslim-lanka-live.vercel.app (the app server's v52 policy change never reached users). Bridge v12: uses the app server's policy when it is strict (`safeUpstreamPolicy`: `default-src 'none'`, `base-uri 'none'`, scripts only by this page's nonce, `connect-src 'self'`, no wildcards or unsafe-eval, only https hosts), otherwise its own fallback, which now allows `cdn.islamic.network`, `cdn.aladhan.com` and `font-src 'self'`. Also: POST limit 10 KB to 64 KB (the push schedule is larger than 10 KB). **The bridge must be redeployed on Vercel for both fixes.**
+- **Indo-Pak:** `?api=quran&...&script=indopak` replaces the Arabic with the King Fahd Complex Hafs Nastaleeq text (Quran.com API v4 `text_qpc_nastaleeq_hafs`, by chapter in pages of 50 or by key), checked verse by verse; translation unchanged. Font: `?asset=font-nastaleeq` serves the KFGQPC Nastaleeq font (fetched once from QUL's CDN, checked to be a font, cached a year). KFGQPC's licence allows use, copying and distribution free of charge without changes. Default script Indo-Pak; Madinah (Uthmani) selectable; choice remembered; also used for duas and guide verses.
+- **Reciters:** 12, with each one's bitrates from AlQuran Cloud (`audio` / `audioSecondary`), choice remembered. `qPlayAyah`: loading state, second bitrate on error or 12 s without data, clear message if both fail, button never stuck.
+- **Adhans:** 6 recordings from Islamic Network's Download Adhans page (Alafasy x3, Ahmad al-Nafees, Mansour Al-Zahrani, Hafiz Mustafa Özcan); Islamic Network answered on its forum that apps may bundle them, no attribution required, no redistribution limits. Karl Jenkins' concert adhan left out. No Makkah/Madinah Haram recordings with clear permission were found (an old blog's 2010 links are dead and unlicensed); users can still upload their own file.
+- Tests: bridge 7 (2 new); `test-quran-server.mjs` 16; `test-browser-v54.py` 19; v53, v52 (play check loosened: empty fake audio is now reported), v51, v50, v48, v36 pass on v54; unit 52/52.
+
 ## 2026-12-12 · Claude · `claude/push`: v53, Web Push (notifications while the app is closed)
 
 - Owner chose push notifications next. Earlier this was listed as blocked because the Android app would need Firebase and Play accounts; Web Push for the web app needs no account, so it is built for the web app now. The Android app is unchanged (its own alarms); FCM for it is still open.

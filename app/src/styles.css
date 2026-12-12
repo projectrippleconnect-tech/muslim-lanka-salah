@@ -204,3 +204,8 @@
 .push-panel .primary-button,.push-panel .secondary-button{width:100%;margin:4px 0}.push-test{display:block;margin:4px 0;background:none;border:0;color:#145a4c;font-weight:600;padding:4px 0;cursor:pointer}
 .push-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#33493f;margin:10px 0 4px;line-height:1.4}.push-sub{font-size:12px;color:#5b7068;margin:8px 0 6px}
 .push-topics{display:flex;flex-wrap:wrap;gap:6px}.push-chip{border:1px solid #d9e2db;background:#fff;border-radius:999px;padding:6px 11px;font-size:12px;color:#33493f;cursor:pointer}.push-chip.on{background:#145a4c;border-color:#145a4c;color:#fff}
+/* v54 Indo-Pak script (King Fahd Complex Nastaleeq font, served by the app), reciter and script pickers */
+@font-face{font-family:"ML KFGQPC Nastaleeq";src:url("/?asset=font-nastaleeq") format("truetype");font-display:swap}
+.qr-indopak{font-family:"ML KFGQPC Nastaleeq","Noto Nastaliq Urdu","Amiri",serif;font-size:27px;line-height:2.4;word-spacing:2px}
+.qr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}.qr-opts .qr-lang{flex-direction:column;align-items:stretch;gap:3px}.qr-opts .qr-lang:last-child{grid-column:1/-1}
+.qr-opts select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #d9e2db;background:#fff;font-size:13px}
