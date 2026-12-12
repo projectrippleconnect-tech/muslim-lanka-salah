@@ -51,13 +51,14 @@ echo "REVIEW TOTAL $((rtotal-rfails))/$rtotal"
 [ "$rtotal" -ge 27 ] && [ "$rfails" -eq 0 ]
 # Muslim Lanka LIVE (phase 1)
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261210214419_live.sql
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212170000_v59_hardening.sql 2>/dev/null
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211060353_live_dmc_flood_filter.sql
 # (20261211060430_live_sync_schedule.sql needs pg_cron and pg_net, which the scratch server does not have.)
 live=$(psql -d ml_test -At -F'|' -f supabase/tests/live.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$live"
 ltotal=$(echo "$live" | grep -c '|' || true); lfails=$(echo "$live" | grep -c '|FAIL$' || true)
 echo "LIVE TOTAL $((ltotal-lfails))/$ltotal"
-[ "$ltotal" -ge 69 ] && [ "$lfails" -eq 0 ]
+[ "$ltotal" -ge 70 ] && [ "$lfails" -eq 0 ]
 # v46: LIVE official sources and localization (after the applied auto-publish migration)
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211064440_live_auto_publish.sql
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261211085205_live_official.sql
@@ -107,6 +108,7 @@ psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063626_boyc
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063805_boycott_seed.sql 2>/dev/null
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212071233_boycott_reports_linkcheck.sql 2>/dev/null
 psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212071416_boycott_seed_2.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212170000_v59_hardening.sql 2>/dev/null
 bc=$(psql -d ml_test -At -F'|' -f supabase/tests/boycott.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$bc"
 btotal=$(echo "$bc" | grep -c '|' || true); bfails=$(echo "$bc" | grep -c '|FAIL$' || true)

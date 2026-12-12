@@ -78,7 +78,7 @@ await test('still only bundled mosques, read-only, and CSP lists exactly the pho
   const a = boot(); for (const bad of ['way/1', 'node/abc', '../x', '']) assert.equal((await a.get('/?api=mosque-photo&osm=' + encodeURIComponent(bad))).status, 404);
   assert.equal((await a.get('/?api=mosque-photo&osm=' + encodeURIComponent(KEY), { method: 'POST', body: '{}' })).status, 405);
   const csp = (await a.get('/?ml_bridge=1')).headers.get('content-security-policy');
-  assert.ok(csp.includes(`img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com ${SB} https://upload.wikimedia.org https://*.fbcdn.net;`) && csp.includes("connect-src 'self';"));
+  assert.ok(csp.includes(`img-src 'self' data: blob: https://api.maptiler.com https://*.googleusercontent.com ${SB} https://upload.wikimedia.org https://*.fbcdn.net;`) && csp.includes("connect-src 'self';"));
 });
 // client
 const src = fs.readFileSync('app/snapshots/live-v27.mjs', 'utf8').split("\n$('settingsButton').onclick=")[0];

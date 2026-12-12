@@ -87,7 +87,7 @@ function planWhenText(t,k){if(t.when.type==='none')return pl('plAnytime');const 
  if(t.when.type==='time')return clock;const o=t.when.offset,name=pl('a_'+t.when.prayer);return (o===0?name:Math.abs(o)+' '+pl('plMins')+' '+(o>0?pl('plAfter'):pl('plBefore'))+' '+name)+' · '+clock}
 function planDay(k){return planGet().tasks.filter(t=>planOccurs(t,k)).map(t=>({t,at:planTimeOn(t,k)})).sort((a,b)=>(a.at?a.at.getTime():-1)-(b.at?b.at.getTime():-1)||a.t.title.localeCompare(b.t.title))}
 // Reminders due between now and the limit, soonest first. Used for web push, Android notifications and the in-app alarm.
-function planDue(from,to,max=60){const out=[];let k=localDateKey(new Date(from.getTime()-86400000));for(let i=0;i<20&&out.length<max*2;i++,k=nextDateKey(k)){
+function planDue(from,to,max=60){const out=[],last=localDateKey(to);let k=localDateKey(new Date(from.getTime()-86400000));for(let i=0;i<20&&out.length<max*2&&k<=last;i++,k=nextDateKey(k)){
   for(const {t,at} of planDay(k)){if(!t.remind||!at||t.done[k])continue;const when=new Date(at.getTime()-t.before*60000);if(when>from&&when<to)out.push({t,k,at,when})}}
  return out.sort((a,b)=>a.when-b.when).slice(0,max)}
 function planPushItems(now,lim){return planDue(new Date(now.getTime()+30000),new Date(lim),60).map(x=>({at:x.when.toISOString(),kind:'task',tag:('t:'+x.t.id+':'+x.k).slice(0,64),title:x.t.title.slice(0,80)||pl('plDue'),body:planWhenText(x.t,x.k).slice(0,240),url:'/?plan='+x.k}))}
@@ -190,7 +190,10 @@ function planBeep(kind){if(kind==='none')return;try{planAudio=planAudio||new (wi
  for(const [f,s,d] of notes){const o=c.createOscillator(),g=c.createGain();o.type=kind==='beep'?'square':'sine';o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime+s);g.gain.linearRampToValueAtTime(kind==='beep'?.08:.2,c.currentTime+s+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+s+d);o.connect(g).connect(c.destination);o.start(c.currentTime+s);o.stop(c.currentTime+s+d+.05)}}catch{}}
 const planFired=new Set();
 function planTick(){if(document.hidden)return;const now=new Date();for(const x of planDue(new Date(now.getTime()-90000),new Date(now.getTime()+1000),10)){const tag=x.t.id+':'+x.k+':'+x.when.getTime();if(planFired.has(tag))continue;planFired.add(tag);
-  planBeep(x.t.sound);const box=safeElement('div','pl-alarm');box.append(safeElement('p','pl-alarm-when',planWhenText(x.t,x.k)));if(x.t.notes)box.append(safeElement('p','',x.t.notes.slice(0,300)));
+  planBeep(x.t.sound);
+  // Never replace a sheet the person is using (e.g. an unsaved task): show a toast instead.
+  if(!$('overlay').hidden){toast('⏰ '+x.t.title+' · '+planWhenText(x.t,x.k));break}
+  const box=safeElement('div','pl-alarm');box.append(safeElement('p','pl-alarm-when',planWhenText(x.t,x.k)));if(x.t.notes)box.append(safeElement('p','',x.t.notes.slice(0,300)));
   const ok=safeElement('button','primary-button',pl('plDone'));ok.type='button';ok.onclick=()=>{const y=planGet().tasks.find(z=>z.id===x.t.id);if(y){y.done[x.k]=true;planSave()}closeSheet()};
   const later=safeElement('button','secondary-button',pl('plOk'));later.type='button';later.onclick=()=>closeSheet();box.append(ok,later);openSheet('⏰ '+x.t.title,box);break}}
 

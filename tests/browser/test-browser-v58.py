@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-HTML = Path(os.getenv('APP_HTML', 'app/snapshots/live-v58.html')).read_bytes()
+HTML = Path(os.getenv('APP_HTML', 'app/snapshots/live-v59.html')).read_bytes()
 LK = timezone(timedelta(hours=5, minutes=30))
 REQ = []
 class H(http.server.BaseHTTPRequestHandler):
@@ -91,6 +91,14 @@ with sync_playwright() as p:
     page.evaluate("mlPlanner.tick()"); page.wait_for_timeout(150)
     check('the alarm does not ring twice', page.is_hidden('#overlay'))
 
+    # v59: an alarm never replaces a sheet the person is using (an unsaved task).
+    page.click('#planBlock .pl-add'); page.wait_for_selector('#plTitleIn'); page.fill('#plTitleIn', 'Half-written task')
+    page.evaluate("""(a)=>mlPlanner.add({id:'alarmtest02',title:'Buy dates',date:a[0],when:{type:'time',time:a[1]},remind:true,sound:'none'})""", [datetime.now(LK).strftime('%Y-%m-%d'), datetime.now(LK).strftime('%H:%M')])
+    page.evaluate("mlPlanner.tick()"); page.wait_for_timeout(200)
+    check('an alarm while editing shows a toast and keeps the unsaved task', page.input_value('#plTitleIn') == 'Half-written task' and 'Buy dates' in page.inner_text('#toast'), page.inner_text('#toast'))
+    page.click('#closeSheet'); page.wait_for_timeout(150)
+    page.evaluate("(d)=>{const t=mlPlanner.get().tasks.find(x=>x.id==='alarmtest02');t.done[d]=true}", datetime.now(LK).strftime('%Y-%m-%d'))
+
     # Calendar with Hijri dates and Islamic day marks.
     page.click('#planBlock .pl-act >> text=Calendar'); page.wait_for_selector('.pl-grid .pl-cell')
     cells = page.locator('.pl-grid .pl-cell')
@@ -104,10 +112,10 @@ with sync_playwright() as p:
     # Backup and restore.
     with page.expect_download() as dl: page.click('.pl-cal .pl-act >> text=Back up')
     path = dl.value.path(); data = json.loads(Path(path).read_text())
-    check('backup: a JSON file with the tasks and no attachment data', data['app'] == 'muslim-lanka-planner' and len(data['tasks']) == 5 and all(t['files'] == [] for t in data['tasks']), len(data['tasks']))
+    check('backup: a JSON file with the tasks and no attachment data', data['app'] == 'muslim-lanka-planner' and len(data['tasks']) == 6 and all(t['files'] == [] for t in data['tasks']), len(data['tasks']))
     page.evaluate("localStorage.removeItem('ml.plan.v1');mlPlanner.reload()")
     page.set_input_files('#plRestoreIn', path); page.wait_for_timeout(300)
-    check('restore brings the tasks back', page.evaluate("mlPlanner.get().tasks.length") == 5)
+    check('restore brings the tasks back', page.evaluate("mlPlanner.get().tasks.length") == 6)
     page.click('#closeSheet')
 
     # A shared reminder link opens that day.
