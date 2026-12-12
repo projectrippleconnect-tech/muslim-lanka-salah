@@ -5,6 +5,9 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 ## Unreleased
 
 **v56: boycott check.** Scan a barcode or type a brand in Discover to see, next to its HAC halal status, whether it is on the BDS boycott list: the BDS level in its own words (consumer boycott, grassroots boycott BDS supports, pressure target), why, the source and its date, and the connection (for example Sprite → owned by The Coca-Cola Company, with evidence). It also shows who runs the brand in Sri Lanka, related brands of the same owner (Pepsi → PepsiCo also owns SodaStream), and a note for barcodes starting with 729 (registered in Israel; check the label for where it was made). Not being listed is shown as "not on the lists we track", never "safe". Discover also has the full BDS list, grouped by level.
+- Scan result in the No Thanks style: two tiles side by side, Boycott (always named as BDS's, with its level; grey "Not on BDS lists", never green) and Halal (HAC certified / cancelled / not in list).
+- Sri Lanka first: each brand records whether it is sold in Sri Lanka, used online here, or not sold here. The BDS list opens with brands in Sri Lanka; the rest sit below, closed.
+- Migrations applied to production as 20261212063626_boycott and 20261212063805_boycott_seed.
 
 **v55: Indo-Pak pause marks.** Pause (waqf) signs in the Indo-Pak Quran text showed as stray letters (such as صحي) after some verses. They now show as the proper signs (ۙ ؕ ۚ ۖ ۗ …) on the last word, as in a printed Indo-Pak mushaf.
 

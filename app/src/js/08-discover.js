@@ -68,7 +68,7 @@ function hacSearchBrands(q){const k=hacCanon(q);if(k.length<2||!hac.data)return 
  return hac.data.brands.map(b=>[score(b),b]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||(a[1].status==='delisted')-(b[1].status==='delisted')||a[1].name.localeCompare(b[1].name)).slice(0,30).map(x=>x[1])}
 async function hacSearch(){const q=($('dscInput').value||'').trim();if(!q)return;hacActive('');await hacLoad();if(!hac.data){hacStatus(u('dscUnavailable'));return}
  if(/^\d{8,14}$/.test(q))return hacBarcode(q);
- hac.mode='search';const found=hacSearchBrands(q);await bcLoad().catch(()=>null);if(hac.mode!=='search')return;const bcN=bcSearchNodes(q);hacStatus('');hacResults([...bcN,...(found.length?found.map(hacCard):(bcN.length?[]:[safeElement('p','dsc-empty',u('dscNoMatch'))]))])}
+ hac.mode='search';const found=hacSearchBrands(q);await bcLoad().catch(()=>null);if(hac.mode!=='search')return;const bcN=bcSearchNodes(q,found[0]&&bcMatch(q,'')&&hacCanon(found[0].name)===hacCanon(q)?found[0]:null);hacStatus('');hacResults([...bcN,...(found.length?found.map(hacCard):(bcN.length?[]:[safeElement('p','dsc-empty',u('dscNoMatch'))]))])}
 function hacBarcodeValid(code){if(!/^\d+$/.test(code)||![8,12,13,14].includes(code.length))return false;let sum=0;for(let i=code.length-2,j=0;i>=0;i--,j++)sum+=Number(code[i])*(j%2?1:3);return (10-sum%10)%10===Number(code.at(-1))}
 function hacMatchBrand(text){const k=hacCanon(text);if(k.length<2||!hac.data)return null;const live=hac.data.brands;const exact=live.find(b=>b.key===k);if(exact)return exact;
  return live.filter(b=>b.key.length>=4&&k.includes(b.key)).sort((a,b)=>b.key.length-a.key.length)[0]||null}
@@ -78,11 +78,11 @@ async function hacBarcode(code){hac.mode='barcode';hacActive('dscScan');if(!hacB
  catch{hacStatus(u('dscLookupFailed'));hacResults([]);return}
  if(hac.mode!=='barcode')return;hacStatus('');
  await bcReady;if(hac.mode!=='barcode')return;
- if(!item||typeof item.name!=='string'||!item.name){hacResults([safeElement('p','dsc-empty',u('dscProductUnknown')),...bcScanNodes({code})]);return}
+ if(!item||typeof item.name!=='string'||!item.name){hacResults([...bcScanNodes({code}),safeElement('p','dsc-empty',u('dscProductUnknown'))]);return}
  const brandText=typeof item.brand==='string'?item.brand.split(',')[0].trim().slice(0,100):'';
  const prod=safeElement('div','dsc-product');prod.append(safeElement('small','',u('dscProduct')+' · '+code),safeElement('strong','',item.name.slice(0,160)));if(brandText)prod.append(safeElement('span','',brandText));
  const src=item.external_catalog?.source_url;if(typeof src==='string'&&src.startsWith('https://world.openfoodfacts.org/'))prod.append(hacLink(u('dscProductData'),src));
- const hit=hacMatchBrand(brandText)||hacMatchBrand(item.name);const nodes=[prod,...bcScanNodes({code,brand:brandText,name:item.name})];
+ const hit=hacMatchBrand(brandText)||hacMatchBrand(item.name);const nodes=[prod,...bcScanNodes({code,brand:brandText,name:item.name,hac:hit})];
  if(hit)nodes.push(safeElement('p','dsc-note',u('dscBrandMatch')),hacCard(hit));
  else{nodes.push(safeElement('p','dsc-empty',hacFmt('dscBrandNotListed',{brand:brandText||item.name.slice(0,60)})));const alt=safeElement('button','dsc-linkbtn',u('dscFindAlt'));alt.type='button';alt.onclick=()=>hacAlternatives(null);nodes.push(alt)}
  hacResults(nodes)}

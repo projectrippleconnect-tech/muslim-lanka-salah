@@ -38,7 +38,7 @@ def check(d):
             errs.append("source " + s["key"])
     seen = set()
     for e in d["entities"]:
-        if not KEY.match(e["key"]) or e["kind"] not in KINDS or e["key"] in seen:
+        if not KEY.match(e["key"]) or e["kind"] not in KINDS or e["key"] in seen or e.get("lk") not in (None, "sold", "online", "not_sold"):
             errs.append("entity " + e["key"])
         seen.add(e["key"])
     for l in d["listings"]:
@@ -66,10 +66,10 @@ def sql(d):
     out.append("insert into public.bc_sources(key,name,publisher,url,kind,published_on,checked_on,note) select key,name,publisher,url,kind,published_on,'%s'::date,note from jsonb_to_recordset(%s)"
                " as x(key text,name text,publisher text,url text,kind text,published_on date,note text)"
                " on conflict (key) do update set name=excluded.name,publisher=excluded.publisher,url=excluded.url,kind=excluded.kind,published_on=excluded.published_on,checked_on=excluded.checked_on,note=excluded.note;" % (day, blob(src)))
-    ent = [{"key": e["key"], "name": e["name"], "kind": e["kind"], "aliases": e.get("aliases", [])} for e in d["entities"]]
-    out.append("insert into public.bc_entities(key,name,kind,aliases) select key,name,kind,array(select jsonb_array_elements_text(aliases)) from jsonb_to_recordset(%s)"
-               " as x(key text,name text,kind text,aliases jsonb)"
-               " on conflict (key) do update set name=excluded.name,kind=excluded.kind,aliases=excluded.aliases;" % blob(ent))
+    ent = [{"key": e["key"], "name": e["name"], "kind": e["kind"], "aliases": e.get("aliases", []), "lk": e.get("lk"), "lk_note": e.get("lk_note")} for e in d["entities"]]
+    out.append("insert into public.bc_entities(key,name,kind,aliases,lk,lk_note) select key,name,kind,array(select jsonb_array_elements_text(aliases)),lk,lk_note from jsonb_to_recordset(%s)"
+               " as x(key text,name text,kind text,aliases jsonb,lk text,lk_note text)"
+               " on conflict (key) do update set name=excluded.name,kind=excluded.kind,aliases=excluded.aliases,lk=excluded.lk,lk_note=excluded.lk_note;" % blob(ent))
     lst = [{"entity": l["entity"], "source": l["source"], "level": l["level"], "reason": l["reason"], "quote": l.get("quote")} for l in d["listings"]]
     out.append("insert into public.bc_listings(entity_key,source_key,level,reason,quote,checked_on,status) select entity,source,level,reason,quote,'%s'::date,'published' from jsonb_to_recordset(%s)"
                " as x(entity text,source text,level text,reason text,quote text)"

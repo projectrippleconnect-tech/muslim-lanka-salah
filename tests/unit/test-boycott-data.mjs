@@ -34,7 +34,7 @@ test('local Sri Lankan brands are not caught by a short alias', () => {
 });
 test('the migration is generated from this seed', () => {
   const sql = execFileSync('python3', ['tools/boycott/seed_sql.py'], { encoding: 'utf8' });
-  const mig = fs.readFileSync('supabase/migrations/20261212090100_boycott_seed.sql', 'utf8');
+  const mig = fs.readFileSync('supabase/migrations/20261212063805_boycott_seed.sql', 'utf8');
   assert.equal(mig, sql); assert.ok(true, 'run tools/boycott/seed_sql.py and regenerate the seed part of the migration');
 });
 console.log('boycott data: ' + n + ' tests passed');

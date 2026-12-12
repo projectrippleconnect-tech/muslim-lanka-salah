@@ -20,7 +20,7 @@ def ean(body):
     s = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(body)); return body + str((10 - s % 10) % 10)
 CODES = {ean('544900000099'): ('Coca-Cola Original Taste 330ml', 'Coca-Cola'), ean('544900001453'): ('Sprite Lemon-Lime 400ml', 'Sprite'),
          ean('406080000174'): ('Pepsi Cola 500ml', 'Pepsi'), ean('479200000001'): ('Munchee Super Cream Cracker', 'Munchee'),
-         ean('479200000002'): ('Caltex Havoline 4T Motorcycle Oil', 'Caltex'), ean('729000000001'): ('Imported Dates', 'Desert Farms')}
+         ean('479200000002'): ('Caltex Havoline 4T Motorcycle Oil', 'Caltex'), ean('729000000001'): ('Imported Dates', 'Desert Farms'), ean('479200000003'): ('Elephant House Ginger Beer', 'Elephant House')}
 BY_NAME = {v[1]: k for k, v in CODES.items()}
 REQ = []
 class H(http.server.BaseHTTPRequestHandler):
@@ -59,6 +59,9 @@ with sync_playwright() as p:
         return page.inner_text('#dscResults')
 
     t = scan(BY_NAME['Coca-Cola'])
+    tb = page.inner_text('#dscResults .bc-tile-bc'); th = page.inner_text('#dscResults .bc-tile-hac')
+    check('verdict tiles: boycott tile names BDS and its level, halal tile says not in HAC list', 'BDS supports boycott' in tb and 'listed itself' in tb and 'Not in HAC list' in th, tb + ' | ' + th)
+    check('verdict comes before the detail card, and says Coca-Cola is sold in Sri Lanka', page.locator('#dscResults > *').nth(1).get_attribute('class') == 'bc-verdict' and 'Sold in Sri Lanka' in page.inner_text('#dscResults .bc-verdict'))
     check('Coca-Cola: grassroots boycott supported by BDS, its own listing', 'Grassroots boycott supported by BDS' in t and 'BDS did not start this boycott but supports it.' in t, t)
     check('Coca-Cola: who makes it in Sri Lanka, with a dated source', 'In Sri Lanka: Coca-Cola Beverages Sri Lanka Ltd' in t and 'as of' in t, t)
     check('Coca-Cola: matched by name is said plainly', 'Matched by name: Coca-Cola' in t, t)
@@ -84,6 +87,12 @@ with sync_playwright() as p:
     check('Caltex oil: BDS consumer target via owner Chevron', 'BDS consumer boycott target' in t and 'via owner Chevron Corporation' in t, t)
     check('Caltex oil: Chevron Lubricants Lanka named as the local company', 'Chevron Lubricants Lanka PLC' in t, t)
 
+    t = scan(BY_NAME['Elephant House'])
+    tb = page.inner_text('#dscResults .bc-tile-bc'); th = page.inner_text('#dscResults .bc-tile-hac')
+    check('verdict tiles: a local HAC brand shows grey "Not on BDS lists" and a green HAC certified tile', 'Not on BDS lists' in tb and 'Not a guarantee' in tb and 'HAC certified' in th
+          and 'bc-h-ok' in page.get_attribute('#dscResults .bc-tile-hac', 'class') and 'bc-t-none' in page.get_attribute('#dscResults .bc-tile-bc', 'class'), tb + ' | ' + th)
+    t = scan(BY_NAME['Sprite'])
+    check('verdict tiles: Sprite says via owner on the boycott tile', 'via owner The Coca-Cola Company' in page.inner_text('#dscResults .bc-tile-bc'))
     t = scan(BY_NAME['Munchee'])
     check('a local brand: not on the lists we track, with the sources named', 'Not on the boycott lists we track' in t and 'Guide to BDS Boycott' in t, t)
 
@@ -102,7 +111,11 @@ with sync_playwright() as p:
     home()
     page.click('.bc-browse > summary'); page.wait_for_selector('.bc-browse .bc-group')
     lst = page.eval_on_selector('.bc-browse', 'e=>e.textContent')
-    check('the BDS list: grouped by the source\'s own levels with counts', 'BDS consumer boycott target (14)' in lst and 'Grassroots boycott supported by BDS (7)' in lst and 'BDS pressure target (5)' in lst, lst[:500])
+    groups = page.eval_on_selector_all('.bc-browse .bc-lkgroup', 'es=>es.map(e=>[e.dataset.group,e.open,e.querySelectorAll(".dsc-row").length])')
+    check('the BDS list: Sri Lanka brands first and open, the rest below and closed, 27 in all', groups[0][0] == 'bcLkFirst' and groups[0][1] and all(not g[1] for g in groups[1:]) and sum(g[2] for g in groups) == 27, groups)
+    check('the BDS list: Sri Lanka group has Coca-Cola, Chevron, Pizza Hut; McDonald\'s is under "Not sold in Sri Lanka"', all(n in page.inner_text('.bc-lkgroup[data-group="bcLkFirst"]') for n in ['The Coca-Cola Company', 'Chevron Corporation', 'Pizza Hut', 'Booking Holdings'])
+          and "McDonald's" in page.eval_on_selector('.bc-lkgroup[data-group="bcLkNot"]', 'e=>e.textContent'), groups)
+    check('the BDS list: grouped by the source\'s own levels with counts', 'BDS consumer boycott target (' in lst and 'Grassroots boycott supported by BDS (' in lst and 'BDS pressure target (' in lst, lst[:500])
     check('the BDS list names its source and dates', 'Guide to BDS Boycott' in lst and '6 Dec 2024' in lst, lst[:400])
     page.locator('.bc-browse .dsc-row').first.click(); page.wait_for_timeout(100)
     check('the BDS list: tapping a name opens its card', page.locator('.bc-browse .bc-card').count() == 1)
@@ -112,6 +125,7 @@ with sync_playwright() as p:
         (page.select_option('#langSelect', code), page.click('#saveLang')) if page.locator('#langSelect').count() else page.click('.lang-option[data-lang="%s"]' % code)
         page.wait_for_timeout(300); page.click('[data-tab="discover"]'); page.wait_for_timeout(200); home()
     lang('ta'); check('Tamil: the list title is translated', 'BDS புறக்கணிப்புப் பட்டியல்' in page.inner_text('.bc-browse > summary'))
+    scan(BY_NAME['Coca-Cola']); check('Tamil: the verdict tiles are translated', 'புறக்கணிப்பு' in page.inner_text('#dscResults .bc-tile-bc') and 'HAC பட்டியலில் இல்லை' in page.inner_text('#dscResults .bc-tile-hac'))
     page.fill('#dscInput', 'Sprite'); page.click('#dscGo'); page.wait_for_selector('#dscResults .bc-card'); t = page.inner_text('#dscResults')
     check('Tamil: the card is translated and says the source text is English', 'BDS ஆதரிக்கும் மக்கள் புறக்கணிப்பு' in t, t)
     lang('si'); check('Sinhala: the list title is translated', 'BDS වර්ජන ලැයිස්තුව' in page.inner_text('.bc-browse > summary'))

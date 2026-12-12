@@ -1,4 +1,4 @@
--- Boycott scanner data (v56). Run after 20261212090000_boycott.sql (uses the LIVE test helpers live_ok/live_results).
+-- Boycott scanner data (v56). Run after 20261212063626_boycott.sql (uses the LIVE test helpers live_ok/live_results).
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 

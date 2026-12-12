@@ -19,7 +19,10 @@ create table if not exists public.bc_entities (
   key text primary key check (key ~ '^[a-z0-9][a-z0-9-]{1,79}$'),
   name text not null check (length(name) between 1 and 200),
   kind text not null check (kind in ('company', 'brand', 'product_group')),
-  aliases text[] not null default '{}' check (cardinality(aliases) <= 30)
+  aliases text[] not null default '{}' check (cardinality(aliases) <= 30),
+  -- Sri Lanka presence: sold here, an online service used here, not sold here, or null (not known).
+  lk text check (lk in ('sold', 'online', 'not_sold')),
+  lk_note text check (lk_note is null or length(lk_note) <= 300)
 );
 
 create table if not exists public.bc_listings (
@@ -89,7 +92,7 @@ as $$
     'as_of', (select max(checked_on) from public.bc_listings where status = 'published'),
     'sources', coalesce((select jsonb_agg(jsonb_build_object('key', s.key, 'name', s.name, 'publisher', s.publisher, 'url', s.url, 'kind', s.kind,
         'published_on', s.published_on, 'checked_on', s.checked_on, 'note', s.note) order by s.key) from public.bc_sources s), '[]'::jsonb),
-    'entities', coalesce((select jsonb_agg(jsonb_build_object('key', e.key, 'name', e.name, 'kind', e.kind, 'aliases', to_jsonb(e.aliases)) order by e.key)
+    'entities', coalesce((select jsonb_agg(jsonb_build_object('key', e.key, 'name', e.name, 'kind', e.kind, 'aliases', to_jsonb(e.aliases), 'lk', e.lk, 'lk_note', e.lk_note) order by e.key)
         from public.bc_entities e), '[]'::jsonb),
     'listings', coalesce((select jsonb_agg(jsonb_build_object('entity', l.entity_key, 'source', l.source_key, 'level', l.level, 'reason', l.reason,
         'quote', l.quote, 'checked_on', l.checked_on, 'changed_at', l.updated_at) order by l.entity_key, l.level)

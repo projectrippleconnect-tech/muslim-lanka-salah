@@ -96,8 +96,8 @@ ptotal=$(echo "$push" | grep -c '|' || true); pfails=$(echo "$push" | grep -c '|
 echo "PUSH TOTAL $((ptotal-pfails))/$ptotal"
 [ "$ptotal" -ge 34 ] && [ "$pfails" -eq 0 ]
 # v56: boycott scanner data (sources, listings, ownership chains, Sri Lanka operators)
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212090000_boycott.sql 2>/dev/null
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212090100_boycott_seed.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063626_boycott.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212063805_boycott_seed.sql 2>/dev/null
 bc=$(psql -d ml_test -At -F'|' -f supabase/tests/boycott.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$bc"
 btotal=$(echo "$bc" | grep -c '|' || true); bfails=$(echo "$bc" | grep -c '|FAIL$' || true)
