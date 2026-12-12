@@ -31,3 +31,4 @@ de371053fb5de1c9b8adada0b0a17b78  migrations/20261211093350_live_pages.sql
 f61218d0c3cfe750312ec05fb7d6cad9  migrations/20261211114523_live_all_automatic.sql
 7878f6f924f6e1eb34269df4f648d16c  migrations/20261211124335_live_more.sql
 45c12e95269a8d834a15c656066da32a  migrations/20261211141903_live_feed_polish.sql
+e1852b3951e1f633e843cda545ab1b9b  migrations/20261211234333_push.sql

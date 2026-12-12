@@ -236,11 +236,68 @@ async function quranApi(u){const lang=Object.hasOwn(QURAN_TR,u.searchParams.get(
   const out=new Array(refs.length);let next=0;await Promise.all(Array.from({length:Math.min(4,refs.length)},async()=>{while(next<refs.length){const i=next++;out[i]=await one(refs[i])}}));
   return {...meta,ayahs:out}}
  return null}
+// v53: Web Push (RFC 8030, 8291 aes128gcm, 8292 VAPID) with WebCrypto only. The VAPID key pair lives in the database
+// (private.push_keys, server only): made here the first time it is needed. If the database cannot be reached, push is reported
+// as off and nothing is sent. Messages go only to the browsers' own push services.
+const PUSH_HOSTS=/^https:\/\/(fcm\.googleapis\.com|[a-z0-9-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com)\/[!-~]+$/;
+const te=s=>new TextEncoder().encode(s);
+const b64e=b=>{let s="";for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const b64d=s=>{s=String(s).replace(/=+$/,"").replace(/-/g,"+").replace(/_/g,"/");s+="===".slice((s.length+3)%4);const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const bcat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+async function hmac(key,data){const k=await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]);return new Uint8Array(await crypto.subtle.sign("HMAC",k,data))}
+let vapid=null,vapidLoading=null;
+// {key (CryptoKey for signing), pub (base64url raw public key)} or null when push cannot work right now.
+async function vapidSigner(){if(vapid)return vapid;if(vapidLoading)return vapidLoading;
+ vapidLoading=(async()=>{try{let k=await serviceRpc("push_keys",{});
+  if(!k){const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);const j=await crypto.subtle.exportKey("jwk",pair.privateKey);
+   const pub=b64e(new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)));k=await serviceRpc("push_keys",{p_public:pub,p_d:j.d})}
+  if(!k||!/^[A-Za-z0-9_-]{87}$/.test(k.public)||!/^[A-Za-z0-9_-]{43}$/.test(k.d))return null;const raw=b64d(k.public);
+  const key=await crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",d:k.d,x:b64e(raw.slice(1,33)),y:b64e(raw.slice(33,65)),ext:true},{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+  vapid={key,pub:k.public};return vapid}catch{return null}finally{vapidLoading=null}})();return vapidLoading}
+async function vapidHeader(endpoint){const v=await vapidSigner();if(!v)throw Error("push off");const enc=o=>b64e(te(JSON.stringify(o)));
+ const unsigned=enc({typ:"JWT",alg:"ES256"})+"."+enc({aud:new URL(endpoint).origin,exp:Math.floor(Date.now()/1000)+43200,sub:"https://muslim-lanka-live.vercel.app"});
+ const sig=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},v.key,te(unsigned)));return "vapid t="+unsigned+"."+b64e(sig)+", k="+v.pub}
+async function pushEncrypt(payload,p256dh,auth){const ua=b64d(p256dh),secret=b64d(auth);if(ua.length!==65||secret.length!==16)throw Error("push keys");
+ const as=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);const asPub=new Uint8Array(await crypto.subtle.exportKey("raw",as.publicKey));
+ const uaKey=await crypto.subtle.importKey("raw",ua,{name:"ECDH",namedCurve:"P-256"},false,[]);const shared=new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH",public:uaKey},as.privateKey,256));
+ const ikm=await hmac(await hmac(secret,shared),bcat(te("WebPush: info\0"),ua,asPub,new Uint8Array([1])));
+ const salt=crypto.getRandomValues(new Uint8Array(16)),prk=await hmac(salt,ikm);
+ const cek=(await hmac(prk,bcat(te("Content-Encoding: aes128gcm\0"),new Uint8Array([1])))).slice(0,16),nonce=(await hmac(prk,bcat(te("Content-Encoding: nonce\0"),new Uint8Array([1])))).slice(0,12);
+ const k=await crypto.subtle.importKey("raw",cek,"AES-GCM",false,["encrypt"]);const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce},k,bcat(payload,new Uint8Array([2]))));
+ const head=new Uint8Array(86);head.set(salt,0);new DataView(head.buffer).setUint32(16,4096);head[20]=65;head.set(asPub,21);return bcat(head,ct)}
+async function pushSend(sub,msg,opts={}){if(!PUSH_HOSTS.test(sub.endpoint))return 400;
+ try{const body=await pushEncrypt(te(JSON.stringify(msg)),sub.p256dh,sub.auth);
+  const r=await fetch(sub.endpoint,{method:"POST",headers:{ttl:String(opts.ttl||3600),"content-encoding":"aes128gcm","content-type":"application/octet-stream",urgency:opts.urgency||"normal",authorization:await vapidHeader(sub.endpoint)},body,signal:AbortSignal.timeout(10000)});
+  await r.body?.cancel?.();return r.status}catch{return 0}}
+const PUSH_TEST={en:["Muslim Lanka","Notifications are on. Prayer reminders will arrive even when the app is closed."],ta:["முஸ்லிம் லங்கா","அறிவிப்புகள் இயக்கத்தில் உள்ளன. செயலி மூடியிருந்தாலும் தொழுகை நினைவூட்டல்கள் வரும்."],si:["මුස්ලිම් ලංකා","දැනුම්දීම් සක්‍රියයි. යෙදුම වසා ඇති විටත් සලාත් සිහිකැඳවීම් ලැබෙනු ඇත."]};
+const pushTestAt=new Map();let pushSendAt=0;
+async function pushApi(req){let b;try{const t=await req.text();if(t.length>65536)return send({error:"Too large"},413);b=JSON.parse(t)}catch{return send({error:"Bad JSON"},400)}
+ if(!b||typeof b!=="object")return send({error:"Bad request"},400);
+ const sub=b.subscription||{},endpoint=String(sub.endpoint||""),p256dh=String(sub.keys?.p256dh||""),auth=String(sub.keys?.auth||"");
+ if(!PUSH_HOSTS.test(endpoint)||endpoint.length>1000)return send({error:"This browser's push service is not supported"},400);
+ if(b.action==="unsubscribe"){try{await serviceRpc("push_unsubscribe",{p_endpoint:endpoint,p_auth:auth});return send({ok:true})}catch{return send({error:"Unavailable"},503)}}
+ if(b.action!=="subscribe")return send({error:"Unknown action"},400);
+ if(!await vapidSigner())return send({error:"Push is off"},503);
+ const lang=["en","ta","si"].includes(b.lang)?b.lang:"en";
+ let r;try{r=await serviceRpc("push_subscribe",{p:{endpoint,p256dh,auth,lang,districts:Array.isArray(b.districts)?b.districts.slice(0,25):[],topics:Array.isArray(b.topics)?b.topics.slice(0,20):[],live:b.live===true,schedule:Array.isArray(b.schedule)?b.schedule.slice(0,150):[]}})}
+ catch{return send({error:"Could not save"},400)}
+ let test=null;if(b.test===true){const last=pushTestAt.get(endpoint)||0;if(Date.now()-last>30000){pushTestAt.set(endpoint,Date.now());if(pushTestAt.size>5000)pushTestAt.clear();
+  const [title,body]=PUSH_TEST[lang];test=await pushSend({endpoint,p256dh,auth},{title,body,url:"/",tag:"ml-test",lang},{ttl:120,urgency:"high"})}else test="wait"}
+ return send({ok:true,queued:r?.queued??0,test})}
+// Sends what is due. Called every minute by the database scheduler; safe to call more often (each item goes out once).
+async function pushDeliver(){if(Date.now()-pushSendAt<20000)return {skipped:true};pushSendAt=Date.now();if(!await vapidSigner())return {off:true};
+ const items=await serviceRpc("push_claim",{p_limit:300})||[];let sent=0,gone=0,failed=0;let i=0;
+ const ttl=x=>x.kind==="prayer"||x.kind==="ramadan"?900:x.kind==="deadline"?43200:x.urgent?3600:86400;
+ await Promise.all(Array.from({length:Math.min(8,items.length)},async()=>{while(i<items.length){const x=items[i++];
+  const st=await pushSend(x,{title:x.title,body:x.body,url:x.url,tag:x.tag,lang:x.lang},{ttl:ttl(x),urgency:x.kind==="prayer"||x.kind==="ramadan"||x.urgent?"high":"normal"});
+  if(st>=200&&st<300)sent++;else if(st===404||st===410)gone++;else failed++;
+  try{await serviceRpc("push_result",{p_id:x.id,p_status:st})}catch{}}}));
+ return {claimed:items.length,sent,gone,failed}}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(u.searchParams.get("api")==="quran"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only"},405);
@@ -252,7 +309,7 @@ Deno.serve(async req=>{
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only map directory"},405);
   return new Response(req.method==="HEAD"?null:JSON.stringify(MOSQUE_SNAPSHOT_DATA),{headers:{...payloadHeaders,"cache-control":"public,max-age=3600,stale-while-revalidate=86400"}});
  }
- if(u.searchParams.get("asset")==="sw"){return new Response(req.method==="HEAD"?null:"// Cache only the public Salah landing page, not personal data, staff or live APIs.\nconst CACHE='muslim-lanka-salah-public-v5';\nconst PAGE='/';\nasync function isSalah(response){\n if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))return false;\n const html=await response.clone().text();\n return html.includes('id=\"stickyBar\"')&&html.includes('id=\"stickyPrayer\"')&&html.includes('id=\"todayTab\"')&&html.includes('id=\"mosqueSearchInput\"')&&html.includes('const RAMADAN_REFERENCE=')&&html.includes('function fixFromEvent(');\n}\nasync function cacheSalah(response){\n if(!await isSalah(response))return false;\n const cache=await caches.open(CACHE);await cache.put(PAGE,response.clone());return true;\n}\nself.addEventListener('install',event=>{\n event.waitUntil((async()=>{\n  const response=await fetch(PAGE,{cache:'reload',credentials:'omit',signal:AbortSignal.timeout(8000)});\n  if(!await cacheSalah(response))throw Error('Public Salah page unavailable; update not installed');\n  await self.skipWaiting();\n })());\n});\nself.addEventListener('activate',event=>{\n event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('muslim-lanka-salah-public-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})());\n});\n// The new page keeps downloading after the old copy is shown (slow connections), so the next open is up to date.\nself.addEventListener('fetch',event=>{\n const req=event.request,url=new URL(req.url);\n if(req.method!=='GET'||req.mode!=='navigate'||url.origin!==self.location.origin||url.pathname!=='/'||url.search)return;\n const network=(async()=>{const r=await fetch(req,{cache:'no-cache'});return {r,ok:await cacheSalah(r)}})();\n event.waitUntil(network.catch(()=>null));\n event.respondWith((async()=>{\n  const cache=await caches.open(CACHE),hit=await cache.match(PAGE),cached=hit&&await isSalah(hit)?hit:null;\n  const wait=cached?new Promise(res=>setTimeout(()=>res(null),10000)):new Promise(()=>{});\n  const got=await Promise.race([network.catch(()=>null),wait]);\n  if(got&&(got.ok||(got.r.status>=400&&got.r.status<500)))return got.r;\n  if(cached)return cached;\n  if(got)return got.r;\n  return new Response('Muslim Lanka is offline. Reconnect and open Salah once to download the prayer page.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}});\n })());\n});\n", {headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-cache","service-worker-allowed":"/","x-content-type-options":"nosniff"}}); }
+ if(u.searchParams.get("asset")==="sw"){return new Response(req.method==="HEAD"?null:"// Cache only the public Salah landing page, not personal data, staff or live APIs.\nconst CACHE='muslim-lanka-salah-public-v5';\nconst PAGE='/';\nasync function isSalah(response){\n if(!response.ok||!(response.headers.get('content-type')||'').includes('text/html'))return false;\n const html=await response.clone().text();\n return html.includes('id=\"stickyBar\"')&&html.includes('id=\"stickyPrayer\"')&&html.includes('id=\"todayTab\"')&&html.includes('id=\"mosqueSearchInput\"')&&html.includes('const RAMADAN_REFERENCE=')&&html.includes('function fixFromEvent(');\n}\nasync function cacheSalah(response){\n if(!await isSalah(response))return false;\n const cache=await caches.open(CACHE);await cache.put(PAGE,response.clone());return true;\n}\nself.addEventListener('install',event=>{\n event.waitUntil((async()=>{\n  const response=await fetch(PAGE,{cache:'reload',credentials:'omit',signal:AbortSignal.timeout(8000)});\n  if(!await cacheSalah(response))throw Error('Public Salah page unavailable; update not installed');\n  await self.skipWaiting();\n })());\n});\nself.addEventListener('activate',event=>{\n event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('muslim-lanka-salah-public-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})());\n});\n// The new page keeps downloading after the old copy is shown (slow connections), so the next open is up to date.\nself.addEventListener('fetch',event=>{\n const req=event.request,url=new URL(req.url);\n if(req.method!=='GET'||req.mode!=='navigate'||url.origin!==self.location.origin||url.pathname!=='/'||url.search)return;\n const network=(async()=>{const r=await fetch(req,{cache:'no-cache'});return {r,ok:await cacheSalah(r)}})();\n event.waitUntil(network.catch(()=>null));\n event.respondWith((async()=>{\n  const cache=await caches.open(CACHE),hit=await cache.match(PAGE),cached=hit&&await isSalah(hit)?hit:null;\n  const wait=cached?new Promise(res=>setTimeout(()=>res(null),10000)):new Promise(()=>{});\n  const got=await Promise.race([network.catch(()=>null),wait]);\n  if(got&&(got.ok||(got.r.status>=400&&got.r.status<500)))return got.r;\n  if(cached)return cached;\n  if(got)return got.r;\n  return new Response('Muslim Lanka is offline. Reconnect and open Salah once to download the prayer page.',{status:503,headers:{'content-type':'text/plain; charset=utf-8'}});\n })());\n});\n// v53 Web Push: show what the app's server sent; a tap opens or focuses the app at the link (only paths inside this app).\nself.addEventListener('push',event=>{let d={};try{d=event.data?event.data.json():{}}catch{}\n const url=typeof d.url==='string'&&/^\\/(?!\\/)[!-~]{0,199}$/.test(d.url)?d.url:'/';\n event.waitUntil(self.registration.showNotification(String(d.title||'Muslim Lanka').slice(0,80),{body:String(d.body||'').slice(0,240),tag:typeof d.tag==='string'?d.tag.slice(0,64):undefined,icon:'/?asset=icon',badge:'/?asset=icon',lang:['en','ta','si'].includes(d.lang)?d.lang:undefined,data:{url}}));\n});\nself.addEventListener('notificationclick',event=>{event.notification.close();const url=new URL(event.notification.data&&event.notification.data.url||'/',self.location.origin).href;\n event.waitUntil((async()=>{const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});\n  for(const c of list){if(new URL(c.url).origin===self.location.origin&&'focus'in c){try{if('navigate'in c)await c.navigate(url)}catch{}return c.focus()}}\n  return self.clients.openWindow(url)})());\n});\n", {headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-cache","service-worker-allowed":"/","x-content-type-options":"nosniff"}}); }
  if(u.searchParams.get("asset")==="manifest"){
   const manifest={id:"/",name:"Muslim Lanka",short_name:"Muslim Lanka",description:"Sri Lanka prayer times, halal product and restaurant discovery, and source-linked community references",lang:"en",start_url:"/",scope:"/",display:"standalone",background_color:"#f6f7f4",theme_color:"#145a4c",icons:[{src:"/?asset=icon",sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]};
   return new Response(JSON.stringify(manifest),{headers:{"content-type":"application/manifest+json; charset=utf-8","cache-control":"public,max-age=86400","x-content-type-options":"nosniff"}});
@@ -307,6 +364,12 @@ Deno.serve(async req=>{
   else{try{d=await liveFeed();}catch{d=liveMemo?.d||null;}if(!d)return send({format:1,items:[],available:false},503);}
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{status:code,headers:{...payloadHeaders,"cache-control":"public,max-age=60,s-maxage=60,stale-while-revalidate=300"}});
  }
+ if(u.searchParams.get("api")==="push"){
+  if(req.method==="GET"||req.method==="HEAD"){const v=await vapidSigner();return send({enabled:Boolean(v),key:v?v.pub:null})}
+  if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
+  return await pushApi(req);
+ }
+ if(u.searchParams.get("api")==="push-send"){try{return send(await pushDeliver())}catch{return send({error:"Unavailable"},503)}}
  if(u.searchParams.get("api")==="live-report"){
   if(req.method!=="POST")return send({error:"POST only"},405);
   if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
