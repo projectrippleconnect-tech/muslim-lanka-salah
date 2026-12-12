@@ -5,7 +5,7 @@ import http.server, threading, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-HTML = Path(os.getenv('APP_HTML', 'app/snapshots/live-v56.html')).read_bytes()
+HTML = Path(os.getenv('APP_HTML', 'app/snapshots/live-v57.html')).read_bytes()
 SEED = json.loads(Path('data/boycott/seed.json').read_text())
 DAY = SEED['checked_on']
 BC = {'format': 1, 'as_of': DAY,

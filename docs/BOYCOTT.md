@@ -23,3 +23,13 @@ The Discover tab shows a boycott card for a scanned barcode or a typed brand, ne
 4. Apply the migration with the owner's approval. The app reads it through `?api=boycott` (cached 15 minutes).
 
 To take a listing down, set its `status` to `withdrawn`; it leaves the public snapshot at once.
+
+## Reports, alternatives and link checks (v57)
+
+- **Reports** go to `public.bc_reports` (private). Staff read open ones with
+  `select * from public.bc_reports where not handled order by created_at desc;` and mark them `handled = true`.
+  A report never changes a listing by itself: check the named source, then edit `data/boycott/seed.json` and regenerate.
+- **Alternatives** point to HAC's own categories (`BC_ALT` in `app/src/js/15-boycott.js`). They are not a claim about the brand.
+- **Link checks** run monthly (`cron.job` name `bc-linkcheck`). Broken links:
+  `select * from public.bc_link_checks where not ok;`
+- **Status-change notices** are kept on the device only (`localStorage ml.bc.seen.v1`). Nothing about what a person checked is sent anywhere.

@@ -313,7 +313,7 @@
       "aliases": [
         "Aquafina"
       ],
-      "lk": null
+      "lk": "sold"
     },
     {
       "key": "lays",
@@ -504,7 +504,7 @@
         "Kentucky Fried Chicken"
       ],
       "lk": "sold",
-      "lk_note": "KFC restaurants operate across Sri Lanka."
+      "lk_note": "KFC restaurants across Sri Lanka are run by Cargills."
     },
     {
       "key": "taco-bell",
@@ -1248,6 +1248,22 @@
       "evidence_url": "https://www.adaderana.lk/news/102942/mcdonalds-formally-ends-franchise-operations-in-sri-lanka",
       "evidence_name": "Ada Derana",
       "as_of": "2024-10-26"
+    },
+    {
+      "entity": "kfc",
+      "operator": "Cargills (Ceylon) PLC",
+      "detail": "Exclusive KFC franchisee in Sri Lanka (also runs TGI Fridays). KFC itself is not on the BDS lists; its owner Yum! Brands also owns Pizza Hut, which is.",
+      "evidence_url": "https://www.cargillsceylon.com/?p=1821",
+      "evidence_name": "Cargills Ceylon",
+      "as_of": "2026-12-12"
+    },
+    {
+      "entity": "pepsi",
+      "operator": "Varun Beverages Lanka (Pvt) Ltd",
+      "detail": "Exclusive bottler for Pepsi in Sri Lanka, a subsidiary of Varun Beverages (India). Bottles PepsiCo drinks including Pepsi, 7UP, Mirinda, Mountain Dew and Aquafina.",
+      "evidence_url": "https://www.dailymirror.lk/print/business-news/Varun-Beverages-Lanka-continues-to-advance-commitment-to-key-ESG-initiatives/273-307952",
+      "evidence_name": "Daily Mirror",
+      "as_of": "2025-05-03"
     }
   ]
 }

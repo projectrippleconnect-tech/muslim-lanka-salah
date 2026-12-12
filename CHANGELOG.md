@@ -2,6 +2,14 @@
 
 All user-visible changes are listed here, newest first. Add to **Unreleased** in every PR that users will notice.
 
+## v57 — Boycott check, phases 2 and 3 (2026-12-12)
+- Local alternatives: a brand on the BDS lists gets a "Local HAC-certified alternatives" button that opens HAC's own matching categories (soft drinks, snacks, restaurants…).
+- Report a missing brand or a mistake, from every boycott card. Reports are private (hashed device id, 5 a day per device), and a person checks the sources before anything changes.
+- Sri Lankan operators added with sources: KFC by Cargills (Ceylon) PLC; Pepsi, 7UP, Mirinda, Mountain Dew and Aquafina bottled by Varun Beverages Lanka.
+- Status-change notice: the device remembers the brands it checked and says so on the Discover page when a source changes one.
+- Monthly check of every source and evidence link (pg_cron, 1st of the month); results kept privately for staff in bc_link_checks.
+- Migrations applied: 20261212071233_boycott_reports_linkcheck, 20261212071416_boycott_seed_2. Rollback: release/index-v56.ts.
+
 ## Unreleased
 
 **v56: boycott check.** Scan a barcode or type a brand in Discover to see, next to its HAC halal status, whether it is on the BDS boycott list: the BDS level in its own words (consumer boycott, grassroots boycott BDS supports, pressure target), why, the source and its date, and the connection (for example Sprite → owned by The Coca-Cola Company, with evidence). It also shows who runs the brand in Sri Lanka, related brands of the same owner (Pepsi → PepsiCo also owns SodaStream), and a note for barcodes starting with 729 (registered in Israel; check the label for where it was made). Not being listed is shown as "not on the lists we track", never "safe". Discover also has the full BDS list, grouped by level.

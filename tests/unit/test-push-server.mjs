@@ -101,7 +101,7 @@ await test('database unreachable: push is off, nothing is subscribed or sent', a
   dbUp = true; assert.ok(await S.vapidSigner(), 'recovers once the database is back');
 });
 await test('routes: push and push-send accept POST; worker v23 is what the server serves', async () => {
-  assert.match(src, /\["lookup","nearby","facility-suggest","live-report","push","push-send"\]/);
+  assert.match(src, /\["lookup","nearby","facility-suggest","live-report","push","push-send","bc-report","bc-linkcheck"\]/);
   const a = 'if(u.searchParams.get("asset")==="sw"){return new Response(req.method==="HEAD"?null:'; const i = src.indexOf(a) + a.length, j = src.indexOf(', {headers:{"content-type":"application/javascript', i);
   assert.equal(JSON.parse(src.slice(i, j)), fs.readFileSync('app/service-worker/prayer-sw-v23.js', 'utf8'));
 });
