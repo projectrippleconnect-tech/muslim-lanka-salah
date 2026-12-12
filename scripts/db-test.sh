@@ -114,3 +114,10 @@ echo "$bc"
 btotal=$(echo "$bc" | grep -c '|' || true); bfails=$(echo "$bc" | grep -c '|FAIL$' || true)
 echo "BOYCOTT TOTAL $((btotal-bfails))/$btotal"
 [ "$btotal" -ge 26 ] && [ "$bfails" -eq 0 ]
+# v60: masjids added by the community, checked by the owner
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212190000_masjid_additions.sql
+ma=$(psql -d ml_test -At -F'|' -f supabase/tests/masjid_additions.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$ma"
+matotal=$(echo "$ma" | grep -c '|' || true); mafails=$(echo "$ma" | grep -c '|FAIL$' || true)
+echo "MASJID ADDITIONS TOTAL $((matotal-mafails))/$matotal"
+[ "$matotal" -ge 27 ] && [ "$mafails" -eq 0 ]

@@ -29,25 +29,29 @@ function renderNearby(){
  const list=$('mosqueResults');if(!list)return;
  initMosques();
  const status=$('mosqueStatus'),p=usablePosition(),words=mosqueWords[state.lang]||mosqueWords.en,data=live.mosques,search=$('mosqueSearchInput'),refresh=$('mosqueRefresh');
- const q=mosqueQuery(search?.value),items=mosqueMatches(data.items,p,q),valid=p&&p.lat>=5.7&&p.lat<=10.1&&p.lon>=79.5&&p.lon<=82.2;
+ const q=mosqueQuery(search?.value),items=mosqueMatches(allMosques(),p,q),valid=p&&p.lat>=5.7&&p.lat<=10.1&&p.lon>=79.5&&p.lon<=82.2;
  if(search){search.placeholder=u('mosqueSearch');search.setAttribute('aria-label',u('mosqueSearch'))}
  const rad=$('mosqueRadius'),r=mosqueRadius();if(rad){rad.hidden=!valid||!!q;mosqueSlider(rad,r)}
  const total=live.mosqueTotal||items.length;
  status.textContent=q?(items.length?'':u('mosqueNoMatch')):valid?(items.length?(total>items.length?mFmt(u('mosqueShowing'),items.length,r,total):mFmt(u('mosqueFound'),items.length,r)):mFmt(u('mosqueNoneR'),0,r)):u('mosqueNoLoc');status.hidden=!status.textContent;
- const source=$('mosqueSourceNote');if(source)source.textContent=words.source;const cred=$('mosqueCredit');if(cred)cred.textContent='© OpenStreetMap contributors · ODbL · '+u('mosqueNotOfficial');
- const key=JSON.stringify(items.map(m=>[m.osm_id,m.osm_type,m.name,m.lat,m.lon,m.d===null?null:m.d.toFixed(1)]))+state.lang+mlRemote.maps.enabled+mlRemote.photos.enabled+(mosqueMapState?.open?1:0)+'f'+facState.ver+'t'+total+'r'+r;if(list.dataset.key===key)return;
+ const source=$('mosqueSourceNote');if(source)source.textContent=sw('sources');const cred=$('mosqueCredit');if(cred)cred.textContent='© OpenStreetMap contributors · ODbL · © Overture Maps Foundation · '+u('mosqueNotOfficial');
+ const key=JSON.stringify(items.map(m=>[mosqueKey(m),m.name,m.lat,m.lon,m.d===null?null:m.d.toFixed(1)]))+state.lang+mlRemote.maps.enabled+mlRemote.photos.enabled+(mosqueMapState?.open?1:0)+'f'+facState.ver+'t'+total+'r'+r;if(list.dataset.key===key)return;
  list.dataset.key=key;list.replaceChildren();renderMosqueMap(valid&&!q&&live.mosqueAll?live.mosqueAll:items,valid?p:null,valid&&!q?r:null);
  for(const m of items){
   const row=safeElement('div','mosque-row'),body=safeElement('div','mosque-name'),name=m.unnamed?words.named:m.name;
   body.append(safeElement('strong','',name));
   if(m.d!==null)body.append(safeElement('small','',m.d.toFixed(1)+' '+u('mosqueDistance')));
-  const link=safeElement('a','mosque-attribution','OSM ↗');link.href='https://www.openstreetmap.org/'+m.osm_type+'/'+m.osm_id;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',name+' · OpenStreetMap');body.append(facRow(m,name),link);
+  // v60: facility suggestions and photos are keyed to OSM objects, so other sources show their source label only.
+  const tag=mosqueSourceTag(m);if(m.src)body.append(tag);else{tag.setAttribute('aria-label',name+' · OpenStreetMap');body.append(facRow(m,name),tag)}
+  row.dataset.src=m.src||'osm';
   row.append(mosqueThumb(m),body,safeMapLink(name,m.lat,m.lon,m.d));list.append(row);
  }
  // More within the distance than listed: show the next 25.
  if(!q&&valid&&total>items.length){const more=safeElement('button','secondary-button mosque-more',mFmt(u('mosqueMore'),Math.min(25,total-items.length),r));more.type='button';
   more.onclick=()=>{live.mosqueShow=(live.mosqueShow||25)+25;renderNearby()};list.append(more)}
+ // v60: someone at an unlisted masjid can add it; Muslim Lanka checks it before it appears.
+ if(!q){const add=safeElement('button','secondary-button mosque-add-button',sw('add'));add.type='button';add.id='masjidAddOpen';add.onclick=masjidAddSheet;list.append(add)}
 }
-function openNearby(){selectTab('nearby');if(!live.pause&&live.geo!=='denied')startGps();loadMosques();loadFacilities();renderNearby()}
+function openNearby(){selectTab('nearby');if(!live.pause&&live.geo!=='denied')startGps();loadMosques();loadFacilities();loadCommunityMosques();renderNearby()}
 function initLive(){$('mosqueSearchInput').addEventListener('input',renderNearby);initMosqueMap();for(const el of document.querySelectorAll('[data-live-dial]'))el.innerHTML=compassSVG();$('stickyCompass').onclick=startQiblaNew;$('stickyPrayerButton').onclick=()=>{selectTab('today');$('todayTab').scrollTop=0};$('heroQibla').onclick=startQiblaNew;$('gpsState').onclick=locationSheet;$('locationButton').onclick=locationSheet;$('mosqueLink').onclick=()=>{if(!live.pos)startGps(true);loadMosques();renderNearby();$('mosqueResults').scrollIntoView({block:'nearest'})};$('mosqueMaps').onclick=()=>mapsSearch(live.pos?'mosque near '+live.pos.lat.toFixed(3)+','+live.pos.lon.toFixed(3):'mosque near me Sri Lanka');$('nearbyGps').onclick=()=>{startGps(true);loadMosques()};document.querySelectorAll('.nav-button[data-tab="nearby"]').forEach(b=>b.onclick=openNearby);$('locationStop').onclick=()=>{if(!live.pause)stopGps(true);else startGps(true);$('locationStop').textContent=u(live.pause?'resumeLocation':'stopLocation')};document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGps();live.pos=null;live.aligned=false;detachOrientation()}else{if(!live.pause&&live.geo!=='denied')startGps();startSensor();updateCompass()}});window.addEventListener('pagehide',()=>{stopGps();live.pos=null;live.aligned=false;detachOrientation()});window.addEventListener('pageshow',()=>{if(!document.hidden){if(!live.pause&&live.geo!=='denied')startGps();startSensor()}});setInterval(()=>{if(!document.hidden){expireLocation();updateCompass()}},1000);startSensor();if(!live.pause)startGps();updateCompass();}
 

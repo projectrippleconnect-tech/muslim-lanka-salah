@@ -6,7 +6,7 @@ Sources (edit these):
   app/src/styles.css         the stylesheet
   app/src/js/*.js            the app script, in the order listed in app/src/build.json ("js")
   server/index.template.ts   the Edge Function, with @@SALAH_HTML@@ (the page) and @@MOSQUE_SNAPSHOT@@
-  data/acju/*.json, data/mosques/mosque-snapshot-v20.json   bundled data, put in at the @@...@@ markers
+  data/acju/*.json, data/mosques/mosque-snapshot-v20.json, data/mosques/overture-mosques.json   bundled data, put in at the @@...@@ markers
 
 Outputs (never edit by hand):
   release/index.ts                     the Edge Function that is deployed
@@ -41,6 +41,13 @@ def acju_packed():
     return out
 
 
+def overture_packed():
+    """v60: extra mosques from Overture Places as [id, name, lat, lon, confidence] rows (see pipelines/mosques)."""
+    d = json.loads((ROOT / 'data/mosques/overture-mosques.json').read_text())
+    return {'as_of': d['as_of'], 'release': d['release'], 'license': d['license'],
+            'items': [[m['id'], m['name'], m['lat'], m['lon'], m.get('conf')] for m in d['items']]}
+
+
 def fill(text, values, where):
     for key, val in values.items():
         marker = '@@%s@@' % key
@@ -58,7 +65,8 @@ def build():
     snapshot = j(json.loads((ROOT / 'data/mosques/mosque-snapshot-v20.json').read_text()))
     data = {'ACJU_PACKED': j(acju_packed()),
             'ACJU_RAMADAN': j(json.loads((ROOT / 'data/acju/acju-v20-ramadan.json').read_text())),
-            'MOSQUE_SNAPSHOT': snapshot}
+            'MOSQUE_SNAPSHOT': snapshot,
+            'OVERTURE_MOSQUES': j(overture_packed())}
     script = ''.join((SRC / 'js' / name).read_text() for name in cfg['js'])
     if not script.endswith('\n'):
         sys.exit('app/src/js: the last file must end with a newline')

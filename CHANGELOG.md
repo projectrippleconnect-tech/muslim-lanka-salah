@@ -27,6 +27,12 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 
 ## Unreleased
 
+**v60: more mosques in Nearby.** Not yet deployed.
+- Nearby now adds 173 mosques that OpenStreetMap lacks (535 → 708 countrywide) from Overture Maps Places, an open data set built from public place listings. They are labelled "From public place listings · position may be approximate". They are added by `.github/workflows/mosques-overture.yml`, which runs on GitHub because the build sandbox cannot reach Overture.
+- "+ Add a missing masjid" at the end of the list. Someone standing at an unlisted masjid types its name, and the phone's position (it must be within 50 m) is sent as the masjid's location. It appears for everyone only after the owner approves it in the staff portal's new "New masjids" tab, labelled "✓ Added at the masjid, checked by Muslim Lanka". The sheet warns when a listed masjid is already within 80 m. Limits are 5 a day per phone and 300 a day in all.
+- Needs migration `20261212190000_masjid_additions` (not applied yet). Until it is applied, the list works as before and sending says "Could not send right now".
+- Rollback: `release/index-v59.ts`.
+
 **v56: boycott check.** Scan a barcode or type a brand in Discover to see, next to its HAC halal status, whether it is on the BDS boycott list: the BDS level in its own words (consumer boycott, grassroots boycott BDS supports, pressure target), why, the source and its date, and the connection (for example Sprite → owned by The Coca-Cola Company, with evidence). It also shows who runs the brand in Sri Lanka, related brands of the same owner (Pepsi → PepsiCo also owns SodaStream), and a note for barcodes starting with 729 (registered in Israel; check the label for where it was made). Not being listed is shown as "not on the lists we track", never "safe". Discover also has the full BDS list, grouped by level.
 - Scan result in the No Thanks style: two tiles side by side, Boycott (always named as BDS's, with its level; grey "Not on BDS lists", never green) and Halal (HAC certified / cancelled / not in list).
 - Sri Lanka first: each brand records whether it is sold in Sri Lanka, used online here, or not sold here. The BDS list opens with brands in Sri Lanka; the rest sit below, closed.

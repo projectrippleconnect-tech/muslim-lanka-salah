@@ -167,6 +167,31 @@ async function facilitySuggest(req){
   const e=await r.json().catch(()=>({}));if(e&&e.code==="54000")return send({error:"Too many suggestions"},429);
   return send({error:"Suggestions unavailable"},503);
  }catch{return send({error:"Suggestions unavailable"},503)}}
+// v60: masjids added by people standing at them. Only rows the owner approved are public (masjid_community);
+// a new one goes to a private queue through the service role, with a hashed device id for limits. The position sent is the
+// masjid's, chosen by the person on purpose; it is not linked to any account and no other location is kept.
+let communityMemo=null;
+function validAddition(x){return x&&Number.isSafeInteger(x.id)&&x.id>0&&typeof x.name==="string"&&x.name.trim().length>0&&x.name.length<=120&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.lat>=5.7&&x.lat<=10.1&&x.lon>=79.5&&x.lon<=82.2&&/^\d{4}-\d{2}-\d{2}$/.test(x.checked_on)}
+async function communityMosques(){if(communityMemo&&Date.now()-communityMemo.t<120000)return communityMemo.d;
+ const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
+ const q=new URL("/rest/v1/masjid_community",base);q.searchParams.set("select","id,name,lat,lon,checked_on");q.searchParams.set("order","id.asc");q.searchParams.set("limit","20000");
+ const r=await fetch(q,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"},signal:AbortSignal.timeout(7000)});
+ if(!r.ok)throw Error("community "+r.status);const rows=await r.json();if(!Array.isArray(rows))throw Error("Invalid community mosques");
+ const items=rows.map(x=>x&&{id:x.id,name:typeof x.name==="string"?x.name.trim():"",lat:Number(x.lat),lon:Number(x.lon),checked_on:x.checked_on}).filter(validAddition);
+ const d={format:1,items};communityMemo={t:Date.now(),d};return d;}
+async function masjidAdd(req){
+ const text=await req.text();if(text.length>1000)return send({error:"Too large"},413);
+ let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
+ const dev=typeof b?.device==="string"?b.device:"",name=typeof b?.name==="string"?b.name.normalize("NFKC").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,"").replace(/\s+/g," ").trim():"";
+ const lat=Number(b?.lat),lon=Number(b?.lon),acc=Number(b?.accuracy);
+ if(!/^[A-Za-z0-9_-]{22,64}$/.test(dev)||name.length<2||name.length>120||!(lat>=5.7&&lat<=10.1)||!(lon>=79.5&&lon<=82.2)||!(acc>=0&&acc<=50))return send({error:"Invalid masjid"},400);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-masjid-add-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");
+ const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return send({error:"Suggestions unavailable"},503);
+ try{const r=await fetch(new URL("/rest/v1/rpc/masjid_addition_suggest",url),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({p_name:name,p_lat:Math.round(lat*1e6)/1e6,p_lon:Math.round(lon*1e6)/1e6,p_accuracy:Math.round(acc),p_device_hash:hash}),signal:AbortSignal.timeout(6000)});
+  if(r.ok)return send({saved:1});
+  const e=await r.json().catch(()=>({}));if(e&&e.code==="54000")return send({error:"Too many suggestions"},429);
+  return send({error:"Suggestions unavailable"},503);
+ }catch{return send({error:"Suggestions unavailable"},503)}}
 // LIVE (phase 1, docs/LIVE-PLAN.md): only published items, read through live_feed_public / live_item_public (anon) and
 // checked again here before they reach a phone. Reader reports go to live_report through the service role with a hashed device id.
 // Must match private.live_categories() (newest migration that defines it); test-live-server.mjs checks this.
@@ -370,7 +395,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send","bc-report","bc-linkcheck"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest","masjid-add","live-report","push","push-send","bc-report","bc-linkcheck"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(u.searchParams.get("asset")==="font-nastaleeq"){try{const b=await nastaleeqFontBytes();
    return new Response(req.method==="HEAD"?null:b,{headers:{"content-type":"font/ttf","cache-control":"public,max-age=31536000,immutable","x-content-type-options":"nosniff","access-control-allow-origin":"*"}})}
@@ -411,6 +436,17 @@ Deno.serve(async req=>{
   if(req.method!=="POST")return send({error:"POST only"},405);
   if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
   return await facilitySuggest(req);
+ }
+ if(u.searchParams.get("api")==="community-mosques"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only list"},405);
+  let d=null;try{d=await communityMosques();}catch{d=communityMemo?.d||null;}
+  if(!d)return send({format:1,items:[],available:false},503);
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=120,stale-while-revalidate=600"}});
+ }
+ if(u.searchParams.get("api")==="masjid-add"){
+  if(req.method!=="POST")return send({error:"POST only"},405);
+  if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);
+  return await masjidAdd(req);
  }
  if(u.searchParams.get("api")==="hac"){
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only directory"},405);
