@@ -4,6 +4,13 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-12 · Claude · v58–v59: My Day planner, production hardening, bridge 13
+
+- v58 planner shipped (PR #85). v59 hardening (PR #86): CSP blob: images, alarms never replace an open sheet, lighter alarm scan, HAC LIVE item date fix and two boycott indexes (migration 20261212170000_v59_hardening).
+- Found while checking live: Supabase's gateway does not pass the app server's CSP header to the bridge, so the bridge always uses its own fallback policy (the v54 "server policy wins" path is not reached in production). Bridge 13 adds blob: to the fallback img-src so planner photos open. Deployed to Vercel production as dpl_9ukzzMz8CTxKgEmjtSb3ZroXCiF1 (previous: dpl_6WHwKznU69pJSpkPgN2gVou1FCLe, for rollback). Checked live: status 200, img-src has blob:, header x-muslim-lanka-html-bridge 13, the app loads.
+- Not yet applied (the Supabase confirmation prompt timed out twice): 20261212160000_push_task_kind, 20261212170000_v59_hardening. The app works without them; web task reminders and the HAC date fix start once applied.
+- Checks: database advisors (staff functions all require an active administrator with 2FA; deny-all tables by design; pg_net in public and leaked-password protection are dashboard-level notes), 24 h logs with no errors, 5 cron jobs with no failures, push queue clear, all live APIs, unit 53/53, DB 12 groups, browser 99/99, bridge 8.
+
 ## 2026-12-12 · v56 boycott check (Claude)
 
 - New tables bc_sources, bc_entities, bc_listings, bc_links, bc_operators and `bc_public()`; data from `data/boycott/seed.json` (BDS guide of 6 Dec 2024 as updated, Mask off Maersk; 67 entities, 27 listings, 40 evidence-backed links, 7 Sri Lanka operators), checked 12 Dec 2026.

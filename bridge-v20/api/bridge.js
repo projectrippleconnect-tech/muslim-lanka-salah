@@ -20,7 +20,7 @@ export function secureHtml(text,staff,upstreamPolicy=''){
  if(!staff&&upstreamPolicy&&safeUpstreamPolicy(upstreamPolicy,nonce))return upstreamPolicy;
  const policy=staff
   ? "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self' "+BASE+"; form-action 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'"
-  : "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com; font-src 'self'";
+  : "default-src 'none'; base-uri 'none'; frame-ancestors 'self'; frame-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; img-src 'self' data: blob: https://api.maptiler.com https://*.googleusercontent.com https://tkcgbjttebqqgwdmzzhm.supabase.co https://upload.wikimedia.org https://*.fbcdn.net; media-src 'self' blob: https://cdn.islamic.network https://cdn.aladhan.com; font-src 'self'";
  return policy;
 }
 // Accept the app server's policy only if: default-src 'none'; base-uri 'none'; script-src is exactly this page's nonce;
@@ -39,7 +39,7 @@ export function safeUpstreamPolicy(p,nonce){
 }
 export default async function handler(req,res){
  const method=(req.method||'GET').toUpperCase();
- res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','12');
+ res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','13');
  res.setHeader('content-security-policy',"default-src 'none'");
  const r=route(req.url,process.env.ML_STAGE==='1');
  if(!r)return res.status(404).end('Not found');
