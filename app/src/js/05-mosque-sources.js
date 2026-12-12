@@ -22,7 +22,7 @@ function allMosques(){communityInit();const osm=live.mosques?.items||MOSQUE_SNAP
  const ml=comm.map(x=>({src:'ml',key:'ml/'+x.id,name:x.name.trim(),lat:x.lat,lon:x.lon,checked:x.checked_on}));
  const ovt=OVERTURE_MOSQUES.items.map(([id,name,lat,lon,conf])=>({src:'ovt',key:'ovt/'+id,name,lat,lon,conf})).filter(o=>!ml.some(m=>Math.abs(m.lat-o.lat)<.002&&Math.abs(m.lon-o.lon)<.002&&geoKm(m.lat,m.lon,o.lat,o.lon)*1000<=COMMUNITY_DUP_M));
  const list=osm.concat(ovt,ml);live.mosqueAllCache={osm,comm,list};return list}
-function mosqueSourceTag(m){if(m.src==='ovt')return safeElement('small','mosque-src mosque-src-ovt',sw('ovt'));if(m.src==='ml'){const t=safeElement('small','mosque-src mosque-src-ml',sw('ml'));t.title=m.checked;return t}
+function mosqueSourceTag(m){if(m.src==='ovt')return safeElement('span','mosque-src mosque-src-ovt',sw('ovt'));if(m.src==='ml'){const t=safeElement('span','mosque-src mosque-src-ml',sw('ml'));t.title=m.checked;return t}
  const link=safeElement('a','mosque-attribution','OSM ↗');link.href='https://www.openstreetmap.org/'+m.osm_type+'/'+m.osm_id;link.target='_blank';link.rel='noopener noreferrer';return link}
 function masjidAddDevice(){return typeof facDevice==='function'?facDevice():''}
 function masjidAddSheet(){

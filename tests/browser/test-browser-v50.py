@@ -26,6 +26,10 @@ def check(name, cond, detail=''):
     assert cond, name + ' ' + str(detail); passed += 1; print('PASS ' + name)
 
 ITEMS = json.loads(MOSQUES)['items']
+
+# v60+: the page also lists Overture Places rows (data/mosques/overture-mosques.json).
+if b'OVERTURE_MOSQUES' in HTML:
+    ITEMS = ITEMS + [{'name': m['name'], 'lat': m['lat'], 'lon': m['lon']} for m in json.load(open('data/mosques/overture-mosques.json'))['items']]
 def km(a1, o1, a2, o2):
     r = math.radians; a = math.sin(r(a2 - a1) / 2) ** 2 + math.cos(r(a1)) * math.cos(r(a2)) * math.sin(r(o2 - o1) / 2) ** 2
     return 6371 * 2 * math.asin(min(1, math.sqrt(max(0, a))))

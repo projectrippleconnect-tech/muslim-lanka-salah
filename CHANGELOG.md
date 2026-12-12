@@ -28,7 +28,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 ## Unreleased
 
 **v60: more mosques in Nearby.** Not yet deployed.
-- Nearby now adds mosques that OpenStreetMap lacks from Overture Maps Places, an open data set built from public place listings. They are labelled "From public place listings · position may be approximate". They are added by `.github/workflows/mosques-overture.yml`, which runs on GitHub because the build sandbox cannot reach Overture.
+- Nearby now adds 173 mosques that OpenStreetMap lacks (535 → 708 countrywide) from Overture Maps Places, an open data set built from public place listings. They are labelled "From public place listings · position may be approximate". They are added by `.github/workflows/mosques-overture.yml`, which runs on GitHub because the build sandbox cannot reach Overture.
 - "+ Add a missing masjid" at the end of the list. Someone standing at an unlisted masjid types its name, and the phone's position (it must be within 50 m) is sent as the masjid's location. It appears for everyone only after the owner approves it in the staff portal's new "New masjids" tab, labelled "✓ Added at the masjid, checked by Muslim Lanka". The sheet warns when a listed masjid is already within 80 m. Limits are 5 a day per phone and 300 a day in all.
 - Needs migration `20261212190000_masjid_additions` (not applied yet). Until it is applied, the list works as before and sending says "Could not send right now".
 - Rollback: `release/index-v59.ts`.

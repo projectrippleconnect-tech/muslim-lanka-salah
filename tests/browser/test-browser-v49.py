@@ -49,6 +49,10 @@ def visible_above_nav(pg, sel):
 
 import math
 MOSQUES = json.load(open('data/mosques/mosque-snapshot-v20.json'))['items']
+
+# v60+: the page also lists Overture Places rows (data/mosques/overture-mosques.json).
+if b'OVERTURE_MOSQUES' in HTML:
+    MOSQUES = MOSQUES + [{'name': m['name'], 'lat': m['lat'], 'lon': m['lon']} for m in json.load(open('data/mosques/overture-mosques.json'))['items']]
 def km(a1, o1, a2, o2):  # the app's geoKm
     r = math.radians; a = math.sin(r(a2 - a1) / 2) ** 2 + math.cos(r(a1)) * math.cos(r(a2)) * math.sin(r(o2 - o1) / 2) ** 2
     return 6371 * 2 * math.asin(min(1, math.sqrt(max(0, a))))
