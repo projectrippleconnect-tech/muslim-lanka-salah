@@ -7,10 +7,15 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 HTML = Path(os.getenv('APP_HTML', 'app/snapshots/live-v54.html')).read_bytes()
-TONE = Path('/tmp/ml-tone.mp3')
-if not TONE.exists():
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-ac', '1', '-b:a', '64k', str(TONE)], check=True)
-TONE = TONE.read_bytes()
+# A 1-second 440 Hz WAV tone built in Python, so CI needs no ffmpeg.
+def _tone():
+    import io, math, struct, wave
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000)
+        w.writeframes(b''.join(struct.pack('<h', int(8000 * math.sin(2 * math.pi * 440 * i / 8000))) for i in range(8000)))
+    return buf.getvalue()
+TONE = _tone()
 REQ = []; AUDIO = []; BROKEN = set()
 def quran(q):
     lang = q.get('lang', ['en'])[0]; ip = q.get('script') == ['indopak']
@@ -37,7 +42,7 @@ def check(name, cond, detail=''):
 def audio_route(route):
     u = route.request.url; AUDIO.append(u)
     if any(b in u for b in BROKEN): return route.fulfill(status=404, body=b'')
-    route.fulfill(status=200, content_type='audio/mpeg', body=TONE)
+    route.fulfill(status=200, content_type='audio/wav', body=TONE)
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
