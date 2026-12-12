@@ -53,6 +53,12 @@ class Rules(unittest.TestCase):
         self.assertEqual([i['id'] for i in items], ['id00000002'])
         self.assertEqual(rep['dup_overture'], 1)
 
+    def test_same_listing_posted_twice_merged(self):
+        rows = [row(1, "Abu Bakkar Siddeeq Jummu'aa Masjidh, Hapugastalawa", 7.06667, 80.5667, conf=0.64),
+                row(2, "Abu Bakkar Siddeeq Jummu'aa Masjidh, Hapugastalawa", 7.0661463, 80.5717934, conf=0.64)]
+        items, rep = om.merge(rows, OSM)
+        self.assertEqual(len(items), 1)
+
     def test_two_different_mosques_close_together_both_kept(self):
         rows = [row(1, 'Masjidur Rahman', 7.20, 80.55), row(2, 'Masjidul Arafa', 7.2010, 80.5510)]
         items, _ = om.merge(rows, OSM)

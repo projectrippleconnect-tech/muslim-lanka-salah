@@ -18,6 +18,7 @@ from pathlib import Path
 MIN_CONFIDENCE = 0.5
 NEAR_ANY_M = 60       # any OSM mosque this close is taken to be the same place
 NEAR_NAME_M = 250     # a similar name this close is taken to be the same place
+SAME_NAME_M = 700     # the very same name this close (one listing posted twice) is the same place
 BBOX = (5.7, 10.1, 79.5, 82.2)  # same bounds the app accepts
 
 MOSQUE_CATS = {'mosque', 'islamic_place_of_worship', 'masjid'}
@@ -110,7 +111,7 @@ class Grid:
 
     def near(self, lat, lon):
         cy, cx = self.cell(lat, lon)
-        for dy in (-1, 0, 1):
+        for dy in (-1, 0, 1):  # cells are ~1.1 km, so neighbours cover SAME_NAME_M
             for dx in (-1, 0, 1):
                 yield from self.cells.get((cy + dy, cx + dx), ())
 
@@ -120,19 +121,22 @@ def duplicate_of(row, grid):
         d = metres(row['lat'], row['lon'], o['lat'], o['lon'])
         if d <= NEAR_ANY_M or (d <= NEAR_NAME_M and similar(row['name'], o['name'])):
             return o
+        if d <= SAME_NAME_M and o['name'] and tokens(row['name']) == tokens(o['name']):
+            return o
     return None
 
 
 def merge(rows, osm_items):
     """Return (extra mosques, report)."""
     report = {'input_rows': len(rows), 'not_mosque': 0, 'unusable': 0, 'dup_osm': 0, 'dup_overture': 0}
-    picked = []
+    picked, rejected = [], []
     for r in rows:
         if not usable(r):
             report['unusable'] += 1
             continue
         if not is_mosque(r):
             report['not_mosque'] += 1
+            rejected.append(r)
             continue
         picked.append({'id': str(r['id']), 'name': clean_name(r['name']), 'lat': round(float(r['lat']), 7),
                        'lon': round(float(r['lon']), 7),
@@ -150,6 +154,10 @@ def merge(rows, osm_items):
         grid.cells.setdefault(grid.cell(r['lat'], r['lon']), []).append(r)
     kept.sort(key=lambda m: (m['name'].casefold(), m['id']))
     report['kept'] = len(kept)
+    # For review in the workflow log: what was left out and under which category.
+    from collections import Counter
+    report['rejected_categories'] = dict(Counter(str(r.get('category')) for r in rejected).most_common(25))
+    report['rejected_sample'] = sorted({'%s [%s]' % (clean_name(r.get('name')), r.get('category')) for r in rejected})[:120]
     return kept, report
 
 
@@ -173,7 +181,7 @@ def main(argv=None):
                            'Positions can be approximate; not an official register.',
                'items': items}
     a.output.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + '\n')
-    print(json.dumps(report, indent=2))
+    print(json.dumps(report, indent=1, ensure_ascii=False))
 
 
 if __name__ == '__main__':
