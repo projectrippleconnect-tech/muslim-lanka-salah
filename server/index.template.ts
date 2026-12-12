@@ -360,7 +360,7 @@ async function pushApi(req){let b;try{const t=await req.text();if(t.length>65536
 // Sends what is due. Called every minute by the database scheduler; safe to call more often (each item goes out once).
 async function pushDeliver(){if(Date.now()-pushSendAt<20000)return {skipped:true};pushSendAt=Date.now();if(!await vapidSigner())return {off:true};
  const items=await serviceRpc("push_claim",{p_limit:300})||[];let sent=0,gone=0,failed=0;let i=0;
- const ttl=x=>x.kind==="prayer"||x.kind==="ramadan"?900:x.kind==="deadline"?43200:x.urgent?3600:86400;
+ const ttl=x=>x.kind==="prayer"||x.kind==="ramadan"||x.kind==="task"?900:x.kind==="deadline"?43200:x.urgent?3600:86400;
  await Promise.all(Array.from({length:Math.min(8,items.length)},async()=>{while(i<items.length){const x=items[i++];
   const st=await pushSend(x,{title:x.title,body:x.body,url:x.url,tag:x.tag,lang:x.lang},{ttl:ttl(x),urgency:x.kind==="prayer"||x.kind==="ramadan"||x.urgent?"high":"normal"});
   if(st>=200&&st<300)sent++;else if(st===404||st===410)gone++;else failed++;
