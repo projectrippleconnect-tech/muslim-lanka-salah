@@ -100,6 +100,14 @@ async function hacDirectory(){if(hacMemo&&Date.now()-hacMemo.t<600000)return hac
  if(!r.ok)throw Error("hac directory "+r.status);
  const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.brands))throw Error("Invalid hac directory");
  hacMemo={t:Date.now(),d};return d;}
+// v56: boycott scanner data (named sources, their levels and words, ownership chains, Sri Lanka operators), read through bc_public.
+let bcMemo=null;
+async function bcDirectory(){if(bcMemo&&Date.now()-bcMemo.t<600000)return bcMemo.d;
+ const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_ANON_KEY");if(!base||!key)throw Error("Missing public gateway");
+ const r=await fetch(new URL("/rest/v1/rpc/bc_public",base),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json"},body:"{}",signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error("boycott data "+r.status);
+ const d=await r.json();if(!d||typeof d!=="object"||d.format!==1||!Array.isArray(d.entities)||!Array.isArray(d.listings)||!Array.isArray(d.links))throw Error("Invalid boycott data");
+ bcMemo={t:Date.now(),d};return d;}
 // v41: forgiving search over all question titles (typos, plurals, prefixes, partial matches), in memory for 6 hours.
 const QA_STOP=new Set("a an and are as at be by can do does for from he her his how i if in is it me my no not of on or she that the their there they this to was we what when which who why will with you your".split(" "));
 let qaIdx=null,qaIdxLoading=null;
@@ -380,6 +388,12 @@ Deno.serve(async req=>{
   if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only directory"},405);
   let d=null;try{d=await hacDirectory();}catch{d=hacMemo?.d||null;}
   if(!d)return send({available:false,error:"HAC directory not available yet"},503);
+  return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
+ }
+ if(u.searchParams.get("api")==="boycott"){
+  if(req.method!=="GET"&&req.method!=="HEAD")return send({error:"Read-only directory"},405);
+  let d=null;try{d=await bcDirectory();}catch{d=bcMemo?.d||null;}
+  if(!d)return send({available:false,error:"Boycott data not available"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
  }
  if(u.searchParams.get("api")==="qa"){

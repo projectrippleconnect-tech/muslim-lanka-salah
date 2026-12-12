@@ -70,4 +70,5 @@ Another agent or the owner reviews it before merge. The owner merges, or approve
 - **Location:** never send GPS coordinates to any server.
 - **Mosques:** the dated OSM snapshot with ODbL attribution. Never call it complete, official or real-time.
 - **Halal (HAC):** the owner decided on 2026-12-06 to mirror the public HAC website (hac.lk) nightly; see `docs/HAC-SYNC.md`. Copy facts only, never logos or HAC's text; link every entry back to HAC; show "certified" only when HAC's page says so; never present absence from the list as "not halal". Calling HAC's `/api/` listing is off unless the owner sets `HAC_DISCOVERY=list`.
+- **Boycott check:** every label must come from a named source with its own level, date and link (see `docs/BOYCOTT.md`). Never call a product "safe" or "cleared"; absence means "not on the lists we track". Every ownership link needs its own evidence. Companies and products only, never individuals.
 - **Audio:** never bundle copyrighted Adhan recordings. Only a recording the user supplies, played locally.

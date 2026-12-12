@@ -4,6 +4,12 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-12 · v56 boycott check (Claude)
+
+- New tables bc_sources, bc_entities, bc_listings, bc_links, bc_operators and `bc_public()`; data from `data/boycott/seed.json` (BDS guide of 6 Dec 2024 as updated, Mask off Maersk; 67 entities, 27 listings, 40 evidence-backed links, 7 Sri Lanka operators), checked 12 Dec 2026.
+- Server route `?api=boycott`; app file `15-boycott.js` hooked into Discover scan, search and home; `docs/BOYCOTT.md`; honesty rule in AGENTS.md.
+- Tests: DB 15, unit (data integrity) 8, browser v56 26; v29/v41/v52-v54 still pass on the v56 page.
+
 ## 2026-12-12 · Claude · `claude/v54-audio-indopak`: v54, verse audio fix, Indo-Pak script, reciters, adhan recordings
 
 - Owner: verse audio does not play; wants Indo-Pak script for huffaz, several reciters, Makkah/Madinah style adhans.

@@ -1,0 +1,25 @@
+# Boycott check (v56)
+
+The Discover tab shows a boycott card for a scanned barcode or a typed brand, next to the HAC halal card.
+
+## Rules
+
+- **No verdict of our own.** Every label comes from a named source row (`bc_sources`), using that source's own level
+  (`bds_consumer`, `bds_organic`, `bds_pressure`, `bds_campaign`; `un_database` and `research` are research listings, never
+  boycott calls) and a short quote of its own words (20 words at most), with its date and a link.
+- **Connections need evidence.** Each ownership, licence or "made by" link in `bc_links` has its own https evidence URL.
+  A brand inherits a listing only through `owned_by`, `subsidiary_of`, `licensed_from` or `franchise_of`, never `made_by`,
+  and the card says "via owner X" and "X itself is not on these lists".
+- **Not found is not "safe".** The card says "Not on the boycott lists we track" and names the sources checked.
+- **729 barcodes** are explained as "registered with GS1 Israel", not "made in Israel": the label decides the origin.
+- **Companies and products only**, never people or shops owned by individuals.
+
+## Updating the data
+
+1. Edit `data/boycott/seed.json` (verify every new URL; quote at most a short sentence; set `checked_on`).
+2. `python3 tools/boycott/seed_sql.py > supabase/migrations/<timestamp>_boycott_seed_update.sql`
+   (the generator refuses unknown levels, missing evidence or long quotes; rows are upserts).
+3. `node tests/unit/test-boycott-data.mjs` checks loops, alias clashes and that local brands are not caught by short aliases.
+4. Apply the migration with the owner's approval. The app reads it through `?api=boycott` (cached 15 minutes).
+
+To take a listing down, set its `status` to `withdrawn`; it leaves the public snapshot at once.
