@@ -67,8 +67,8 @@ Another agent or the owner reviews it before merge. The owner merges, or approve
 
 - **Prayer times:** only ACJU-referenced data, or times the user has confirmed. Reminders fire only for dates the user has confirmed (they fail closed). Never infer moon-sighting dates. Default Asr school is Shafi'i, and the user can change it.
 - **Qibla:** the alignment glow appears only with a real location and a fresh, good-quality heading.
-- **Location:** never send GPS coordinates to any server.
-- **Mosques:** the dated OSM snapshot with ODbL attribution. Never call it complete, official or real-time.
+- **Location:** never send GPS coordinates to any server. One exception (owner decision 2026-12-12, v60): "Add a missing masjid" sends one position, chosen on purpose by a person standing at the masjid, as the masjid's location, with no account and no other location.
+- **Mosques:** the dated OSM snapshot with ODbL attribution, plus (v60) Overture Places rows that OSM lacks (CDLA-Permissive-2.0, labelled "position may be approximate") and community-added masjids shown only after the owner approves them. Keep each source's own label. Never call the list complete, official or real-time. See `docs/MOSQUE-SOURCES.md`.
 - **Halal (HAC):** the owner decided on 2026-12-06 to mirror the public HAC website (hac.lk) nightly; see `docs/HAC-SYNC.md`. Copy facts only, never logos or HAC's text; link every entry back to HAC; show "certified" only when HAC's page says so; never present absence from the list as "not halal". Calling HAC's `/api/` listing is off unless the owner sets `HAC_DISCOVERY=list`.
 - **Boycott check:** every label must come from a named source with its own level, date and link (see `docs/BOYCOTT.md`). Never call a product "safe" or "cleared"; absence means "not on the lists we track". Every ownership link needs its own evidence. Companies and products only, never individuals.
 - **Audio:** never bundle copyrighted Adhan recordings. Only a recording the user supplies, played locally.
