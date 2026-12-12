@@ -226,10 +226,31 @@ const QCOM="https://api.quran.com/api/v4/";
 async function qcomGet(path){const hit=quranCache.get("qc:"+path);if(hit&&Date.now()-hit.at<86400000)return hit.data;
  const res=await fetch(QCOM+path,{signal:AbortSignal.timeout(10000),headers:{accept:"application/json"}});if(!res.ok)throw new Error("quran.com "+res.status);const j=await res.json();
  if(quranCache.size>400)quranCache.delete(quranCache.keys().next().value);quranCache.set("qc:"+path,{at:Date.now(),data:j});return j}
-async function indopakSurah(n,count){const out=[];for(let page=1;page<=10&&out.length<count;page++){const j=await qcomGet("verses/by_chapter/"+n+"?fields=text_qpc_nastaleeq_hafs&per_page=50&page="+page);
-  const v=Array.isArray(j?.verses)?j.verses:[];if(!v.length)break;for(const x of v)out.push({key:qStr(x.verse_key),text:qStr(x.text_qpc_nastaleeq_hafs)})}
- if(out.length!==count||out.some((x,i)=>x.key!==n+":"+(i+1)||!x.text))throw new Error("indopak surah "+n);return out.map(x=>x.text)}
-async function indopakAyah(ref){const j=await qcomGet("verses/by_key/"+ref+"?fields=text_qpc_nastaleeq_hafs");const v=j?.verse;if(!v||v.verse_key!==ref||!qStr(v.text_qpc_nastaleeq_hafs))throw new Error("indopak "+ref);return v.text_qpc_nastaleeq_hafs}
+// v55: the KFGQPC text marks pauses (waqf) with Arabic presentation-form code points that only one font version draws; in other
+// fonts they show as stray letters (U+FDAB shows as "صحي"). Quran.com's text_indopak marks the same pauses with standard Unicode
+// signs (ۙ ؕ ۚ ۖ ۗ ۘ ۛ ۜ). Both are fetched; each code point's sign is learned from the same surah's verses (pauses inside a verse
+// and the pause at its end are matched separately, and an end code point with no standard sign, such as the ruku sign, maps to
+// nothing) and the standard sign is written. A pause after an ayah number moves onto the last word, as in printed Indo-Pak
+// mushafs. A code point with no clear answer is dropped: no mark beats a wrong word.
+const WAQF_PUA=/[\uFB50-\uFDFF\uFE70-\uFEFF]/g,WAQF_STD=/[\u0613\u0614\u0615\u0617\u06D6-\u06DC]+/g;
+const WAQF_END=/[\uFB50-\uFDFF\uFE70-\uFEFF]+\s*$/;
+function waqfParts(qpc,std){qpc=qStr(qpc);std=qStr(std).replace(/[\u200F\s]+$/,"");
+ const qe=qpc.match(WAQF_END),qm=(qe?qpc.slice(0,qe.index):qpc).match(WAQF_PUA)||[];
+ const se=std.match(/([\u0613\u0614\u0615\u0617\u06D6-\u06DC]+)[\u200F]*$/),sm=(se?std.slice(0,se.index):std).match(WAQF_STD)||[];
+ return {qm,sm,qe:qe?qe[0].trim():"",se:se?se[1]:""}}
+function waqfLearn(votes,qpc,std){const {qm,sm,qe,se}=waqfParts(qpc,std);const vote=(c,v)=>{const m=votes.get(c)||new Map();m.set(v,(m.get(v)||0)+1);votes.set(c,m)};
+ if(qm.length&&qm.length===sm.length)qm.forEach((c,i)=>vote(c,sm[i]));
+ if(qe.length===1)vote(qe,se)}
+function waqfSign(votes,c){const m=votes.get(c);if(!m)return"";let best="",n=0,all=0;for(const [k,v] of m){all+=v;if(v>n){best=k;n=v}}return n/all>=0.8?best:""}
+function waqfFix(votes,t){return qStr(t).replace(/(\S)\s+([\u0660-\u0669\u06F0-\u06F9]+)((?:[\uFB50-\uFDFF\uFE70-\uFEFF])+)/g,(m,a,num,p)=>a+p+" "+num)
+ .replace(WAQF_PUA,c=>waqfSign(votes,c)).replace(/\s+$/,"")}
+const QC_FIELDS="text_qpc_nastaleeq_hafs,text_indopak";
+async function indopakSurah(n,count){const out=[];for(let page=1;page<=10&&out.length<count;page++){const j=await qcomGet("verses/by_chapter/"+n+"?fields="+QC_FIELDS+"&per_page=50&page="+page);
+  const v=Array.isArray(j?.verses)?j.verses:[];if(!v.length)break;for(const x of v)out.push({key:qStr(x.verse_key),text:qStr(x.text_qpc_nastaleeq_hafs),std:qStr(x.text_indopak)})}
+ if(out.length!==count||out.some((x,i)=>x.key!==n+":"+(i+1)||!x.text))throw new Error("indopak surah "+n);
+ const votes=new Map();for(const x of out)waqfLearn(votes,x.text,x.std);return out.map(x=>waqfFix(votes,x.text))}
+async function indopakAyah(ref){const j=await qcomGet("verses/by_key/"+ref+"?fields="+QC_FIELDS);const v=j?.verse;if(!v||v.verse_key!==ref||!qStr(v.text_qpc_nastaleeq_hafs))throw new Error("indopak "+ref);
+ const votes=new Map();waqfLearn(votes,v.text_qpc_nastaleeq_hafs,v.text_indopak);return waqfFix(votes,v.text_qpc_nastaleeq_hafs)}
 let nastaleeqFont=null;
 async function nastaleeqFontBytes(){if(nastaleeqFont)return nastaleeqFont;const r=await fetch("https://static-cdn.tarteel.ai/qul/fonts/nastaleeq/KFGQPCNastaleeq-Regular.ttf",{signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw new Error("font "+r.status);const b=new Uint8Array(await r.arrayBuffer());const sig=String.fromCharCode(...b.slice(0,4));
