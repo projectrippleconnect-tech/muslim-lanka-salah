@@ -28,6 +28,7 @@ class Rules(unittest.TestCase):
     def test_name_needs_religious_or_no_category(self):
         self.assertTrue(om.is_mosque(row(1, 'Rahmaniyah Jumma Masjid', 7.21, 80.58, cat='place_of_worship')))
         self.assertTrue(om.is_mosque(row(1, 'Rahmaniyah Jumma Masjid', 7.21, 80.58, cat=None)))
+        self.assertTrue(om.is_mosque(row(1, 'Kuba Jummah Masjith', 7.21, 80.58, cat='religious_organization')))
         self.assertFalse(om.is_mosque(row(1, 'Masjid Road Pharmacy', 7.21, 80.58, cat='pharmacy')))
         self.assertFalse(om.is_mosque(row(1, 'St Mary’s Church', 7.21, 80.58, cat='place_of_worship')))
 

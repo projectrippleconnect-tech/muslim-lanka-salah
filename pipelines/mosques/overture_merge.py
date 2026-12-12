@@ -26,7 +26,7 @@ RELIGIOUS_CATS = {'place_of_worship', 'religious_organization', 'religious_place
                   'religious_destination', 'spiritual_center', 'community_center'}
 # English, Tamil and Sinhala words for a mosque. "palli" alone is too common, so only with -vasal.
 # Sinhala "පල්ලිය" alone also means a church, so only with "මුස්ලිම්" or "ජුම්මා".
-MOSQUE_NAME = re.compile(r'(masji?dh?|masjeed|mosque|musjid|jum+[ae]?h?\s*(masji?d|mosque|palli)|'
+MOSQUE_NAME = re.compile(r'(masji?[dt]h?|masjeed|mosque|musjid|jum+[ae]?h?\s*(masji?d|mosque|palli)|'
                          r'pall?ivas[ae]l|தக்கியா|மஸ்ஜித்|பள்ளிவாசல்|பள்ளி வாசல்|ජුම්මා|මුස්ලිම් පල්ලිය|'
                          r'thakk?iya|takiya|zawiya)', re.I)
 # A mosque category with one of these words (and no mosque word) is something else: a school, a burial ground, a shop.
