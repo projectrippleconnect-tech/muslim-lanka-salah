@@ -2,6 +2,13 @@
 
 All user-visible changes are listed here, newest first. Add to **Unreleased** in every PR that users will notice.
 
+## v59 — Production hardening (2026-12-12)
+- Fix: planner photo attachments could not open on the live site (the security policy blocked blob: images). img-src now allows blob:.
+- Fix: a reminder that fired while a sheet was open (e.g. an unsaved task) replaced it. It now shows a toast instead.
+- Fix: the alarm check scanned 20 days every 20 seconds; it now looks only at the window it needs.
+- Fix (migration 20261212170000_v59_hardening): the daily "HAC halal list update" LIVE item was dated 8 pm on the day of the change, so it sat in the future at the top of LIVE. It now takes the time of the last change; future-dated items are moved back. Two missing boycott indexes added.
+- Checked: database advisors (no unguarded staff function; deny-all tables by design), 24 h of server and database logs (no errors), all 5 scheduled jobs (no failures), push queue (nothing overdue), every live API endpoint, 53 unit suites, 12 database test groups, 99 browser suites.
+
 ## v58 — My Day planner (2026-12-12)
 - My Day on the Today tab: your tasks on one timeline with the day's prayers, tick off as you go, Hijri date at the top.
 - Tasks: title, notes, checklist, photo/file attachments (kept on the phone in IndexedDB, 10 MB each), a fixed time or a time around a prayer ("15 minutes after Fajr") that follows the ACJU zone each day; repeat daily, on chosen weekdays, monthly, or on Hijri days.

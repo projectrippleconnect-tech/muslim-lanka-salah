@@ -90,6 +90,7 @@ insert into public.hac_changes(run_id,brand_slug,change_type,old_value,new_value
 set role service_role;
 select public.live_ok('HAC digest makes one item for the day', (public.live_hac_digest()->>'made')='1');
 select public.live_ok('HAC digest is idempotent', (public.live_hac_digest()->>'made')='0');
+select public.live_ok('HAC digest item is never dated in the future (v59)', not exists (select 1 from public.live_items where source_id = 'hac' and published_at > now()));
 reset role;
 select public.live_ok('HAC digest has all three languages, counts and names, waits for review',
   (select title_en='HAC halal list update: 1 added, 1 cancelled by HAC' and title_ta like 'HAC ஹலால்%' and title_si like 'HAC හලාල්%'
