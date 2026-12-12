@@ -43,6 +43,7 @@ def main(argv=None):
       FROM {src}
       WHERE bbox.xmin BETWEEN 79.4 AND 82.3 AND bbox.ymin BETWEEN 5.6 AND 10.2
         AND (lower(coalesce({cat}, '')) LIKE '%mosque%' OR lower(coalesce({cat}, '')) LIKE '%islam%'
+             OR lower(coalesce({cat}, '')) LIKE '%muslim%'
              OR regexp_matches(coalesce(names.primary, ''), '{WORDS}'))
     """
     rows = con.execute(sql).fetchall()

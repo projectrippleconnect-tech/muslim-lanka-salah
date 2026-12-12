@@ -21,7 +21,7 @@ NEAR_NAME_M = 250     # a similar name this close is taken to be the same place
 SAME_NAME_M = 700     # the very same name this close (one listing posted twice) is the same place
 BBOX = (5.7, 10.1, 79.5, 82.2)  # same bounds the app accepts
 
-MOSQUE_CATS = {'mosque', 'islamic_place_of_worship', 'masjid'}
+MOSQUE_CATS = {'mosque', 'islamic_place_of_worship', 'muslim_place_of_worship', 'masjid'}
 RELIGIOUS_CATS = {'place_of_worship', 'religious_organization', 'religious_place', 'religious_center',
                   'religious_destination', 'spiritual_center', 'community_center'}
 # English, Tamil and Sinhala words for a mosque. "palli" alone is too common, so only with -vasal.
@@ -29,6 +29,9 @@ RELIGIOUS_CATS = {'place_of_worship', 'religious_organization', 'religious_place
 MOSQUE_NAME = re.compile(r'(masji?dh?|masjeed|mosque|musjid|jum+[ae]?h?\s*(masji?d|mosque|palli)|'
                          r'pall?ivas[ae]l|தக்கியா|மஸ்ஜித்|பள்ளிவாசல்|பள்ளி வாசல்|ජුම්මා|මුස්ලිම් පල්ලිය|'
                          r'thakk?iya|takiya|zawiya)', re.I)
+# A mosque category with one of these words (and no mosque word) is something else: a school, a burial ground, a shop.
+NOT_MOSQUE_NAME = re.compile(r'(burial|cemetery|graveyard|kabrus|maqbara|school|college|academy|madras|institute|'
+                             r'society|association|foundation|store|shop|hotel|restaurant|travels?|tours?|hajj|umrah)', re.I)
 GENERIC = {'masjid', 'masjidh', 'masjidul', 'masjidhul', 'masjidur', 'masjidun', 'masjidus', 'mosque', 'jumma', 'jummah',
            'juma', 'jumuah', 'jamiul', 'jami', 'grand', 'the', 'al', 'ul', 'and', 'of', 'new', 'old', 'mosq'}
 
@@ -73,7 +76,7 @@ def is_mosque(row):
     cats = {str(c).casefold() for c in cats}
     named = bool(MOSQUE_NAME.search(name))
     if row.get('category') and str(row['category']).casefold() in MOSQUE_CATS:
-        return True
+        return named or not NOT_MOSQUE_NAME.search(name)
     if cats & MOSQUE_CATS and named:
         return True
     if cats & RELIGIOUS_CATS and named:

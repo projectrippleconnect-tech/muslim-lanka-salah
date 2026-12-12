@@ -17,6 +17,14 @@ class Rules(unittest.TestCase):
     def test_mosque_category_counts(self):
         self.assertTrue(om.is_mosque(row(1, 'Rahmaniyah', 7.21, 80.58)))
 
+    def test_overture_muslim_place_of_worship_category(self):
+        self.assertTrue(om.is_mosque(row(1, 'Masjidul Abraar', 7.2, 80.5, cat='muslim_place_of_worship')))
+        self.assertTrue(om.is_mosque(row(1, 'Thakkiya Ladies Prayer Hall', 7.2, 80.5, cat='muslim_place_of_worship')))
+        self.assertTrue(om.is_mosque(row(1, 'Darul Arqam', 7.2, 80.5, cat='muslim_place_of_worship')))
+        self.assertFalse(om.is_mosque(row(1, 'Muslim Burial Ground', 7.2, 80.5, cat='muslim_place_of_worship')))
+        self.assertFalse(om.is_mosque(row(1, 'Zahira Arabic College', 7.2, 80.5, cat='muslim_place_of_worship')))
+        self.assertTrue(om.is_mosque(row(1, 'Madrasa Road Jumma Masjid', 7.2, 80.5, cat='muslim_place_of_worship')))
+
     def test_name_needs_religious_or_no_category(self):
         self.assertTrue(om.is_mosque(row(1, 'Rahmaniyah Jumma Masjid', 7.21, 80.58, cat='place_of_worship')))
         self.assertTrue(om.is_mosque(row(1, 'Rahmaniyah Jumma Masjid', 7.21, 80.58, cat=None)))
