@@ -44,6 +44,7 @@ swap("fetch('?api=settings'", "fetch((ML_NATIVE?ML_API:'')+'?api=settings'");
 swap("fetch('?api=mosques'", "fetch((ML_NATIVE?ML_API:'')+'?api=mosques'");
 swap("fetch('?api=hac'", "fetch((ML_NATIVE?ML_API:'')+'?api=hac'");
 swap("fetch('?api=lookup'", "fetch((ML_NATIVE?ML_API:'')+'?api=lookup'");
+swap("fetch('?api=identify'", "fetch((ML_NATIVE?ML_API:'')+'?api=identify'");
 swap("fetch('?api=facilities'", "fetch((ML_NATIVE?ML_API:'')+'?api=facilities'");
 swap("fetch('?api=facility-suggest'", "fetch((ML_NATIVE?ML_API:'')+'?api=facility-suggest'");
 swap("fetch('?api=live'", "fetch((ML_NATIVE?ML_API:'')+'?api=live'");

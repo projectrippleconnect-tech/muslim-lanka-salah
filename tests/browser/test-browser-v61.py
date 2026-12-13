@@ -76,7 +76,7 @@ with sync_playwright() as p:
     check('unknown barcode: no "not on BDS lists" and no "not in HAC list" for a product we could not identify', 'Not on BDS lists' not in t and 'Not in HAC list' not in t and 'not certified' not in t.lower(), t)
     check('479 barcode: GS1 Sri Lanka note, worded as the issuer, not the origin', 'GS1 Sri Lanka (479)' in t and 'label shows who makes it' in t, t)
     check('the brand question is shown and the status line is clear', 'What brand name is on the pack?' in t and status().strip() == '', status())
-    check('nothing was sent anywhere except the barcode lookup', [x[0] for x in POSTS] == ['/?api=lookup'], POSTS)
+    check('nothing was sent anywhere except the barcode lookup (v62+: and the identify check, barcode only)', [x[0] for x in POSTS if x[0] != '/?api=identify'] == ['/?api=lookup'] and all(x[1] == {'code': LK_UNKNOWN} for x in POSTS if x[0] == '/?api=identify'), POSTS)
 
     # 2. The reader types a brand on the BDS list.
     page.fill('#scBrandIn', 'Coca-Cola'); page.click('.sc-ask-go'); page.wait_for_selector('.sc-share'); page.wait_for_timeout(150); t = res()
