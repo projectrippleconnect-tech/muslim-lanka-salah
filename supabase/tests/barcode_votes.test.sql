@@ -1,4 +1,4 @@
--- Barcodes named by readers (v62b). Run after 20261213190000_barcode_votes.sql (uses live_ok/live_results).
+-- Barcodes named by readers (v62b). Run after 20261213191901_barcode_votes.sql (uses live_ok/live_results).
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 truncate public.barcode_products, public.barcode_votes;

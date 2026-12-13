@@ -53,7 +53,8 @@ jobs:
           URL=$(tr -d ' \n' < .github/identify-probe-url)
           case "$URL" in https://muslim-lanka-live*.vercel.app) ;; *) echo "Only muslim-lanka-live Vercel addresses"; exit 1;; esac
           echo "## Label reading probe" >> "$GITHUB_STEP_SUMMARY"
-          for f in photo plain; do
+          python3 -c "import json;[json.dump({'code':'2000000000008','brand':'Probe Cola','company':'Example Probe Beverages','device':d},open('vote'+str(i)+'.json','w')) for i,d in enumerate(['ProbeDeviceAAAAAAAAAAAAAAAAAAAA','ProbeDeviceBBBBBBBBBBBBBBBBBBBB'])]"
+          for f in plain vote0 plain vote1 plain; do
             code=$(curl -s -o out.json -w '%{http_code}' --max-time 30 -X POST -H 'content-type: application/json' --data-binary @$f.json "$URL/?api=identify")
             echo "$f: HTTP $code $(head -c 600 out.json)" | tee -a "$GITHUB_STEP_SUMMARY"
           done

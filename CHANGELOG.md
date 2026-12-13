@@ -7,7 +7,7 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 - A label read is shared with everyone only when the barcode digits on the pack match; Open Food Facts hits are kept too, so each scan helps the next person.
 - When only the company is known, the halal tile says "Check the brand" and lists that company's HAC-certified brands. The boycott check also looks at the company (e.g. a Coca-Cola bottler).
 - No key needed for the main path: a brand someone types for an unknown barcode is offered to the next person who scans it ("Is that what the pack says?"); once two people agree it is shown to everyone. Label reading by photo switches on only if an AI key is added later (GEMINI_API_KEY).
-- Migrations 20261213174817_barcode_identify and 20261213190000_barcode_votes. Rollback: release/index-v61.ts.
+- Migrations 20261213174817_barcode_identify and 20261213191901_barcode_votes. Rollback: release/index-v61.ts.
 
 ## v61 — Barcode scan fix (on stage, not yet in production)
 - Scanning a product now always ends in a result. Before, a barcode missing from Open Food Facts (most Sri Lankan products) gave a dead end, and a slow lookup could leave "Loading the HAC directory…" on screen.
