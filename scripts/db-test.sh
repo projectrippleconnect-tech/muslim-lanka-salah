@@ -115,7 +115,7 @@ btotal=$(echo "$bc" | grep -c '|' || true); bfails=$(echo "$bc" | grep -c '|FAIL
 echo "BOYCOTT TOTAL $((btotal-bfails))/$btotal"
 [ "$btotal" -ge 26 ] && [ "$bfails" -eq 0 ]
 # v62: barcodes identified for everyone
-psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213190000_barcode_identify.sql 2>/dev/null
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213174817_barcode_identify.sql 2>/dev/null
 bi=$(psql -d ml_test -At -F'|' -f supabase/tests/barcode_identify.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
 echo "$bi"
 bitotal=$(echo "$bi" | grep -c '|' || true); bifails=$(echo "$bi" | grep -c '|FAIL$' || true)

@@ -1,4 +1,4 @@
--- Barcodes identified for everyone (v62). Run after 20261213190000_barcode_identify.sql (uses live_ok/live_results).
+-- Barcodes identified for everyone (v62). Run after 20261213174817_barcode_identify.sql (uses live_ok/live_results).
 \set ON_ERROR_STOP 0
 truncate public.live_results;
 truncate public.barcode_products, public.barcode_ai_calls;
