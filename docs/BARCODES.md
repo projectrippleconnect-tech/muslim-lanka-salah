@@ -33,7 +33,8 @@ A scan finds out what the product is before checking it against HAC (halal) and 
 ## Owner tasks
 
 - Correct a barcode: Supabase Table Editor → `barcode_products` → edit the row and set `source` to `staff` (never overwritten).
-- How the AI call is paid: the Vercel bridge passes the project's own short-lived OIDC token for this one route, so no key is stored. A key in the secret `AI_GATEWAY_API_KEY` takes its place if set. Spend shows in Vercel → AI Gateway → Usage; set a team budget there.
+- Which AI: if the secret `GEMINI_API_KEY` (Google AI Studio, free tier, no card) is set it is used first. Otherwise the Vercel AI Gateway, which needs a card on the Vercel team (it answered `customer_verification_required` without one).
+- How the AI Gateway call is paid: the Vercel bridge passes the project's own short-lived OIDC token for this one route, so no key is stored. A key in the secret `AI_GATEWAY_API_KEY` takes its place if set. Spend shows in Vercel → AI Gateway → Usage; set a team budget there.
 - Switch label reading off: remove the `x-ml-ai-token` line from `bridge-v20/api/bridge.js` (and any `AI_GATEWAY_API_KEY`). Steps 1–3 and 5 keep working.
 - Better data: GS1 Lanka (Ceylon Chamber of Commerce) runs the official registry for 479 barcodes; access to it would make
   step 3 exact.

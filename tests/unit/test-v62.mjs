@@ -9,7 +9,7 @@ const code = src.slice(src.indexOf('// v62: identify a barcode'), src.indexOf('D
 assert.ok(code.length > 1000, 'identify block found');
 const ean = b => { let s = 0; for (let i = 0; i < b.length; i++) s += Number(b[i]) * (i % 2 ? 3 : 1); return b + ((10 - s % 10) % 10); };
 const CAN = '4796027481798';
-let lastAuth = '', table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
+let lastUrl = '', lastAuth = '', table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
 const json = (o, ok = true, status = 200) => ({ ok, status, json: async () => o });
 const fakeFetch = async (url, init = {}) => {
   url = String(url);
@@ -20,7 +20,7 @@ const fakeFetch = async (url, init = {}) => {
   }
   if (url === 'https://db.test/rest/v1/rpc/barcode_put') { const b = JSON.parse(init.body); puts.push(b); table[b.p_code] = { code: b.p_code, name: b.p_name, brand: b.p_brand, company: b.p_company, source: b.p_source }; return json({ saved: true }); }
   if (url === 'https://db.test/rest/v1/rpc/barcode_ai_quota') { assert.match(JSON.parse(init.body).p_device_hash, /^[0-9a-f]{64}$/); return json(quotaOk); }
-  if (url === 'https://ai-gateway.vercel.sh/v1/chat/completions') { aiCalls.push(JSON.parse(init.body)); lastAuth = init.headers.authorization; return ai ? json({ choices: [{ message: { content: ai } }] }) : json({}, false, 500); }
+  if (url === 'https://ai-gateway.vercel.sh/v1/chat/completions' || url === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions') { lastUrl = url; aiCalls.push(JSON.parse(init.body)); lastAuth = init.headers.authorization; return ai ? json({ choices: [{ message: { content: ai } }] }) : json({}, false, 500); }
   throw Error('unexpected fetch ' + url);
 };
 const sent = []; const send = (x, status = 200) => ({ status, body: x });
@@ -98,6 +98,12 @@ await test('without a key, the Vercel OIDC token passed by the bridge is used fo
   const r = await call({ code: CAN, image: PHOTO, device: DEV }, { 'x-ml-ai-token': tok }); assert.equal(r.body.item.brand, 'Kik'); assert.equal(lastAuth, 'Bearer ' + tok);
   const r2 = await call({ code: '4796027481804', image: PHOTO, device: DEV }, { 'x-ml-ai-token': 'not a token' }); assert.equal(r2.status, 503);
   env.AI_GATEWAY_API_KEY = 'gw'; const r3 = await call({ code: '4796027481811', image: PHOTO, device: DEV }, { 'x-ml-ai-token': tok }); assert.equal(lastAuth, 'Bearer gw', 'a key wins when set');
+});
+await test('a Google AI Studio key (GEMINI_API_KEY) is used first, with Google\'s endpoint and model name', async () => {
+  table = {}; env.GEMINI_API_KEY = 'gem'; ai = JSON.stringify({ barcode_digits: CAN, brand: 'Kik', company: 'C' });
+  const r = await call({ code: CAN, image: PHOTO, device: DEV }, { 'x-ml-ai-token': 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln' });
+  assert.equal(r.body.item.brand, 'Kik'); assert.equal(lastUrl, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
+  assert.equal(lastAuth, 'Bearer gem'); assert.equal(aiCalls.at(-1).model, 'gemini-2.5-flash-lite'); delete env.GEMINI_API_KEY;
 });
 await test('the route is POST-only, allowed past the write guard, and Open Food Facts hits are kept with the brand owner', async () => {
   assert.ok(src.includes('"bc-linkcheck","identify"].includes(u.searchParams.get("api"))'));

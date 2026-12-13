@@ -395,10 +395,12 @@ const ID_PROMPT="You read product packaging. Look only at what is printed in the
  "Use an empty string for anything you cannot read clearly. Never guess or use outside knowledge.";
 // The AI Gateway accepts either a key (secret AI_GATEWAY_API_KEY) or the Vercel project's own short-lived OIDC token, which
 // the Vercel bridge passes on for this one route (header x-ml-ai-token). The token is used for this call only, never stored.
-async function idReadLabel(image,token){const key=Deno.env.get("AI_GATEWAY_API_KEY")||token;if(!key)return {error:"not_configured"};
- const body={model:ID_MODEL,temperature:0,max_tokens:300,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:ID_PROMPT},{type:"image_url",image_url:{url:image}}]}]};
- let r;try{r=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(11000)});}catch{return {error:"unavailable"};}
- if(!r.ok){let why="";try{const e=await r.json();why=String(e?.error?.type||e?.error?.code||e?.error?.message||"").replace(/[^\w .:-]/g," ").slice(0,80);}catch{}return {error:"unavailable",detail:"gateway "+r.status+(why?" "+why:"")};}
+// A Google AI Studio key (secret GEMINI_API_KEY, free tier, no card) is used first, through Google's OpenAI-compatible endpoint.
+async function idReadLabel(image,token){const gem=Deno.env.get("GEMINI_API_KEY"),key=gem||Deno.env.get("AI_GATEWAY_API_KEY")||token;if(!key)return {error:"not_configured"};
+ const endpoint=gem?"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions":"https://ai-gateway.vercel.sh/v1/chat/completions";
+ const body={model:gem?ID_MODEL.replace(/^google\//,""):ID_MODEL,temperature:0,max_tokens:300,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:ID_PROMPT},{type:"image_url",image_url:{url:image}}]}]};
+ let r;try{r=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(11000)});}catch{return {error:"unavailable"};}
+ if(!r.ok){let why="";try{const e=await r.json();const x=Array.isArray(e)?e[0]:e;why=String(x?.error?.type||x?.error?.status||x?.error?.code||"").replace(/[^\w .:-]/g," ").slice(0,80);}catch{}return {error:"unavailable",detail:(gem?"gemini ":"gateway ")+r.status+(why?" "+why:"")};}
  let text="";try{const j=await r.json();text=String(j?.choices?.[0]?.message?.content??"");}catch{return {error:"unavailable"};}
  const m=text.match(/\{[\s\S]*\}/);let o;try{o=JSON.parse(m?m[0]:text);}catch{return {error:"unreadable"};}
  if(!o||typeof o!=="object")return {error:"unreadable"};

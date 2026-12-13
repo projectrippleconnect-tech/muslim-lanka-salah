@@ -12,7 +12,8 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Tests: `tests/unit/test-v62.mjs` 14; `tests/browser/test-browser-v62.py` 25 (fake camera and BarcodeDetector); `supabase/tests/barcode_identify.test.sql` 16 and the full DB run; v61 (one check now allows the identify call), v58, v57, v56, v54–v48, v45-sw, v41, v36, v29, qa pass on v62; unit 54/54.
 - Owner approved all three steps in chat (23:17). Migration applied with the Supabase connector as **20261213174817** (file renamed to match); checked: RLS on, anon cannot read the table or call the functions, 0 rows.
 - AI key: the connector's secret prompt can only take a value typed by the owner, and creating a key here would put it in chat. Instead **bridge 14** passes the Vercel project's own short-lived OIDC token (header `x-vercel-oidc-token`) to the app server for `POST ?api=identify` only, as `x-ml-ai-token`; the server uses it for the AI Gateway call when no `AI_GATEWAY_API_KEY` is set. No stored key. Bridge previews now use the stage app (`VERCEL_ENV=preview`). Bridge tests 9, server tests 15.
-- Not yet: deploys, real-phone test.
+- Probe (workflow `identify-probe.yml`, made-up label, barcode 2000000000008) through bridge 14 preview `dpl_MMNcZbMA7Vw37MWnqbvt88NjXQrC` → stage: the OIDC token reached the server, but the AI Gateway answered **403 customer_verification_required** (Vercel needs a card on file even for free credits; the owner has none). Added a free alternative: secret `GEMINI_API_KEY` (Google AI Studio, no card) through Google's OpenAI-compatible endpoint, used first when set.
+- Not yet: Gemini key, production deploys, real-phone test.
 
 ## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
 
