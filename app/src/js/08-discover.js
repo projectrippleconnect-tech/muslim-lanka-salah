@@ -14,7 +14,7 @@ async function hacLoad(force=false){if(hac.data&&!force&&hac.fresh)return hac.da
  let cached=null;try{const c=JSON.parse(localStorage.getItem('ml.hac.v1')||'null');if(c&&hacValid(c.d)&&Number.isFinite(c.t))cached=c}catch{}
  if(cached&&!hac.data)hac.data=hacPrepare(cached.d);
  if(cached&&!force&&Date.now()-cached.t<6*3600000){hac.fresh=true;return hac.data}
- hac.loading=(async()=>{try{const r=await fetch('?api=hac',{headers:{accept:'application/json'}});if(!r.ok)throw Error('hac '+r.status);const d=await r.json();if(!hacValid(d))throw Error('bad');hac.data=hacPrepare(d);hac.fresh=true;hac.error=false;try{localStorage.setItem('ml.hac.v1',JSON.stringify({t:Date.now(),d}))}catch{}}catch{hac.error=!hac.data}finally{hac.loading=null}return hac.data})();
+ hac.loading=(async()=>{try{const r=await fetch('?api=hac',{headers:{accept:'application/json'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('hac '+r.status);const d=await r.json();if(!hacValid(d))throw Error('bad');hac.data=hacPrepare(d);hac.fresh=true;hac.error=false;try{localStorage.setItem('ml.hac.v1',JSON.stringify({t:Date.now(),d}))}catch{}}catch{hac.error=!hac.data}finally{hac.loading=null}return hac.data})();
  return hac.loading}
 function hacStatus(t){const s=$('dscStatus');if(s)s.textContent=t||''}
 function hacResults(nodes){const r=$('dscResults');if(r)r.replaceChildren(...nodes)}
@@ -72,17 +72,48 @@ async function hacSearch(){const q=($('dscInput').value||'').trim();if(!q)return
 function hacBarcodeValid(code){if(!/^\d+$/.test(code)||![8,12,13,14].includes(code.length))return false;let sum=0;for(let i=code.length-2,j=0;i>=0;i--,j++)sum+=Number(code[i])*(j%2?1:3);return (10-sum%10)%10===Number(code.at(-1))}
 function hacMatchBrand(text){const k=hacCanon(text);if(k.length<2||!hac.data)return null;const live=hac.data.brands;const exact=live.find(b=>b.key===k);if(exact)return exact;
  return live.filter(b=>b.key.length>=4&&k.includes(b.key)).sort((a,b)=>b.key.length-a.key.length)[0]||null}
+// v61: the scan never hangs (time limits on every request), says what it is doing, and still gives a result when the barcode
+// is not in the open product database (most Sri Lankan products are not): the reader types the brand on the pack, both checks
+// run on that brand, the phone remembers it for that barcode, and the reader can send it to us to add for everyone.
+Object.assign(UI.en,{scLooking:'Looking up this barcode…',scSlow:'The barcode lookup took too long.',scUnknownV:'Product not identified',scUnknownS:'Type the brand to check',scAsk:'We don\'t know this barcode yet. What brand name is on the pack?',scBrandPh:'Brand name on the pack',scCheck:'Check',scYours:'Brand you entered: {brand}',scChange:'Change brand',scShare:'Add this barcode for everyone',scShared:'Thank you. We will check it before it is added.',scSimilar:'Similar names in the HAC list (check the pack):',gs1lk:'Barcode issued by GS1 Sri Lanka (479)',gs1lkD:'Usually a Sri Lankan company. The label shows who makes it.'});
+Object.assign(UI.ta,{scLooking:'இந்தப் பார்கோடைத் தேடுகிறது…',scSlow:'பார்கோடு தேடல் அதிக நேரம் எடுத்தது.',scUnknownV:'பொருள் அடையாளம் காணப்படவில்லை',scUnknownS:'சரிபார்க்க பிராண்டைத் தட்டச்சு செய்யவும்',scAsk:'இந்தப் பார்கோடு எமக்கு இன்னும் தெரியாது. பொதியில் உள்ள பிராண்ட் பெயர் என்ன?',scBrandPh:'பொதியில் உள்ள பிராண்ட் பெயர்',scCheck:'சரிபார்',scYours:'நீங்கள் உள்ளிட்ட பிராண்ட்: {brand}',scChange:'பிராண்டை மாற்று',scShare:'இந்தப் பார்கோடை அனைவருக்கும் சேர்க்கவும்',scShared:'நன்றி. சேர்ப்பதற்கு முன் சரிபார்ப்போம்.',scSimilar:'HAC பட்டியலில் ஒத்த பெயர்கள் (பொதியைச் சரிபார்க்கவும்):',gs1lk:'GS1 Sri Lanka வழங்கிய பார்கோடு (479)',gs1lkD:'பொதுவாக இலங்கை நிறுவனம். தயாரிப்பாளர் யார் என்பதை லேபிள் காட்டும்.'});
+Object.assign(UI.si,{scLooking:'මෙම බාර්කෝඩය සොයමින්…',scSlow:'බාර්කෝඩ් සෙවීමට වැඩි කාලයක් ගියේය.',scUnknownV:'නිෂ්පාදනය හඳුනා නොගැනිණි',scUnknownS:'පරීක්ෂා කිරීමට වෙළඳ නාමය ටයිප් කරන්න',scAsk:'මෙම බාර්කෝඩය අපි තවම නොදනිමු. ඇසුරුමේ ඇති වෙළඳ නාමය කුමක්ද?',scBrandPh:'ඇසුරුමේ ඇති වෙළඳ නාමය',scCheck:'පරීක්ෂා කරන්න',scYours:'ඔබ ඇතුළත් කළ වෙළඳ නාමය: {brand}',scChange:'වෙළඳ නාමය වෙනස් කරන්න',scShare:'මෙම බාර්කෝඩය සැමට එක් කරන්න',scShared:'ස්තූතියි. එක් කිරීමට පෙර අපි පරීක්ෂා කරන්නෙමු.',scSimilar:'HAC ලැයිස්තුවේ සමාන නම් (ඇසුරුම පරීක්ෂා කරන්න):',gs1lk:'GS1 Sri Lanka නිකුත් කළ බාර්කෝඩය (479)',gs1lkD:'සාමාන්‍යයෙන් ශ්‍රී ලාංකීය සමාගමකි. නිෂ්පාදකයා ලේබලයේ ඇත.'});
+function scWithin(p,ms){return Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))])}
+// Brands the reader typed for barcodes we did not know. On this phone only, the newest 200.
+function scMemo(){try{const m=JSON.parse(localStorage.getItem('ml.scanbrand.v1')||'{}');return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}catch{return {}}}
+function scRemembered(code){const v=scMemo()[code];return v&&typeof v.b==='string'&&v.b.trim()?v.b.trim().slice(0,100):''}
+function scRemember(code,brand){try{const m=scMemo();if(brand)m[code]={b:brand.slice(0,100),t:Date.now()};else delete m[code];const keep=Object.entries(m).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).slice(0,200);localStorage.setItem('ml.scanbrand.v1',JSON.stringify(Object.fromEntries(keep)))}catch{}}
+function scGs1(code){if(!/^479\d{10}$/.test(code))return null;const c=safeElement('div','dsc-note sc-gs1');c.append(safeElement('strong','',u('gs1lk')),document.createTextNode(' · '+u('gs1lkD')));return c}
+// A brand the reader typed: exact or contained HAC brand first; otherwise up to 3 similar names, shown only as "similar".
+function scHacFor(brand){const hit=hacMatchBrand(brand);if(hit)return {hit,similar:[]};return {hit:null,similar:hacSearchBrands(brand).filter(b=>b.status!=='delisted').slice(0,3)}}
+function scAskBox(code,pre){const box=safeElement('form','sc-ask');box.append(safeElement('p','sc-ask-q',u('scAsk')));
+ const row=safeElement('div','dsc-search sc-ask-row'),inp=document.createElement('input');inp.type='text';inp.id='scBrandIn';inp.maxLength=100;inp.placeholder=u('scBrandPh');inp.setAttribute('aria-label',u('scBrandPh'));inp.autocomplete='off';inp.value=pre||'';
+ const go=safeElement('button','sc-ask-go',u('scCheck'));go.type='submit';row.append(inp,go);box.append(row);
+ box.onsubmit=e=>{e.preventDefault();const b=inp.value.trim().replace(/\s+/g,' ').slice(0,100);if(b.length<2){inp.focus();return}scRemember(code,b);scShowBrand(code,b,true)};return box}
+function scShareBtn(code,brand){const b=safeElement('button','dsc-linkbtn sc-share',u('scShare'));b.type='button';
+ b.onclick=async()=>{b.disabled=true;let ok=false,many=false;try{const r=await fetch('?api=bc-report',{method:'POST',headers:{'content-type':'application/json'},credentials:'omit',body:JSON.stringify({kind:'other',barcode:code,brand,note:'Barcode brand from a reader scan',device:bcDev()}),signal:AbortSignal.timeout(12000)});ok=r.ok;many=r.status===429}catch{}
+  b.replaceWith(safeElement('p','bc-note',ok?u('scShared'):many?u('bcRMany'):u('bcRFail')))};return b}
+// Results for a barcode we only know through the brand the reader typed.
+function scShowBrand(code,brand,typedNow){if(hac.mode!=='barcode')return;const prod=safeElement('div','dsc-product');prod.append(safeElement('small','',u('dscProduct')+' · '+code),safeElement('strong','',hacFmt('scYours',{brand})));
+ const ch=safeElement('button','dsc-linkbtn sc-change',u('scChange'));ch.type='button';ch.onclick=()=>{scRemember(code,'');scShowUnknown(code,brand)};prod.append(ch);
+ const {hit,similar}=scHacFor(brand);const nodes=[prod,...bcScanNodes({code,brand,name:'',hac:hit})];const g=scGs1(code);if(g)nodes.splice(2,0,g);
+ if(hit)nodes.push(safeElement('p','dsc-note',u('dscBrandMatch')),hacCard(hit));
+ else{nodes.push(safeElement('p','dsc-empty',hacFmt('dscBrandNotListed',{brand})));if(similar.length)nodes.push(safeElement('p','dsc-note',u('scSimilar')),...similar.map(hacCard));
+  const alt=safeElement('button','dsc-linkbtn',u('dscFindAlt'));alt.type='button';alt.onclick=()=>hacAlternatives(null);nodes.push(alt)}
+ if(typedNow)nodes.push(scShareBtn(code,brand));hacResults(nodes)}
+function scShowUnknown(code,pre,note){if(hac.mode!=='barcode')return;const nodes=[bcVerdict({unknown:true,code})];const g=scGs1(code);if(g)nodes.push(g);if(code.startsWith('729'))nodes.push(bc729Card());
+ if(note)nodes.push(safeElement('p','dsc-empty',note));nodes.push(scAskBox(code,pre));hacResults(nodes);const i=$('scBrandIn');if(i&&!pre)try{i.focus({preventScroll:true})}catch{}}
 async function hacBarcode(code){hac.mode='barcode';hacActive('dscScan');if(!hacBarcodeValid(code)){hacStatus(u('dscBadBarcode'));hacResults([]);return}
- hacStatus(u('dscLoading'));let item=null;const bcReady=bcLoad().catch(()=>null);
- try{const r=await fetch('?api=lookup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'product',q:code})});if(!r.ok)throw Error('lookup');const j=await r.json();item=Array.isArray(j.items)?j.items[0]:null}
- catch{hacStatus(u('dscLookupFailed'));hacResults([]);return}
- if(hac.mode!=='barcode')return;hacStatus('');
- await bcReady;if(hac.mode!=='barcode')return;
- if(!item||typeof item.name!=='string'||!item.name){hacResults([...bcScanNodes({code}),safeElement('p','dsc-empty',u('dscProductUnknown'))]);return}
+ hacStatus(u('scLooking'));hacResults([]);const run=hac.run=(hac.run||0)+1;const live=()=>hac.mode==='barcode'&&hac.run===run;
+ const bcReady=scWithin(bcLoad().catch(()=>null),9000);let item=null,failed=false;
+ try{const r=await fetch('?api=lookup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'product',q:code}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('lookup');const j=await r.json();item=Array.isArray(j.items)?j.items[0]:null}
+ catch(e){failed=['TimeoutError','AbortError'].includes(e?.name)?'slow':'down'}
+ await bcReady;if(!live())return;hacStatus('');
+ if(!item||typeof item.name!=='string'||!item.name){const mine=scRemembered(code);if(mine){scShowBrand(code,mine,false);return}scShowUnknown(code,'',failed==='slow'?u('scSlow'):failed?u('dscLookupFailed'):'');return}
  const brandText=typeof item.brand==='string'?item.brand.split(',')[0].trim().slice(0,100):'';
  const prod=safeElement('div','dsc-product');prod.append(safeElement('small','',u('dscProduct')+' · '+code),safeElement('strong','',item.name.slice(0,160)));if(brandText)prod.append(safeElement('span','',brandText));
  const src=item.external_catalog?.source_url;if(typeof src==='string'&&src.startsWith('https://world.openfoodfacts.org/'))prod.append(hacLink(u('dscProductData'),src));
- const hit=hacMatchBrand(brandText)||hacMatchBrand(item.name);const nodes=[prod,...bcScanNodes({code,brand:brandText,name:item.name,hac:hit})];
+ const hit=hacMatchBrand(brandText)||hacMatchBrand(item.name);const nodes=[prod,...bcScanNodes({code,brand:brandText,name:item.name,hac:hit})];const g=scGs1(code);if(g)nodes.splice(2,0,g);
  if(hit)nodes.push(safeElement('p','dsc-note',u('dscBrandMatch')),hacCard(hit));
  else{nodes.push(safeElement('p','dsc-empty',hacFmt('dscBrandNotListed',{brand:brandText||item.name.slice(0,60)})));const alt=safeElement('button','dsc-linkbtn',u('dscFindAlt'));alt.type='button';alt.onclick=()=>hacAlternatives(null);nodes.push(alt)}
  hacResults(nodes)}
