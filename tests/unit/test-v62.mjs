@@ -9,7 +9,7 @@ const code = src.slice(src.indexOf('// v62: identify a barcode'), src.indexOf('D
 assert.ok(code.length > 1000, 'identify block found');
 const ean = b => { let s = 0; for (let i = 0; i < b.length; i++) s += Number(b[i]) * (i % 2 ? 3 : 1); return b + ((10 - s % 10) % 10); };
 const CAN = '4796027481798';
-let table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
+let lastAuth = '', table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
 const json = (o, ok = true, status = 200) => ({ ok, status, json: async () => o });
 const fakeFetch = async (url, init = {}) => {
   url = String(url);
@@ -20,13 +20,13 @@ const fakeFetch = async (url, init = {}) => {
   }
   if (url === 'https://db.test/rest/v1/rpc/barcode_put') { const b = JSON.parse(init.body); puts.push(b); table[b.p_code] = { code: b.p_code, name: b.p_name, brand: b.p_brand, company: b.p_company, source: b.p_source }; return json({ saved: true }); }
   if (url === 'https://db.test/rest/v1/rpc/barcode_ai_quota') { assert.match(JSON.parse(init.body).p_device_hash, /^[0-9a-f]{64}$/); return json(quotaOk); }
-  if (url === 'https://ai-gateway.vercel.sh/v1/chat/completions') { aiCalls.push(JSON.parse(init.body)); assert.equal(init.headers.authorization, 'Bearer gw'); return ai ? json({ choices: [{ message: { content: ai } }] }) : json({}, false, 500); }
+  if (url === 'https://ai-gateway.vercel.sh/v1/chat/completions') { aiCalls.push(JSON.parse(init.body)); lastAuth = init.headers.authorization; return ai ? json({ choices: [{ message: { content: ai } }] }) : json({}, false, 500); }
   throw Error('unexpected fetch ' + url);
 };
 const sent = []; const send = (x, status = 200) => ({ status, body: x });
 const Deno = { env: { get: k => env[k] } };
 const api = new Function('fetch', 'Deno', 'send', 'crypto', code + '\nreturn {identifyApi,idGuess,idKey};')(fakeFetch, Deno, send, globalThis.crypto);
-const call = async (body) => { const r = await api.identifyApi({ text: async () => typeof body === 'string' ? body : JSON.stringify(body) }); return r; };
+const call = async (body, hdr = {}) => { const r = await api.identifyApi({ headers: { get: k => hdr[k] ?? null }, text: async () => typeof body === 'string' ? body : JSON.stringify(body) }); return r; };
 const DEV = 'abcdefghijklmnopqrstuvwxyz012345';
 const PHOTO = 'data:image/jpeg;base64,' + 'A'.repeat(2000);
 
@@ -91,6 +91,13 @@ await test('AI gateway down or not configured: 503 with a clear message', async 
   ai = null; assert.equal((await call({ code: CAN, image: PHOTO, device: DEV })).status, 503);
   delete env.AI_GATEWAY_API_KEY; const r = await call({ code: CAN, image: PHOTO, device: DEV }); assert.equal(r.status, 503); assert.match(r.body.error, /not switched on/);
   env.AI_GATEWAY_API_KEY = 'gw';
+});
+await test('without a key, the Vercel OIDC token passed by the bridge is used for the AI call (and a bad one is ignored)', async () => {
+  table = {}; delete env.AI_GATEWAY_API_KEY; ai = JSON.stringify({ barcode_digits: CAN, brand: 'Kik', company: 'C' });
+  const tok = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln';
+  const r = await call({ code: CAN, image: PHOTO, device: DEV }, { 'x-ml-ai-token': tok }); assert.equal(r.body.item.brand, 'Kik'); assert.equal(lastAuth, 'Bearer ' + tok);
+  const r2 = await call({ code: '4796027481804', image: PHOTO, device: DEV }, { 'x-ml-ai-token': 'not a token' }); assert.equal(r2.status, 503);
+  env.AI_GATEWAY_API_KEY = 'gw'; const r3 = await call({ code: '4796027481811', image: PHOTO, device: DEV }, { 'x-ml-ai-token': tok }); assert.equal(lastAuth, 'Bearer gw', 'a key wins when set');
 });
 await test('the route is POST-only, allowed past the write guard, and Open Food Facts hits are kept with the brand owner', async () => {
   assert.ok(src.includes('"bc-linkcheck","identify"].includes(u.searchParams.get("api"))'));

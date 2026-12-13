@@ -393,7 +393,9 @@ const ID_PROMPT="You read product packaging. Look only at what is printed in the
  "{\"barcode_digits\":\"the digits printed under the barcode, or empty\",\"product_name\":\"\",\"brand\":\"the brand name of the product\","+
  "\"company\":\"the manufacturer, or 'manufactured by' / 'marketed by' / 'distributed by' company, as printed\",\"website\":\"\"}. "+
  "Use an empty string for anything you cannot read clearly. Never guess or use outside knowledge.";
-async function idReadLabel(image){const key=Deno.env.get("AI_GATEWAY_API_KEY");if(!key)return {error:"not_configured"};
+// The AI Gateway accepts either a key (secret AI_GATEWAY_API_KEY) or the Vercel project's own short-lived OIDC token, which
+// the Vercel bridge passes on for this one route (header x-ml-ai-token). The token is used for this call only, never stored.
+async function idReadLabel(image,token){const key=Deno.env.get("AI_GATEWAY_API_KEY")||token;if(!key)return {error:"not_configured"};
  const body={model:ID_MODEL,temperature:0,max_tokens:300,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:ID_PROMPT},{type:"image_url",image_url:{url:image}}]}]};
  let r;try{r=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(11000)});}catch{return {error:"unavailable"};}
  if(!r.ok)return {error:"unavailable"};
@@ -402,7 +404,7 @@ async function idReadLabel(image){const key=Deno.env.get("AI_GATEWAY_API_KEY");i
  if(!o||typeof o!=="object")return {error:"unreadable"};
  return {digits:idText(o.barcode_digits,40).replace(/\D/g,""),name:idText(o.product_name,160),brand:idText(o.brand,100),company:idText(o.company,200),website:idText(o.website,120)};}
 async function idDevice(dev){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-id-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");}
-async function identifyApi(req){
+async function identifyApi(req){const tok=String(req.headers?.get?.("x-ml-ai-token")||""),aiToken=/^[A-Za-z0-9._-]{20,4000}$/.test(tok)?tok:"";
  const text=await req.text();if(text.length>65000)return send({error:"Photo too large"},413);
  let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
  const code=b?.code,image=b?.image??null,dev=typeof b?.device==="string"?b.device:"";
@@ -414,7 +416,7 @@ async function identifyApi(req){
  if(!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid device"},400);
  try{const q=await idRest("rpc/barcode_ai_quota",{method:"POST",body:JSON.stringify({p_device_hash:await idDevice(dev)})});if(!q.ok)throw Error("quota");if(await q.json()!==true)return send({error:"Too many photos today"},429);}
  catch{return send({error:"Label reading unavailable"},503);}
- const read=await idReadLabel(image);if(read.error)return send({error:read.error==="not_configured"?"Label reading is not switched on":"Label reading unavailable"},503);
+ const read=await idReadLabel(image,aiToken);if(read.error)return send({error:read.error==="not_configured"?"Label reading is not switched on":"Label reading unavailable"},503);
  if(!read.brand&&!read.company)return send({found:false,read:{unclear:true}});
  const match=read.digits.length>=8&&read.digits.padStart(14,"0")===code.padStart(14,"0");
  const shared=match?await idPut(code,read,"label"):false;

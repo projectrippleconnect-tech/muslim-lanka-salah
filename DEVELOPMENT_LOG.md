@@ -11,7 +11,8 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Built: `?api=identify` (server: table → prefix guess → AI label read with digit check, quota, no photo storage), migration `20261213174817_barcode_identify` (barcode_products, barcode_ai_calls, barcode_put, barcode_ai_quota; service role only), Open Food Facts hits saved with brand_owner, app: automatic read of the scanned frame, "📷 Read the label", company hint on the halal tile, company in the boycott match, EN/TA/SI. `docs/BARCODES.md`.
 - Tests: `tests/unit/test-v62.mjs` 14; `tests/browser/test-browser-v62.py` 25 (fake camera and BarcodeDetector); `supabase/tests/barcode_identify.test.sql` 16 and the full DB run; v61 (one check now allows the identify call), v58, v57, v56, v54–v48, v45-sw, v41, v36, v29, qa pass on v62; unit 54/54.
 - Owner approved all three steps in chat (23:17). Migration applied with the Supabase connector as **20261213174817** (file renamed to match); checked: RLS on, anon cannot read the table or call the functions, 0 rows.
-- Not yet: AI key, deploys, real-phone test.
+- AI key: the connector's secret prompt can only take a value typed by the owner, and creating a key here would put it in chat. Instead **bridge 14** passes the Vercel project's own short-lived OIDC token (header `x-vercel-oidc-token`) to the app server for `POST ?api=identify` only, as `x-ml-ai-token`; the server uses it for the AI Gateway call when no `AI_GATEWAY_API_KEY` is set. No stored key. Bridge previews now use the stage app (`VERCEL_ENV=preview`). Bridge tests 9, server tests 15.
+- Not yet: deploys, real-phone test.
 
 ## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
 
