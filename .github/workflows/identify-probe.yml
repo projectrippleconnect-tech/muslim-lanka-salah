@@ -1,0 +1,57 @@
+name: Label reading probe
+
+# End-to-end check of v62 label reading through a bridge deployment (a preview uses the stage app): draws a made-up label
+# with barcode 2000000000008 (GS1 "in-store" range, never a real product), sends it to ?api=identify, then asks again without
+# a photo to see that the read was kept. Runs on a push to claude/identify-probe; the bridge address is in
+# .github/identify-probe-url. Writes one test row to barcode_products, which is deleted afterwards (code 2000000000008).
+on:
+  push:
+    branches: ['claude/identify-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow==11.0.0
+      - name: Draw a test label
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import base64, io, json, random, string
+          img = Image.new('RGB', (900, 600), (180, 20, 30)); d = ImageDraw.Draw(img)
+          def font(n):
+              try: return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', n)
+              except Exception: return ImageFont.load_default()
+          d.text((40, 30), 'PROBE COLA', fill='white', font=font(70))
+          d.text((40, 140), 'Manufactured by: Example Probe Beverages (Pvt) Ltd', fill='white', font=font(28))
+          d.text((40, 185), 'Colombo, Sri Lanka', fill='white', font=font(28))
+          d.rectangle((40, 260, 560, 520), fill='white')
+          x = 60
+          for i in range(95):
+              w = 2 if (i * 7) % 3 else 4
+              if i % 2 == 0: d.rectangle((x, 275, x + w - 1, 460), fill='black')
+              x += 5
+          d.text((70, 470), '2 000000 000008', fill='black', font=font(36))
+          for q in (80, 65, 50, 40):
+              buf = io.BytesIO(); img.save(buf, 'JPEG', quality=q); data = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+              if len(data) < 60000: break
+          dev = ''.join(random.choice(string.ascii_letters) for _ in range(32))
+          json.dump({'code': '2000000000008', 'image': data, 'device': dev}, open('photo.json', 'w'))
+          json.dump({'code': '2000000000008'}, open('plain.json', 'w'))
+          print('photo request bytes', len(open('photo.json').read()))
+          PY
+      - name: Read the label, then ask again without a photo
+        run: |
+          URL=$(tr -d ' \n' < .github/identify-probe-url)
+          case "$URL" in https://muslim-lanka-live*.vercel.app) ;; *) echo "Only muslim-lanka-live Vercel addresses"; exit 1;; esac
+          echo "## Label reading probe" >> "$GITHUB_STEP_SUMMARY"
+          for f in photo plain; do
+            code=$(curl -s -o out.json -w '%{http_code}' --max-time 30 -X POST -H 'content-type: application/json' --data-binary @$f.json "$URL/?api=identify")
+            echo "$f: HTTP $code $(head -c 600 out.json)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          curl -s -D - -o /dev/null "$URL/?api=status" | grep -i 'x-muslim-lanka-html-bridge' | tee -a "$GITHUB_STEP_SUMMARY"
