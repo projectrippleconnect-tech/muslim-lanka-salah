@@ -398,7 +398,7 @@ const ID_PROMPT="You read product packaging. Look only at what is printed in the
 async function idReadLabel(image,token){const key=Deno.env.get("AI_GATEWAY_API_KEY")||token;if(!key)return {error:"not_configured"};
  const body={model:ID_MODEL,temperature:0,max_tokens:300,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:ID_PROMPT},{type:"image_url",image_url:{url:image}}]}]};
  let r;try{r=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(11000)});}catch{return {error:"unavailable"};}
- if(!r.ok)return {error:"unavailable"};
+ if(!r.ok){let why="";try{const e=await r.json();why=String(e?.error?.type||e?.error?.code||e?.error?.message||"").replace(/[^\w .:-]/g," ").slice(0,80);}catch{}return {error:"unavailable",detail:"gateway "+r.status+(why?" "+why:"")};}
  let text="";try{const j=await r.json();text=String(j?.choices?.[0]?.message?.content??"");}catch{return {error:"unavailable"};}
  const m=text.match(/\{[\s\S]*\}/);let o;try{o=JSON.parse(m?m[0]:text);}catch{return {error:"unreadable"};}
  if(!o||typeof o!=="object")return {error:"unreadable"};
@@ -416,7 +416,7 @@ async function identifyApi(req){const tok=String(req.headers?.get?.("x-ml-ai-tok
  if(!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid device"},400);
  try{const q=await idRest("rpc/barcode_ai_quota",{method:"POST",body:JSON.stringify({p_device_hash:await idDevice(dev)})});if(!q.ok)throw Error("quota");if(await q.json()!==true)return send({error:"Too many photos today"},429);}
  catch{return send({error:"Label reading unavailable"},503);}
- const read=await idReadLabel(image,aiToken);if(read.error)return send({error:read.error==="not_configured"?"Label reading is not switched on":"Label reading unavailable"},503);
+ const read=await idReadLabel(image,aiToken);if(read.error)return send({error:read.error==="not_configured"?"Label reading is not switched on":"Label reading unavailable",...(read.detail?{detail:read.detail}:{})},503);
  if(!read.brand&&!read.company)return send({found:false,read:{unclear:true}});
  const match=read.digits.length>=8&&read.digits.padStart(14,"0")===code.padStart(14,"0");
  const shared=match?await idPut(code,read,"label"):false;
