@@ -16,7 +16,9 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 - Owner did not want to set up a Google key and asked for another way. **v62b, shared naming** (no account, no key): migration `20261213191901_barcode_votes` (barcode_votes, barcode_vote(), source 'reader'); `?api=identify` takes a typed brand as a vote and returns a suggestion from other people's votes plus `labels` (whether label reading is switched on); the app votes automatically when a brand is typed, asks the next scanner "Is that what the pack says?", and hides the photo button when there is no AI key. DB test 10/10, server 19, browser 30.
 - Bridge 14 (OIDC) stays in the repo but is not deployed to production: without a card on the Vercel team the AI Gateway refuses it.
 - Owner approved all (00:48). `barcode_votes` applied as **20261213191901** (file renamed); checked: RLS on, anon cannot read or call it.
-- Not yet: production deploys, real-phone test.
+- Stage probe through the bridge-14 preview: vote 1 → suggestion shown; vote 2 → published as `reader`; lookup → found. Test rows (2000000000008) deleted afterwards; tables empty.
+- **Production:** PR #92 merged as `756999a`; `Deploy production` run 49155702911 succeeded on its second attempt (first: Supabase CLI download rate limit) → `muslim-lanka-web`, sha256 `241fcb7f…`. Live check: 4796027481798 answered through `?api=identify`; no rows written by the check. Bridge 14 not deployed to production.
+- Not yet: real-phone test.
 
 ## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
 
