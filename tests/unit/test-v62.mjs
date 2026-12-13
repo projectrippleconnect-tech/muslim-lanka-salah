@@ -9,10 +9,12 @@ const code = src.slice(src.indexOf('// v62: identify a barcode'), src.indexOf('D
 assert.ok(code.length > 1000, 'identify block found');
 const ean = b => { let s = 0; for (let i = 0; i < b.length; i++) s += Number(b[i]) * (i % 2 ? 3 : 1); return b + ((10 - s % 10) % 10); };
 const CAN = '4796027481798';
-let lastUrl = '', lastAuth = '', table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
+let votes = [], voteCalls = [], lastUrl = '', lastAuth = '', table = {}, quotaOk = true, ai = null, aiCalls = [], puts = [], env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'srv', AI_GATEWAY_API_KEY: 'gw' };
 const json = (o, ok = true, status = 200) => ({ ok, status, json: async () => o });
 const fakeFetch = async (url, init = {}) => {
   url = String(url);
+  if (url.startsWith('https://db.test/rest/v1/barcode_votes')) return json(votes.filter(v => url.includes('code=eq.' + v.code)));
+  if (url === 'https://db.test/rest/v1/rpc/barcode_vote') { const b = JSON.parse(init.body); voteCalls.push(b); if (b.p_brand === 'Busy') return json({ code: '54000' }, false, 400); return json({ votes: 2, published: true }); }
   if (url.startsWith('https://db.test/rest/v1/barcode_products')) {
     const u = new URL(url); const eq = u.searchParams.get('code');
     if (eq.startsWith('eq.')) return json(table[eq.slice(3)] ? [table[eq.slice(3)]] : []);
@@ -37,7 +39,7 @@ await test('bad barcode and bad photo are refused', async () => {
   assert.equal((await call('{bad')).status, 400);
 });
 await test('unknown barcode without a photo: not found, no guess, no AI call', async () => {
-  const r = await call({ code: CAN }); assert.deepEqual(r.body, { found: false, guess: null }); assert.equal(aiCalls.length, 0);
+  const r = await call({ code: CAN }); assert.deepEqual(r.body, { found: false, labels: true, guess: null, suggestion: null }); assert.equal(aiCalls.length, 0);
 });
 await test('company guess: one known barcode sharing 9+ digits', async () => {
   table[ean('479602748100')] = { code: ean('479602748100'), brand: 'Kik Cola', company: 'Ceylon Beverage Can (Pvt) Ltd', source: 'open_food_facts' };
@@ -59,7 +61,7 @@ await test('company names match without Pvt / Ltd / Private / Limited', async ()
 await test('a stored answer is returned first, without an AI call', async () => {
   table = { [CAN]: { code: CAN, name: 'Cola', brand: 'Kik', company: 'Ceylon Beverage Can', source: 'staff' } };
   const r = await call({ code: CAN, image: PHOTO, device: DEV });
-  assert.deepEqual(r.body, { found: true, item: { name: 'Cola', brand: 'Kik', company: 'Ceylon Beverage Can', source: 'staff' } }); assert.equal(aiCalls.length, 0);
+  assert.deepEqual(r.body, { found: true, labels: true, item: { name: 'Cola', brand: 'Kik', company: 'Ceylon Beverage Can', source: 'staff' } }); assert.equal(aiCalls.length, 0);
 });
 await test('photo: the label is read and kept for everyone when the barcode digits match', async () => {
   table = {}; ai = JSON.stringify({ barcode_digits: '4 796027 481798', product_name: 'Cola 250ml', brand: 'Kik', company: 'Ceylon Beverage Can (Pvt) Ltd', website: 'www.example.lk' });
@@ -104,6 +106,22 @@ await test('a Google AI Studio key (GEMINI_API_KEY) is used first, with Google\'
   const r = await call({ code: CAN, image: PHOTO, device: DEV }, { 'x-ml-ai-token': 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln' });
   assert.equal(r.body.item.brand, 'Kik'); assert.equal(lastUrl, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
   assert.equal(lastAuth, 'Bearer gem'); assert.equal(aiCalls.at(-1).model, 'gemini-2.5-flash-lite'); delete env.GEMINI_API_KEY;
+});
+await test('v62b: a typed brand is a vote (needs a device, no AI call); the daily limit says so', async () => {
+  const before = aiCalls.length;
+  const r = await call({ code: CAN, brand: '  Kik <b>Cola</b> ', company: 'Ceylon Beverage Can', device: DEV });
+  assert.deepEqual(r.body, { saved: true, votes: 2, published: true }); assert.equal(aiCalls.length, before);
+  assert.equal(voteCalls.at(-1).p_brand, 'Kik b Cola /b'); assert.equal(voteCalls.at(-1).p_code, CAN); assert.match(voteCalls.at(-1).p_device_hash, /^[0-9a-f]{64}$/);
+  assert.equal((await call({ code: CAN, brand: 'Kik' })).status, 400, 'needs a device');
+  assert.equal((await call({ code: CAN, brand: 'K', device: DEV })).status, 400, 'too short');
+  assert.equal((await call({ code: CAN, brand: 'Busy', device: DEV })).status, 429);
+});
+await test('v62b: an unknown barcode with a vote from someone else comes back as a suggestion, with the count', async () => {
+  table = {}; votes = [{ code: CAN, brand: 'Kik Cola', brand_key: 'kikcola', company: null }, { code: CAN, brand: 'KIK COLA', brand_key: 'kikcola', company: 'CBC' }, { code: CAN, brand: 'Other', brand_key: 'other', company: null }];
+  const r = await call({ code: CAN }); assert.deepEqual(r.body.suggestion, { brand: 'Kik Cola', company: 'CBC', votes: 2 }); votes = [];
+});
+await test('v62b: "labels" is false without a Gemini or gateway key, so the app hides the photo button', async () => {
+  delete env.AI_GATEWAY_API_KEY; assert.equal((await call({ code: CAN })).body.labels, false); env.AI_GATEWAY_API_KEY = 'gw';
 });
 await test('the route is POST-only, allowed past the write guard, and Open Food Facts hits are kept with the brand owner', async () => {
   assert.ok(src.includes('"bc-linkcheck","identify"].includes(u.searchParams.get("api"))'));

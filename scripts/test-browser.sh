@@ -88,7 +88,6 @@ run 'APP_HTML=app/snapshots/live-v47.html python tests/browser/test-browser-v29.
 run 'python tests/browser/test-browser-v48.py'
 run 'python tests/browser/test-browser-v49.py'
 run 'python tests/browser/test-browser-v62.py'
-run 'APP_HTML=app/snapshots/live-v62.html python tests/browser/test-browser-v61.py'
 run 'APP_HTML=app/snapshots/live-v62.html python tests/browser/test-browser-v58.py'
 run 'APP_HTML=app/snapshots/live-v62.html python tests/browser/test-browser-v57.py'
 run 'APP_HTML=app/snapshots/live-v62.html python tests/browser/test-browser-v56.py'

@@ -24,15 +24,22 @@ BLUR = ean('479555555556')                  # unknown: the photo shows other dig
 LIMIT = ean('479555555557')                 # unknown: today's reads used up
 COKE_CO = ean('479111111111')               # table: company only, Coca-Cola's Sri Lanka bottler
 CAMERA = ean('479777777777')                # scanned with the camera: the frame is read automatically
-OFF = ean('890100000001')                   # Open Food Facts knows it, with the brand owner
+OFF = ean('890100000001')
+SUGG = ean('479333333333')                  # someone else named it: suggested, the reader confirms
+NOLAB = ean('479444444444')                 # label reading switched off on the server: no photo button                   # Open Food Facts knows it, with the brand owner
 REQ, POSTS = [], []
+VOTES = []
 def identify(b):
     code, img = b.get('code'), b.get('image')
+    if 'brand' in b:
+        VOTES.append(b); return 200, {'saved': True, 'votes': 2 if code == SUGG else 1, 'published': code == SUGG}
+    if code == NOLAB: return 200, {'found': False, 'labels': False, 'guess': None, 'suggestion': None}
+    if code == SUGG and not img: return 200, {'found': False, 'labels': True, 'guess': None, 'suggestion': {'brand': 'Elephant House', 'company': 'Ceylon Cold Stores PLC', 'votes': 1}}
     if code == CAN: return 200, {'found': True, 'item': {'name': 'Cola 250ml', 'brand': 'Kik', 'company': 'Ceylon Beverage Can (Pvt) Ltd', 'source': 'label'}}
     if code == COKE_CO: return 200, {'found': True, 'item': {'name': '', 'brand': '', 'company': 'Coca-Cola Beverages Sri Lanka Ltd', 'source': 'staff'}}
     if not img:
-        if code == GUESS: return 200, {'found': False, 'guess': {'company': 'Ceylon Beverage Can (Pvt) Ltd', 'brand': '', 'known': 2, 'digits': 10}}
-        return 200, {'found': False, 'guess': None}
+        if code == GUESS: return 200, {'found': False, 'labels': True, 'guess': {'company': 'Ceylon Beverage Can (Pvt) Ltd', 'brand': '', 'known': 2, 'digits': 10}}
+        return 200, {'found': False, 'labels': True, 'guess': None, 'suggestion': None}
     if code == LIMIT: return 429, {'error': 'Too many photos today'}
     if code == BLUR: return 200, {'found': True, 'item': {'name': 'Ginger Beer', 'brand': 'Elephant House', 'company': 'Ceylon Cold Stores PLC', 'source': 'label', 'digits_match': False, 'shared': False}}
     if code in (PHOTO, CAMERA): return 200, {'found': True, 'item': {'name': 'Orange 1L', 'brand': 'Elephant House', 'company': 'Ceylon Cold Stores PLC', 'source': 'label', 'digits_match': True, 'shared': True}}
@@ -122,6 +129,23 @@ with sync_playwright() as p:
     # 6. Daily cap.
     lookup(LIMIT, '#idPhotoIn'); page.set_input_files('#idPhotoIn', files=[{'name': 'l.jpg', 'mimeType': 'image/jpeg', 'buffer': JPG}]); page.wait_for_selector('text=used today', timeout=8000)
     check('daily cap: says so and still offers the brand question', page.locator('#scBrandIn').count() == 1)
+
+    # 6b. Typed brand: sent as a vote automatically, no button.
+    t = lookup(ean('479555555601'), '#scBrandIn'); VOTES.clear()
+    page.fill('#scBrandIn', 'Kik Cola'); page.press('#scBrandIn', 'Enter'); page.wait_for_selector('text=When one more person names the same brand', timeout=6000)
+    check('typed brand: sent by itself as a vote with the device id, and says one more person is needed', len(VOTES) == 1 and VOTES[0]['brand'] == 'Kik Cola' and len(VOTES[0]['device']) >= 22 and page.locator('.sc-share').count() == 0, VOTES)
+
+    # 6c. Someone else named it: suggestion with Yes / No.
+    t = lookup(SUGG, '#dscResults .id-suggest')
+    check('suggestion: asks whether the pack says what another person named, with the checks for that brand', 'Someone who scanned this said it is Elephant House' in t and 'HAC certified' in hac_tile(), t)
+    VOTES.clear(); page.click('.id-yes'); page.wait_for_selector('text=Saved for everyone', timeout=6000)
+    check('Yes sends one vote and says it is saved for everyone', len(VOTES) == 1 and VOTES[0]['brand'] == 'Elephant House' and VOTES[0]['company'] == 'Ceylon Cold Stores PLC')
+    page.evaluate("localStorage.removeItem('ml.scanbrand.v1')"); lookup(SUGG, '#dscResults .id-suggest'); page.click('.id-no'); page.wait_for_selector('#scBrandIn')
+    check('No goes to the brand question', page.locator('#scBrandIn').count() == 1)
+
+    # 6d. Label reading off on the server: no photo button.
+    t = lookup(NOLAB, '#scBrandIn')
+    check('label reading off: no photo button, brand question only', page.locator('#idPhotoIn').count() == 0 and 'What brand name is on the pack?' in t, t)
 
     # 7. Camera scan: the scanned frame is read automatically, no tap needed.
     POSTS.clear(); page.click('#dscScan'); page.wait_for_selector('#dscResults .id-product', timeout=10000); page.wait_for_timeout(200); t = res()

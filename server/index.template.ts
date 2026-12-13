@@ -412,9 +412,21 @@ async function identifyApi(req){const tok=String(req.headers?.get?.("x-ml-ai-tok
  const code=b?.code,image=b?.image??null,dev=typeof b?.device==="string"?b.device:"";
  if(!idCheck(code))return send({error:"Invalid barcode"},400);
  if(image!==null&&(typeof image!=="string"||!/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(image)||image.length>64000))return send({error:"Invalid photo"},400);
+ // v62b: a brand typed or confirmed by the reader is a vote; two devices naming the same brand share it with everyone.
+ if(image===null&&b?.brand!==undefined){const brand=idText(b.brand,100),company=idText(b.company,200);
+  if(brand.length<2||!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid vote"},400);
+  try{const r=await idRest("rpc/barcode_vote",{method:"POST",body:JSON.stringify({p_code:code,p_brand:brand,p_company:company||null,p_device_hash:await idDevice(dev)})});
+   if(r.ok){const j=await r.json();return send({saved:true,votes:Number(j?.votes)||1,published:j?.published===true});}
+   const e=await r.json().catch(()=>({}));return send({error:e?.code==="54000"?"Too many today":"Could not save"},e?.code==="54000"?429:503);}
+  catch{return send({error:"Could not save"},503);}}
+ const labels=Boolean(Deno.env.get("GEMINI_API_KEY")||Deno.env.get("AI_GATEWAY_API_KEY"));
  let known=null;try{known=await idGet(code);}catch{}
- if(known&&(known.brand||known.company))return send({found:true,item:{name:known.name||"",brand:known.brand||"",company:known.company||"",source:known.source}});
- if(image===null){let guess=null;try{guess=idGuess(code,await idNeighbours(code));}catch{}return send({found:false,guess});}
+ if(known&&(known.brand||known.company))return send({found:true,labels,item:{name:known.name||"",brand:known.brand||"",company:known.company||"",source:known.source}});
+ if(image===null){let guess=null,suggestion=null;try{guess=idGuess(code,await idNeighbours(code));}catch{}
+  try{const r=await idRest("barcode_votes?select=brand,brand_key,company,created_at&code=eq."+code+"&order=created_at.desc&limit=20");if(r.ok){const a=await r.json();
+   if(Array.isArray(a)&&a.length){const n={};for(const v of a)n[v.brand_key]=(n[v.brand_key]||0)+1;const top=Object.keys(n).sort((x,y)=>n[y]-n[x])[0],v=a.find(x=>x.brand_key===top);
+    suggestion={brand:idText(v.brand,100),company:idText(v.company||a.find(x=>x.brand_key===top&&x.company)?.company||"",200),votes:n[top]};}}}catch{}
+  return send({found:false,labels,guess,suggestion});}
  if(!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid device"},400);
  try{const q=await idRest("rpc/barcode_ai_quota",{method:"POST",body:JSON.stringify({p_device_hash:await idDevice(dev)})});if(!q.ok)throw Error("quota");if(await q.json()!==true)return send({error:"Too many photos today"},429);}
  catch{return send({error:"Label reading unavailable"},503);}

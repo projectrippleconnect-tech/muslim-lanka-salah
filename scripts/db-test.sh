@@ -121,3 +121,10 @@ echo "$bi"
 bitotal=$(echo "$bi" | grep -c '|' || true); bifails=$(echo "$bi" | grep -c '|FAIL$' || true)
 echo "BARCODE TOTAL $((bitotal-bifails))/$bitotal"
 [ "$bitotal" -ge 14 ] && [ "$bifails" -eq 0 ]
+# v62b: barcodes named by readers
+psql -q -d ml_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213190000_barcode_votes.sql 2>/dev/null
+bv=$(psql -d ml_test -At -F'|' -f supabase/tests/barcode_votes.test.sql 2>/dev/null | grep -E '\|(PASS|FAIL)$' || true)
+echo "$bv"
+bvtotal=$(echo "$bv" | grep -c '|' || true); bvfails=$(echo "$bv" | grep -c '|FAIL$' || true)
+echo "VOTES TOTAL $((bvtotal-bvfails))/$bvtotal"
+[ "$bvtotal" -ge 10 ] && [ "$bvfails" -eq 0 ]

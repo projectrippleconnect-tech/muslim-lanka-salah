@@ -15,7 +15,8 @@ A scan finds out what the product is before checking it against HAC (halal) and 
    photo. The server sends it to an AI model (Vercel AI Gateway, `google/gemini-2.5-flash-lite`) that reads only what is
    printed: barcode digits, product name, brand, maker. **The photo is never stored.** The answer is kept for everyone only if
    the model read the same barcode digits on the pack; otherwise it is shown to that person only.
-5. **Typed brand** (v61): kept on the phone; "Add this barcode for everyone" sends it to the review queue.
+5. **Named by people who scan it** (v62b, no account or key needed). A barcode we still don't know asks for the brand on the pack. That answer is a vote (`barcode_votes`, one per device, 20 a day). The next person who scans it sees "Someone who scanned this said it is X. Is that what the pack says?" with Yes / No. When two different phones name the same brand, it is saved for everyone as source `reader` ("Named by people who scanned it. Check the pack."). Readers never replace Open Food Facts or the owner's rows.
+6. The photo button and the automatic frame reading show only when the server has an AI key (`GEMINI_API_KEY` or `AI_GATEWAY_API_KEY`).
 
 ## Checks on an identified product
 
