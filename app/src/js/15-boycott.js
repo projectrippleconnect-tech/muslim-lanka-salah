@@ -72,6 +72,7 @@ function bcVerdict(o){const box=safeElement('section','bc-verdict');box.setAttri
  if(h&&h.status==='certified')ht=bcTile('hac','bc-h-ok',u('vHalal'),'✓ '+u('hCert'),h.name);
  else if(h&&h.status==='cancelled')ht=bcTile('hac','bc-h-bad',u('vHalal'),'✗ '+u('hCancel'),h.name);
  else if(h&&h.status==='delisted')ht=bcTile('hac','bc-h-bad',u('vHalal'),u('hDelisted'),h.name);
+ else if(o.hacCompany)ht=bcTile('hac','bc-h-none',u('vHalal'),u('hCheckBrand'),hacFmt('hCompanySub',{n:o.hacCompany}));
  else ht=bcTile('hac','bc-h-none',u('vHalal'),u('hNone'),u('hNoneSub'));
  tiles.append(bt,ht);box.append(tiles);const lk=r&&bcLk(r.entity);if(lk)box.append(lk);return box}
 // v57 (phase 2): which HAC categories hold local alternatives for a listed brand. This only points to HAC's own categories;
@@ -139,7 +140,7 @@ function bc729Card(){const c=safeElement('article','bc-card bc-lvl-bds_consumer'
  const l=bc.idx?.lists.get('israeli-produce')?.[0];if(l){const line=safeElement('div','bc-line');line.append(bcBadge(l.level));c.append(line,bcWhy(l,[]))}
  return c}
 // Nodes for a barcode scan or a typed brand: the 729 notice, then the boycott card (or "not on the lists we track").
-function bcScanNodes(o){const m=bc.idx?bcMatch(o.brand,o.name):null;const r=m?bcResolve(m.key):null;const nodes=[bcVerdict({res:r,hac:o.hac||null,code:o.code})];
+function bcScanNodes(o){const m=bc.idx?bcMatch(o.brand,o.name):null;const r=m?bcResolve(m.key):null;const nodes=[bcVerdict({res:r,hac:o.hac||null,code:o.code,hacCompany:o.hacCompany||0})];
  if(!bc.idx){if(bc.error)nodes.push(safeElement('p','dsc-empty',u('bcUnavailable')));return nodes}
  if(o.code&&/^729\d{10}$/.test(o.code))nodes.push(bc729Card());
  if(r){nodes.push(bcCard(r,m.by,true));const ab=bcAltButton(r);if(ab)nodes.splice(1,0,ab)}

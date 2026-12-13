@@ -236,3 +236,10 @@
 .sc-gs1{color:#3f5a4c;background:#eef4f0;margin:0}
 .sc-gs1 strong{color:#1f3e33}
 .sc-share,.sc-change{align-self:flex-start}
+/* v62: label reading */
+.id-photo{display:flex;flex-direction:column;gap:6px}
+.id-photo-btn{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;padding:11px 16px;border-radius:13px;background:#1d6347;color:#fff;font-weight:750;font-size:14px;cursor:pointer}
+.id-photo-btn:focus-within{outline:2px solid #316e5a;outline-offset:2px}
+.id-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.sc-ask-hint{margin:0;font-size:12px;color:#5d7266}
+.id-note{color:#3f5a4c;background:#eef4f0}

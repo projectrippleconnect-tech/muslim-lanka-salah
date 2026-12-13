@@ -4,6 +4,14 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-13 · Claude · `claude/scan-identify`: v62, automatic product identification
+
+- Owner: a scan should identify the product or company by itself, not ask people to type.
+- Findings: Open Food Facts has few Sri Lankan products and blocks anonymous search; GS1's "Verified by GS1" blocks automated lookups without an API agreement; a web search for the owner's can (4796027481798) finds nothing. The barcode side of a pack usually prints the maker, so reading the label is the dependable automatic route.
+- Built: `?api=identify` (server: table → prefix guess → AI label read with digit check, quota, no photo storage), migration `20261213190000_barcode_identify` (barcode_products, barcode_ai_calls, barcode_put, barcode_ai_quota; service role only), Open Food Facts hits saved with brand_owner, app: automatic read of the scanned frame, "📷 Read the label", company hint on the halal tile, company in the boycott match, EN/TA/SI. `docs/BARCODES.md`.
+- Tests: `tests/unit/test-v62.mjs` 14; `tests/browser/test-browser-v62.py` 25 (fake camera and BarcodeDetector); `supabase/tests/barcode_identify.test.sql` 16 and the full DB run; v61 (one check now allows the identify call), v58, v57, v56, v54–v48, v45-sw, v41, v36, v29, qa pass on v62; unit 54/54.
+- Not yet: migration not applied, no AI key, not deployed, no real-phone test.
+
 ## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
 
 - Owner: scanning 4796027481798 (a Sri Lankan can) "not working", stuck on "Loading the HAC directory…"; wants every scan classified for halal and BDS.

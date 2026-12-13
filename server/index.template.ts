@@ -18,7 +18,7 @@ async function openFoodFactsBarcode(code){
  if(offReadWindow.length>=10)return null; // per-isolate protection; external provider limits still apply
  offReadWindow.push(now);
  const api=new URL("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json");
- api.searchParams.set("fields","code,product_name,brands,quantity");
+ api.searchParams.set("fields","code,product_name,brands,brand_owner,quantity");
  try{
   const response=await fetch(api,{method:"GET",headers:{"User-Agent":"MuslimLanka/23 (+https://muslim-lanka-live.vercel.app)","accept":"application/json"},redirect:"error",signal:AbortSignal.timeout(4500)});
   if(!response.ok)return null;
@@ -27,9 +27,10 @@ async function openFoodFactsBarcode(code){
   const limit=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
   const p=obj.product,providerCode=typeof obj.code==="string"?obj.code:typeof p.code==="string"?p.code:"";
   if(!/^(?:\d{8}|\d{12,14})$/.test(providerCode)||providerCode.padStart(14,"0")!==code.padStart(14,"0"))return null;
-  const name=limit(p.product_name,160),brand=limit(p.brands,130);
+  const name=limit(p.product_name,160),brand=limit(p.brands,130),owner=limit(p.brand_owner,200);
   if(!name)return null;
-  return {kind:"product",name,brand,category:"Food",pack_size:limit(p.quantity,80),city:"",
+  if(typeof idPut==="function"&&(brand||owner))await idPut(code,{name,brand:brand.split(",")[0].trim().slice(0,100),company:owner},"open_food_facts");
+  return {kind:"product",name,brand,company:owner,category:"Food",pack_size:limit(p.quantity,80),city:"",
     external_catalog:{provider:"Open Food Facts",scope:"Barcode-linked community product metadata only",license:"ODbL",source_url:"https://world.openfoodfacts.org/product/"+encodeURIComponent(code)},
     certification:{status:"unknown"},operator_declaration:{status:"unknown"},business_ownership:{status:"unknown"},origin:{status:"unknown"},campaign_reference:{status:"unknown",matches:[]}};
  }catch{return null;}
@@ -366,11 +367,63 @@ async function pushDeliver(){if(Date.now()-pushSendAt<20000)return {skipped:true
   if(st>=200&&st<300)sent++;else if(st===404||st===410)gone++;else failed++;
   try{await serviceRpc("push_result",{p_id:x.id,p_status:st})}catch{}}}));
  return {claimed:items.length,sent,gone,failed}}
+// v62: identify a barcode that the open databases don't know. 1) our own table (barcode_products: earlier Open Food Facts
+// hits, label reads and the owner's corrections), 2) the company from the barcode prefix (other barcodes we know that share
+// it), 3) with a photo, an AI model reads the pack. A label read is kept for everyone only when the model also read the same
+// barcode digits on the pack, so one photo cannot label another product. The photo is never stored.
+const ID_MODEL="google/gemini-2.5-flash-lite";
+function idCheck(code){if(typeof code!=="string"||!/^\d+$/.test(code)||![8,12,13,14].includes(code.length))return false;let sum=0;for(let i=code.length-2,j=0;i>=0;i--,j++)sum+=Number(code[i])*(j%2?1:3);return (10-sum%10)%10===Number(code.at(-1));}
+function idText(v,n){return typeof v==="string"?v.replace(/[\u0000-\u001f\u007f<>]/g," ").replace(/\s+/g," ").trim().slice(0,n):"";}
+function idKey(s){return String(s??"").normalize("NFKC").toLowerCase().replace(/\((?:pvt|private)\)/g," ").replace(/\b(?:private|pvt|limited|ltd|plc|company|co|inc|llc|pte|sdn|bhd|pvt\.?ltd)\b\.?/g," ").replace(/[^\p{L}\p{N}]+/gu,"");}
+async function idRest(path,init={}){const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)throw Error("no service");
+ return await fetch(new URL("/rest/v1/"+path,url),{...init,headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",accept:"application/json",...(init.headers||{})},signal:AbortSignal.timeout(6000)});}
+async function idGet(code){const r=await idRest("barcode_products?select=code,name,brand,company,source,updated_at&code=eq."+code);if(!r.ok)throw Error("barcode db "+r.status);const a=await r.json();return Array.isArray(a)&&a[0]?a[0]:null;}
+async function idPut(code,row,source){try{const r=await idRest("rpc/barcode_put",{method:"POST",body:JSON.stringify({p_code:code,p_name:row.name||null,p_brand:row.brand||null,p_company:row.company||null,p_source:source})});return r.ok;}catch{return false;}}
+// The company that owns a barcode is the GS1 company prefix (7 to 10 digits after which the company numbers its own
+// products). Sharing 9 or more digits with a barcode we know means the same company; 7 or 8 shared digits only when three or
+// more known barcodes agree and none disagrees.
+function idGuess(code,rows){const same=rows.filter(r=>r&&r.code!==code&&r.code.length===code.length&&(r.company||r.brand));
+ for(let len=Math.min(10,code.length-3);len>=7;len--){const hit=same.filter(r=>r.code.slice(0,len)===code.slice(0,len));if(!hit.length)continue;
+  const owners=new Set(hit.map(r=>idKey(r.company||r.brand)));if(owners.size!==1)return null;if(len<9&&hit.length<3)continue;
+  const brands=new Set(hit.map(r=>idKey(r.brand)).filter(Boolean)),first=hit.find(r=>r.company)||hit[0];
+  return {company:first.company||"",brand:brands.size===1?(hit.find(r=>r.brand)?.brand||""):"",known:hit.length,digits:len};}
+ return null;}
+async function idNeighbours(code){const r=await idRest("barcode_products?select=code,brand,company&code=like."+code.slice(0,7)+"*&limit=300");if(!r.ok)return [];const a=await r.json();return Array.isArray(a)?a:[];}
+const ID_PROMPT="You read product packaging. Look only at what is printed in the photo. Reply with JSON only: "+
+ "{\"barcode_digits\":\"the digits printed under the barcode, or empty\",\"product_name\":\"\",\"brand\":\"the brand name of the product\","+
+ "\"company\":\"the manufacturer, or 'manufactured by' / 'marketed by' / 'distributed by' company, as printed\",\"website\":\"\"}. "+
+ "Use an empty string for anything you cannot read clearly. Never guess or use outside knowledge.";
+async function idReadLabel(image){const key=Deno.env.get("AI_GATEWAY_API_KEY");if(!key)return {error:"not_configured"};
+ const body={model:ID_MODEL,temperature:0,max_tokens:300,response_format:{type:"json_object"},messages:[{role:"user",content:[{type:"text",text:ID_PROMPT},{type:"image_url",image_url:{url:image}}]}]};
+ let r;try{r=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(11000)});}catch{return {error:"unavailable"};}
+ if(!r.ok)return {error:"unavailable"};
+ let text="";try{const j=await r.json();text=String(j?.choices?.[0]?.message?.content??"");}catch{return {error:"unavailable"};}
+ const m=text.match(/\{[\s\S]*\}/);let o;try{o=JSON.parse(m?m[0]:text);}catch{return {error:"unreadable"};}
+ if(!o||typeof o!=="object")return {error:"unreadable"};
+ return {digits:idText(o.barcode_digits,40).replace(/\D/g,""),name:idText(o.product_name,160),brand:idText(o.brand,100),company:idText(o.company,200),website:idText(o.website,120)};}
+async function idDevice(dev){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ml-id-v1:"+dev))),x=>x.toString(16).padStart(2,"0")).join("");}
+async function identifyApi(req){
+ const text=await req.text();if(text.length>65000)return send({error:"Photo too large"},413);
+ let b;try{b=JSON.parse(text)}catch{return send({error:"Invalid JSON"},400)}
+ const code=b?.code,image=b?.image??null,dev=typeof b?.device==="string"?b.device:"";
+ if(!idCheck(code))return send({error:"Invalid barcode"},400);
+ if(image!==null&&(typeof image!=="string"||!/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(image)||image.length>64000))return send({error:"Invalid photo"},400);
+ let known=null;try{known=await idGet(code);}catch{}
+ if(known&&(known.brand||known.company))return send({found:true,item:{name:known.name||"",brand:known.brand||"",company:known.company||"",source:known.source}});
+ if(image===null){let guess=null;try{guess=idGuess(code,await idNeighbours(code));}catch{}return send({found:false,guess});}
+ if(!/^[A-Za-z0-9_-]{22,64}$/.test(dev))return send({error:"Invalid device"},400);
+ try{const q=await idRest("rpc/barcode_ai_quota",{method:"POST",body:JSON.stringify({p_device_hash:await idDevice(dev)})});if(!q.ok)throw Error("quota");if(await q.json()!==true)return send({error:"Too many photos today"},429);}
+ catch{return send({error:"Label reading unavailable"},503);}
+ const read=await idReadLabel(image);if(read.error)return send({error:read.error==="not_configured"?"Label reading is not switched on":"Label reading unavailable"},503);
+ if(!read.brand&&!read.company)return send({found:false,read:{unclear:true}});
+ const match=read.digits.length>=8&&read.digits.padStart(14,"0")===code.padStart(14,"0");
+ const shared=match?await idPut(code,read,"label"):false;
+ return send({found:true,item:{name:read.name,brand:read.brand,company:read.company,source:"label",digits_match:match,shared}});}
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{...payloadHeaders,"access-control-allow-methods":"GET,HEAD,POST,OPTIONS"}});
  if(req.method!=="GET"&&req.method!=="HEAD"&&req.method!=="POST")return send({error:"Read-only endpoint"},405);
  const u=new URL(req.url);
- if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send","bc-report","bc-linkcheck"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
+ if(req.method==="POST"&&!["lookup","nearby","facility-suggest","live-report","push","push-send","bc-report","bc-linkcheck","identify"].includes(u.searchParams.get("api")))return send({error:"No write operations allowed"},405);
 
  if(u.searchParams.get("asset")==="font-nastaleeq"){try{const b=await nastaleeqFontBytes();
    return new Response(req.method==="HEAD"?null:b,{headers:{"content-type":"font/ttf","cache-control":"public,max-age=31536000,immutable","x-content-type-options":"nosniff","access-control-allow-origin":"*"}})}
@@ -418,6 +471,7 @@ Deno.serve(async req=>{
   if(!d)return send({available:false,error:"HAC directory not available yet"},503);
   return new Response(req.method==="HEAD"?null:JSON.stringify(d),{headers:{...payloadHeaders,"cache-control":"public,max-age=900,stale-while-revalidate=3600"}});
  }
+ if(u.searchParams.get("api")==="identify"){if(req.method!=="POST")return send({error:"POST only"},405);if(!String(req.headers.get("content-type")||"").toLowerCase().startsWith("application/json"))return send({error:"JSON required"},415);return await identifyApi(req);}
  if(u.searchParams.get("api")==="bc-report"){if(req.method!=="POST")return send({error:"POST only"},405);return await bcReport(req);}
  if(u.searchParams.get("api")==="bc-linkcheck"){if(req.method!=="POST")return send({error:"POST only"},405);try{return send(await bcLinkCheck())}catch{return send({error:"Unavailable"},503)}}
  if(u.searchParams.get("api")==="boycott"){

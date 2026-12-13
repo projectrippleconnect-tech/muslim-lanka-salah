@@ -2,6 +2,12 @@
 
 All user-visible changes are listed here, newest first. Add to **Unreleased** in every PR that users will notice.
 
+## v62 — Scans identify the product by themselves (on a branch, not yet in production)
+- After Open Food Facts, a scan checks our own barcode table, then works out the company from the barcode prefix ("Likely made by …"), then reads the label: the frame the camera scanned is sent automatically, or "📷 Read the label" takes a photo. An AI model reads the brand and maker; the photo is never stored.
+- A label read is shared with everyone only when the barcode digits on the pack match; Open Food Facts hits are kept too, so each scan helps the next person.
+- When only the company is known, the halal tile says "Check the brand" and lists that company's HAC-certified brands. The boycott check also looks at the company (e.g. a Coca-Cola bottler).
+- Needs: migration 20261213190000_barcode_identify and an AI Gateway key (secret AI_GATEWAY_API_KEY). Without them the app works as v61. Rollback: release/index-v61.ts.
+
 ## v61 — Barcode scan fix (on stage, not yet in production)
 - Scanning a product now always ends in a result. Before, a barcode missing from Open Food Facts (most Sri Lankan products) gave a dead end, and a slow lookup could leave "Loading the HAC directory…" on screen.
 - Unknown barcode: both tiles say "Product not identified" (no more "Not on BDS lists" / "Not in HAC list" for a product we could not identify), and the app asks for the brand name on the pack. The halal (HAC) and boycott (BDS) checks then run on that brand.
