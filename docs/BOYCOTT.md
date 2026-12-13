@@ -11,6 +11,7 @@ The Discover tab shows a boycott card for a scanned barcode or a typed brand, ne
   A brand inherits a listing only through `owned_by`, `subsidiary_of`, `licensed_from` or `franchise_of`, never `made_by`,
   and the card says "via owner X" and "X itself is not on these lists".
 - **Not found is not "safe".** The card says "Not on the boycott lists we track" and names the sources checked.
+- **Unknown barcodes (v61)** show "Product not identified" on both tiles, never "not on the lists"; the reader types the brand on the pack and both checks run on it. The brand is kept on the phone for that barcode and sent to us only if the reader taps "Add this barcode for everyone" (to `bc_reports`, for review).
 - **729 barcodes** are explained as "registered with GS1 Israel", not "made in Israel": the label decides the origin.
 - **Companies and products only**, never people or shops owned by individuals.
 

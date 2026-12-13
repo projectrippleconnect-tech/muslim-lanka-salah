@@ -34,7 +34,7 @@ async function bcLoad(force=false){if(bc.data&&!force&&bc.fresh)return bc.data;i
  let cached=null;try{const c=JSON.parse(localStorage.getItem('ml.bc.v1')||'null');if(c&&bcValid(c.d)&&Number.isFinite(c.t))cached=c}catch{}
  if(cached&&!bc.data){bc.data=cached.d;bc.idx=bcIndex(cached.d)}
  if(cached&&!force&&Date.now()-cached.t<6*3600000){bc.fresh=true;return bc.data}
- bc.loading=(async()=>{try{const r=await fetch('?api=boycott',{headers:{accept:'application/json'}});if(!r.ok)throw Error('bc '+r.status);const d=await r.json();if(!bcValid(d))throw Error('bad');bc.data=d;bc.idx=bcIndex(d);bc.fresh=true;bc.error=false;try{localStorage.setItem('ml.bc.v1',JSON.stringify({t:Date.now(),d}))}catch{}}catch{bc.error=!bc.data}finally{bc.loading=null}return bc.data})();
+ bc.loading=(async()=>{try{const r=await fetch('?api=boycott',{headers:{accept:'application/json'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('bc '+r.status);const d=await r.json();if(!bcValid(d))throw Error('bad');bc.data=d;bc.idx=bcIndex(d);bc.fresh=true;bc.error=false;try{localStorage.setItem('ml.bc.v1',JSON.stringify({t:Date.now(),d}))}catch{}}catch{bc.error=!bc.data}finally{bc.loading=null}return bc.data})();
  return bc.loading}
 // Brand names (from the barcode database or typed by the user) match any alias as whole words. A product name matches only
 // longer aliases (6+ letters), so short names like "Ring" or "HP" are never guessed from a product title.
@@ -62,6 +62,7 @@ function bcResolve(key){const x=bc.idx,e=x.ent.get(key);if(!e)return null;const 
 function bcLk(e){if(!e||!e.lk)return null;const p=safeElement('p','bc-lk bc-lk-'+e.lk,u('lk_'+e.lk)+(e.lk_note?' · '+e.lk_note:''));return p}
 function bcTile(kind,cls,label,big,sub){const t=safeElement('div','bc-tile bc-tile-'+kind+' '+cls);t.append(safeElement('small','bc-tile-k',label),safeElement('strong','bc-tile-v',big));if(sub)t.append(safeElement('span','bc-tile-s',sub));return t}
 function bcVerdict(o){const box=safeElement('section','bc-verdict');box.setAttribute('aria-label',u('vTitle'));const tiles=safeElement('div','bc-tiles');
+ if(o.unknown){tiles.append(bcTile('bc','bc-t-none',u('vBoycott'),u('scUnknownV'),u('scUnknownS')),bcTile('hac','bc-h-none',u('vHalal'),u('scUnknownV'),u('scUnknownS')));box.append(tiles);return box}
  let bt;const is729=o.code&&/^729\d{10}$/.test(o.code);const r=o.res;const main=r?(r.own[0]||r.via?.listings?.[0]||null):null;
  if(!bc.idx)bt=bcTile('bc','bc-t-none',u('vBoycott'),u('vUnknown'),'');
  else if(main)bt=bcTile('bc','bc-t-'+main.level,u('vBoycott'),u('v_'+main.level),r.own.length?u('vOwnSub'):bcFmt('vViaSub',{owner:bcName(r.via.key)}));

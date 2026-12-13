@@ -4,6 +4,15 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
+
+- Owner: scanning 4796027481798 (a Sri Lankan can) "not working", stuck on "Loading the HAC directory…"; wants every scan classified for halal and BDS.
+- Cause: the lookup only knows a barcode through Open Food Facts, which has almost no Sri Lankan products, so the scan ended with "not in the open product database" and two tiles ("Not on BDS lists", "Not in HAC list") that described an unidentified product. The status during the lookup reused "Loading the HAC directory…", and neither the lookup nor the boycott data load had a time limit, so a slow request left it on screen.
+- Fix (app only, no server or database change): `08-discover.js` new `hacBarcode` with time limits and a run counter; unknown-product tiles in `bcVerdict`; brand question, on-phone barcode→brand memory (`ml.scanbrand.v1`, 200 newest), "Add this barcode for everyone" through the existing `?api=bc-report` (kind `other`, barcode, brand, device id only); GS1 Sri Lanka note for 479; similar HAC names shown separately; EN/TA/SI strings.
+- Tests: new `tests/browser/test-browser-v61.py` (27); v29, v36, v41, v45-sw, v48-v54, v56, v57, v58 and qa pass on the v61 page; unit 53/53; build check passes. v60 (PR #89) is still open, so this release is built from main as v61; whichever merges second is rebuilt.
+- **Stage (owner approved in chat):** `Deploy stage` run 49137365529 from `f185e69` → `muslim-lanka-combined-stage`, release sha256 `c1911131…` identical to the repo; stage `?api=boycott` answered normally. Stage HTML redirects to the Vercel host, so the screens were checked in headless Chrome.
+- Not yet tested on a real phone.
+
 ## 2026-12-12 · Claude · v58–v59: My Day planner, production hardening, bridge 13
 
 - v58 planner shipped (PR #85). v59 hardening (PR #86): CSP blob: images, alarms never replace an open sheet, lighter alarm scan, HAC LIVE item date fix and two boycott indexes (migration 20261212170000_v59_hardening).
