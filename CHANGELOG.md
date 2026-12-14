@@ -2,6 +2,14 @@
 
 All user-visible changes are listed here, newest first. Add to **Unreleased** in every PR that users will notice.
 
+## v62 — Scans identify the product by themselves (2026-12-14)
+- After Open Food Facts, a scan checks our own barcode table, then works out the company from the barcode prefix ("Likely made by …"), then reads the label: the frame the camera scanned is sent automatically, or "📷 Read the label" takes a photo. An AI model reads the brand and maker; the photo is never stored.
+- A label read is shared with everyone only when the barcode digits on the pack match; Open Food Facts hits are kept too, so each scan helps the next person.
+- When only the company is known, the halal tile says "Check the brand" and lists that company's HAC-certified brands. The boycott check also looks at the company (e.g. a Coca-Cola bottler).
+- No key needed for the main path: a brand someone types for an unknown barcode is offered to the next person who scans it ("Is that what the pack says?"); once two people agree it is shown to everyone. Label reading by photo switches on only if an AI key is added later (GEMINI_API_KEY).
+- Migrations 20261213174817_barcode_identify and 20261213191901_barcode_votes.
+- Production (owner approved in chat): PR #92 merged (`756999a`), `Deploy production` run 49155702911 (second attempt; the first stopped on a Supabase CLI download rate limit) → `muslim-lanka-web`, release sha256 `241fcb7f…`. Vercel bridge stays 13 in production (bridge 14 only matters with a paid AI Gateway). Rollback: release/index-v61.ts.
+
 ## v61 — Barcode scan fix (2026-12-13)
 - Scanning a product now always ends in a result. Before, a barcode missing from Open Food Facts (most Sri Lankan products) gave a dead end, and a slow lookup could leave "Loading the HAC directory…" on screen.
 - Unknown barcode: both tiles say "Product not identified" (no more "Not on BDS lists" / "Not in HAC list" for a product we could not identify), and the app asks for the brand name on the pack. The halal (HAC) and boycott (BDS) checks then run on that brand.

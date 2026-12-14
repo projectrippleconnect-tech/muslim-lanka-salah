@@ -4,6 +4,22 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-13 · Claude · `claude/scan-identify`: v62, automatic product identification
+
+- Owner: a scan should identify the product or company by itself, not ask people to type.
+- Findings: Open Food Facts has few Sri Lankan products and blocks anonymous search; GS1's "Verified by GS1" blocks automated lookups without an API agreement; a web search for the owner's can (4796027481798) finds nothing. The barcode side of a pack usually prints the maker, so reading the label is the dependable automatic route.
+- Built: `?api=identify` (server: table → prefix guess → AI label read with digit check, quota, no photo storage), migration `20261213174817_barcode_identify` (barcode_products, barcode_ai_calls, barcode_put, barcode_ai_quota; service role only), Open Food Facts hits saved with brand_owner, app: automatic read of the scanned frame, "📷 Read the label", company hint on the halal tile, company in the boycott match, EN/TA/SI. `docs/BARCODES.md`.
+- Tests: `tests/unit/test-v62.mjs` 14; `tests/browser/test-browser-v62.py` 25 (fake camera and BarcodeDetector); `supabase/tests/barcode_identify.test.sql` 16 and the full DB run; v61 (one check now allows the identify call), v58, v57, v56, v54–v48, v45-sw, v41, v36, v29, qa pass on v62; unit 54/54.
+- Owner approved all three steps in chat (23:17). Migration applied with the Supabase connector as **20261213174817** (file renamed to match); checked: RLS on, anon cannot read the table or call the functions, 0 rows.
+- AI key: the connector's secret prompt can only take a value typed by the owner, and creating a key here would put it in chat. Instead **bridge 14** passes the Vercel project's own short-lived OIDC token (header `x-vercel-oidc-token`) to the app server for `POST ?api=identify` only, as `x-ml-ai-token`; the server uses it for the AI Gateway call when no `AI_GATEWAY_API_KEY` is set. No stored key. Bridge previews now use the stage app (`VERCEL_ENV=preview`). Bridge tests 9, server tests 15.
+- Probe (workflow `identify-probe.yml`, made-up label, barcode 2000000000008) through bridge 14 preview `dpl_MMNcZbMA7Vw37MWnqbvt88NjXQrC` → stage: the OIDC token reached the server, but the AI Gateway answered **403 customer_verification_required** (Vercel needs a card on file even for free credits; the owner has none). Added a free alternative: secret `GEMINI_API_KEY` (Google AI Studio, no card) through Google's OpenAI-compatible endpoint, used first when set.
+- Owner did not want to set up a Google key and asked for another way. **v62b, shared naming** (no account, no key): migration `20261213191901_barcode_votes` (barcode_votes, barcode_vote(), source 'reader'); `?api=identify` takes a typed brand as a vote and returns a suggestion from other people's votes plus `labels` (whether label reading is switched on); the app votes automatically when a brand is typed, asks the next scanner "Is that what the pack says?", and hides the photo button when there is no AI key. DB test 10/10, server 19, browser 30.
+- Bridge 14 (OIDC) stays in the repo but is not deployed to production: without a card on the Vercel team the AI Gateway refuses it.
+- Owner approved all (00:48). `barcode_votes` applied as **20261213191901** (file renamed); checked: RLS on, anon cannot read or call it.
+- Stage probe through the bridge-14 preview: vote 1 → suggestion shown; vote 2 → published as `reader`; lookup → found. Test rows (2000000000008) deleted afterwards; tables empty.
+- **Production:** PR #92 merged as `756999a`; `Deploy production` run 49155702911 succeeded on its second attempt (first: Supabase CLI download rate limit) → `muslim-lanka-web`, sha256 `241fcb7f…`. Live check: 4796027481798 answered through `?api=identify`; no rows written by the check. Bridge 14 not deployed to production.
+- Not yet: real-phone test.
+
 ## 2026-12-13 · Claude · `claude/scan-fix`: v61, barcode scan fix
 
 - Owner: scanning 4796027481798 (a Sri Lankan can) "not working", stuck on "Loading the HAC directory…"; wants every scan classified for halal and BDS.

@@ -39,9 +39,10 @@ export function safeUpstreamPolicy(p,nonce){
 }
 export default async function handler(req,res){
  const method=(req.method||'GET').toUpperCase();
- res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','13');
+ res.setHeader('x-content-type-options','nosniff');res.setHeader('x-muslim-lanka-html-bridge','14');
  res.setHeader('content-security-policy',"default-src 'none'");
- const r=route(req.url,process.env.ML_STAGE==='1');
+ // Preview deployments talk to the stage app, so a bridge change can be tried end to end before production.
+ const r=route(req.url,process.env.ML_STAGE==='1'||process.env.VERCEL_ENV==='preview');
  if(!r)return res.status(404).end('Not found');
  if(!['GET','HEAD','POST','OPTIONS'].includes(method))return res.status(405).end('Method not allowed');
  if(r.staff&&!['GET','HEAD'].includes(method))return res.status(405).end('Read-only HTML');
@@ -53,6 +54,9 @@ export default async function handler(req,res){
    if(!String(req.headers?.['content-type']||'').toLowerCase().startsWith('application/json'))return res.status(415).end('JSON required');
    headers['content-type']='application/json';body=typeof req.body==='string'?req.body:JSON.stringify(req.body??{});
    if(Buffer.byteLength(body)>65536)return res.status(413).end('Request too large');
+   // v62 label reading: pass this project's short-lived Vercel OIDC token to the app server for this one route only, so it can
+   // call the AI Gateway without a stored key. Never for other routes, never to any other host (the target is fixed).
+   const oidc=String(req.headers?.['x-vercel-oidc-token']||'');if(r.api==='identify'&&!r.staff&&/^[A-Za-z0-9._-]{20,4000}$/.test(oidc))headers['x-ml-ai-token']=oidc;
   }
   const upstream=await fetch(r.target,{method,headers,body,redirect:'manual',signal:AbortSignal.timeout(16000)});
   for(const name of HEADERS){const value=upstream.headers.get(name);if(value)res.setHeader(name,value)}
