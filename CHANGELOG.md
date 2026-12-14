@@ -10,13 +10,14 @@ All user-visible changes are listed here, newest first. Add to **Unreleased** in
 - Migrations 20261213174817_barcode_identify and 20261213191901_barcode_votes.
 - Production (owner approved in chat): PR #92 merged (`756999a`), `Deploy production` run 49155702911 (second attempt; the first stopped on a Supabase CLI download rate limit) → `muslim-lanka-web`, release sha256 `241fcb7f…`. Vercel bridge stays 13 in production (bridge 14 only matters with a paid AI Gateway). Rollback: release/index-v61.ts.
 
-## v61 — Barcode scan fix (on stage, not yet in production)
+## v61 — Barcode scan fix (2026-12-13)
 - Scanning a product now always ends in a result. Before, a barcode missing from Open Food Facts (most Sri Lankan products) gave a dead end, and a slow lookup could leave "Loading the HAC directory…" on screen.
 - Unknown barcode: both tiles say "Product not identified" (no more "Not on BDS lists" / "Not in HAC list" for a product we could not identify), and the app asks for the brand name on the pack. The halal (HAC) and boycott (BDS) checks then run on that brand.
 - The phone remembers that brand for that barcode, so the next scan is instant. "Change brand" corrects it. "Add this barcode for everyone" sends the barcode and brand to the owner's review queue (bc_reports); nothing is published without a check.
 - 479 barcodes show "Barcode issued by GS1 Sri Lanka", worded as the issuer, not the country of origin.
 - Every scan request has a time limit (lookup 15 s, boycott data 9 s, directory loads 20 s); the status reads "Looking up this barcode…"; an older slow lookup can never replace a newer result.
 - Misspelt brands show HAC names only as "similar names", never as a match. Rollback: release/index-v59.ts.
+- Production (owner approved in chat): PR #90 merged (`4d8c43c`), `Deploy production` run 49140437779 → `muslim-lanka-web`, release sha256 `c1911131…`.
 
 ## v59 — Production hardening (2026-12-12)
 - Fix: planner photo attachments could not open on the live site (the security policy blocked blob: images). img-src now allows blob:.
