@@ -104,4 +104,17 @@ await test('Ask a Scholar: islamqa.info links open in the in-app browser; other 
   const failing = { open: async () => { throw Error('x'); } }; run({ Browser: failing }); click('https://islamqa.info/en/ask');
   await new Promise(r => setTimeout(r, 0)); assert.ok(opened.includes('window:https://islamqa.info/en/ask'), 'falls back to the system browser');
 });
+await test('every server feature uses the full address, so none looks for the server inside the app', () => {
+  for (const api of ['settings', 'mosques', 'hac', 'lookup', 'identify', 'facilities', 'facility-suggest', 'live', 'live-report', 'qa', 'quran', 'boycott', 'bc-report'])
+    assert.ok(html.includes("fetch((ML_NATIVE?ML_API:'')+'?api=" + api), api);
+  assert.ok(!/fetch\(['"`]\/?\?/.test(html)); assert.ok(html.includes('src:url("https://muslim-lanka-live.vercel.app/?asset=font-nastaleeq")'));
+});
+await test('refreshing prayer reminders leaves planner reminders alone; Friday reminder follows its switch', async () => {
+  const { t, calls } = makeApp('android'); t.setPaint(() => {});
+  t.state.friday = false; assert.ok(!t.nativePlan(at).some(e => e.kind === 'friday'));
+  t.state.friday = true; const fri = t.nativePlan(at).filter(e => e.kind === 'friday'); assert.equal(fri.length, 2);
+  assert.ok(fri.every(e => new Date(e.time.getTime() + 19800000).getUTCDay() === 5 && new Date(e.time.getTime() + 19800000).getUTCHours() === 9));
+  assert.ok(t.nativeNotifications(t.nativePlan(at)).every(x => !(x.id >= 710000 && x.id < 710200)));
+  assert.equal(calls.cancelled, 0);
+});
 console.log('TOTAL PASSED ' + n);
