@@ -56,6 +56,7 @@ h = h.replace(/fetch\('\/?\?api=([a-z-]+)/g, (_, api) => "fetch((ML_NATIVE?ML_AP
 if (calls < 14 || /fetch\((['"`])\/?\?/.test(h)) throw Error('a server call was not rewritten for the app (' + calls + ' rewritten)');
 swap('src:url("/?asset=font-nastaleeq")', 'src:url("' + API + '?asset=font-nastaleeq")');
 swap("await LN.schedule({notifications:list});localStorage.setItem('ml.plan.native'", "await nativeSchedule(LN,list);localStorage.setItem('ml.plan.native'");
+swap("await LN.schedule({notifications:[{id:999990,title:n.title,body:n.body,schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true}}]})", "await nativeSchedule(LN,[{id:999990,title:n.title,body:n.body,schedule:{at:new Date(Date.now()+3000),allowWhileIdle:true}}])");
 // The camera scanner uses the barcode reader bundled with the app.
 swap("async function hacScan(){hacStopCamera();", "async function hacScan(){if(ML_NATIVE)await nativeBarcode();hacStopCamera();");
 swap("if('serviceWorker' in navigator && window.isSecureContext && location.hostname!=='appassets.androidplatform.net'){",
