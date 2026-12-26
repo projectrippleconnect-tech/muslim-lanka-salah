@@ -104,6 +104,14 @@ await test('Ask a Scholar: islamqa.info links open in the in-app browser; other 
   const failing = { open: async () => { throw Error('x'); } }; run({ Browser: failing }); click('https://islamqa.info/en/ask');
   await new Promise(r => setTimeout(r, 0)); assert.ok(opened.includes('window:https://islamqa.info/en/ask'), 'falls back to the system browser');
 });
+await test('exact alarms off: reminders are set as ordinary alarms without opening the settings page; allowed later: set again as exact', async () => {
+  const { t, calls } = makeApp('android', 'granted', 'denied'); t.setPaint(() => {});
+  await t.scheduleNative(); assert.equal(calls.scheduled.length, 1);
+  assert.ok(calls.scheduled[0].length > 50 && calls.scheduled[0].every(x => x.isExactNotification === false)); assert.ok(!calls.opened);
+  await t.openExactSetting(); await t.scheduleNative(); assert.equal(calls.scheduled.length, 2);
+  assert.ok(calls.scheduled[1].every(x => x.isExactNotification === undefined));
+});
+await test('planner reminders use the same rule', () => { assert.equal(html.split('LN.schedule(').length - 1, 1); assert.ok(html.includes("await nativeSchedule(LN,list);localStorage.setItem('ml.plan.native'")); });
 await test('every server feature uses the full address, so none looks for the server inside the app', () => {
   for (const api of ['settings', 'mosques', 'hac', 'lookup', 'identify', 'facilities', 'facility-suggest', 'live', 'live-report', 'qa', 'quran', 'boycott', 'bc-report'])
     assert.ok(html.includes("fetch((ML_NATIVE?ML_API:'')+'?api=" + api), api);
