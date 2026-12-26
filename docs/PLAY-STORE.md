@@ -23,7 +23,8 @@ This replaces the Google Play parts of `docs/STORE-SUBMISSION.md`.
 Quran, Ask a Scholar, the boycott check, brand reports and the Quran font called an address inside the app and failed; the camera
 had no permission and Android's WebView has no dependable barcode reader (now bundled, ZXing); sharing and backup files did nothing;
 refreshing prayer reminders deleted planner reminders; the Friday reminder switch did nothing; the back button closed the app; some texts
-described the website.
+described the website. On Android 14+ reminders were not set until the user came back from a settings page that opened by itself; now they
+are set at once, and exact timing is offered by a button. LIVE could stay hidden for 15 minutes on a slow first open.
 
 ## 3. Play Console answers (App content)
 
@@ -66,7 +67,7 @@ described the website.
 
 ## 5. Owner steps
 
-1. **Play developer account** (US$25 once, own name and ID, a card that is not prepaid): https://play.google.com/console/signup. *Organisation* needs a D-U-N-S number (free, up to 30 days) and skips the 12-tester rule. *Personal* is quicker to open but needs 12 testers opted in for 14 days in a row.
+1. **Play developer account** (US$25 once, own name and ID, a card that is not prepaid): https://play.google.com/console/signup. **Owner chose a personal account (26 Dec 2026), so find 12 or more testers with Android phones and Google accounts now.** *Organisation* needs a D-U-N-S number (free, up to 30 days) and skips the 12-tester rule. *Personal* is quicker to open but needs 12 testers opted in for 14 days in a row.
 2. **Confirm the public contact email** in `data/privacy-policy.json`, then approve the merge and the Vercel deploy that publishes `/privacy`.
 3. **Upload key**, on a computer with Java. Keep the file and password safe, never in chat or the repo:
    `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000`

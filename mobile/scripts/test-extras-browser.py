@@ -59,6 +59,9 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     c = page.evaluate('window.__c')
     check('refreshing prayer reminders keeps planner reminders', 55 in c['cancel'] and 710003 not in c['cancel'], c['cancel'])
     check('no prayer reminder uses a planner number', all(not 710000 <= n['id'] < 710200 for n in c['sched']) and len(c['sched']) > 50)
+    page.evaluate("()=>{let b=document.getElementById('exactAlarmButton');b.hidden=false;document.getElementById('alertStatus').textContent='Reminders may arrive a few minutes late. Allow exact alarms so they come on time.'}")
+    w = page.evaluate("[document.getElementById('alertStatus').getBoundingClientRect().width,document.getElementById('exactAlarmButton').getBoundingClientRect().width]"); page.evaluate("document.getElementById('alertStatus').scrollIntoView({block:'center'})"); shot('exact')
+    check('late-reminder message has room to be read', w[0] > 180 and w[1] > 300, w)
     # Scanner
     page.click('.nav-button[data-tab=discover]'); page.wait_for_timeout(500); page.click('#dscScan')
     page.wait_for_function("document.getElementById('dscInput').value==='%s'" % CODE, timeout=20000)

@@ -17,6 +17,7 @@ const look = await ev(`fetch('${api}lookup',{method:'POST',headers:{'content-typ
 const tile = await ev(`fetch('${api}settings').then(r=>r.json()).then(j=>new Promise(res=>{const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>res('ok');i.onerror=()=>res('blocked');i.src=j.settings.maps.tiles.replace('{z}','10').replace('{x}','741').replace('{y}','491')}))`); check('map pictures load in the app', tile === 'ok', tile);
 const font = await ev(`fetch('https://muslim-lanka-live.vercel.app/?asset=font-nastaleeq').then(r=>r.status).catch(String)`); check('Quran font loads', font === 200, font);
 check('native reader available before scanning', true, await ev("'BarcodeDetector' in window"));
+const liveSeen = await ev("new Promise(r=>{let i=0;const t=setInterval(()=>{const v=!document.getElementById('liveNav').hidden;if(v||++i>50){clearInterval(t);r(v)}},1000)})"); check('LIVE appears on the first open', liveSeen);
 shot('1-first-open');
 check('privacy and about entries', await ev("Boolean(document.getElementById('morePrivacy')&&document.getElementById('moreAbout'))"));
 for (const tab of ['live', 'fajr', 'nearby', 'discover']) { await ev(`document.querySelector('.nav-button[data-tab=${tab}]').click()`); await sleep(5000); shot('2-' + tab); }
@@ -31,10 +32,14 @@ await ev("(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('salah_mi
 const pend = await ev("Capacitor.Plugins.LocalNotifications.getPending().then(x=>x.notifications.length)"); check('prayer reminders are scheduled on the phone while exact alarms are off', pend > 50, pend);
 const front = () => execFileSync('adb', ['shell', 'dumpsys activity activities | grep -m1 -E "topResumedActivity|ResumedActivity"']).toString().trim();
 check('the app does not push people into the settings page', front().includes('lk.muslimlanka.salah'), front());
-check('exact alarm setting', true, await ev("Capacitor.Plugins.LocalNotifications.checkExactNotificationSetting()")); shot('6-with-zone');
+check('exact alarm setting', true, await ev("Capacitor.Plugins.LocalNotifications.checkExactNotificationSetting()")); shot('6-with-zone'); const late = await ev("document.getElementById('alertStatus').getBoundingClientRect().height"); check('the late-reminder message is readable', late < 80, late);
 // Exact alarms allowed: a reminder must arrive with the app closed.
 execFileSync('adb', ['shell', 'cmd', 'appops', 'set', 'lk.muslimlanka.salah', 'SCHEDULE_EXACT_ALARM', 'allow']); await sleep(1500);
 check('exact alarms can be allowed', (await ev("Capacitor.Plugins.LocalNotifications.checkExactNotificationSetting()")).exact_alarm === 'granted');
+await ev('location.reload()').catch(() => {}); await sleep(9000);
+const strip = await ev("document.getElementById('alertStatus').getBoundingClientRect().height"); check('the reminder message is not squeezed', strip < 60, strip);
+shot('store-1-today'); for (const [i, t] of [[2, 'nearby'], [3, 'discover']]) { await ev(`document.querySelector('.nav-button[data-tab=${t}]').click()`); await sleep(5000); shot(`store-${i}-${t}`); }
+await ev("document.querySelector('.nav-button[data-tab=today]').click()"); await sleep(1500);
 await ev("Capacitor.Plugins.LocalNotifications.schedule({notifications:[{id:700900,title:'Salah test',body:'closed app',schedule:{at:new Date(Date.now()+25000),allowWhileIdle:true}}]})");
 key('3'); await sleep(2500); execFileSync('adb', ['shell', 'am', 'kill', 'lk.muslimlanka.salah']); await sleep(1500);
 let alive = ''; try { alive = execFileSync('adb', ['shell', 'pidof', 'lk.muslimlanka.salah']).toString().trim(); } catch {}
