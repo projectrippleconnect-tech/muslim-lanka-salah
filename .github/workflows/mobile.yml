@@ -3,9 +3,9 @@ name: Mobile builds
 on:
   push:
     branches: [main]
-    paths: ['mobile/**', 'app/src/**', 'app/snapshots/**', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', 'data/privacy-policy.json', 'app/src/**', 'app/snapshots/**', '.github/workflows/mobile.yml']
   pull_request:
-    paths: ['mobile/**', 'app/src/**', 'app/snapshots/**', '.github/workflows/mobile.yml']
+    paths: ['mobile/**', 'data/privacy-policy.json', 'app/src/**', 'app/snapshots/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   android:
-    name: Android debug APK (Capacitor)
+    name: Android app (debug APK and unsigned store bundle)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -27,17 +27,59 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm install --no-audit --no-fund
-      - run: npm run build:www && npm test
+      - run: npm ci --no-audit --no-fund
+      - run: ML_REQUIRE_VENDOR=1 npm run build:www && npm test
       - run: npx cap add android
       - run: scripts/setup-native.sh android
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug --no-daemon
+      - run: ./gradlew assembleDebug bundleRelease lintVitalRelease --no-daemon
         working-directory: mobile/android
+      - name: Google Play checks
+        run: scripts/check-apk.sh android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: muslim-lanka-android-debug
           path: mobile/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muslim-lanka-android-bundle-unsigned
+          path: mobile/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
+
+  emulator:
+    name: Android 16 emulator test
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: muslim-lanka-android-debug
+          path: apk
+      - run: python3 -m pip install --quiet --break-system-packages pillow
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          script: mobile/scripts/emulator-smoke.sh "$(ls $PWD/apk/*.apk | head -1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-screenshots
+          path: mobile/shots
           retention-days: 14
 
   ios:
@@ -53,9 +95,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npm run build:www && npm test
+      - run: npm ci --no-audit --no-fund
+      - run: ML_REQUIRE_VENDOR=1 npm run build:www && npm test
       - run: npx cap add ios
       - run: scripts/setup-native.sh ios
       - run: npx cap sync ios
-      - run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -20
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -20

@@ -4,6 +4,18 @@ Newest entries first. Every agent adds an entry for each PR: the date (Asia/Colo
 
 ---
 
+## 2026-12-25 · Claude · `claude/play-store-ready`: Android app made ready for Google Play
+
+- Owner: check Google Play's rules, make sure the app is ready, do what is necessary. Rules, form answers, store text and owner steps: `docs/PLAY-STORE.md`.
+- Capacitor 7 → 8 (target Android 16, required for new apps), locked versions, icon/splash/notification icon, camera permission, optional hardware, version numbers, signing from secrets (`android-release.yml`, main only).
+- Fixed in the phone build only: every `?api=` call now uses the production address by one general rule (Quran, Ask a Scholar, boycott, bc-report and the Nastaleeq font were missed); bundled ZXing barcode reader; share menu and backup files; back button; planner reminders no longer deleted by the prayer refresh; Friday reminder; phone wording; screen edges on Android 15+.
+- Privacy policy in one source (`data/privacy-policy.json`) for the app and `/privacy`; About with independence statement and government sources.
+- The website release (v62) and the database are unchanged. `/privacy` needs a Vercel production deploy (owner approval). Production is on bridge 13; the repo has 14.
+- 26 Dec: owner chose a **personal** Play account. The emulator test found and we fixed: reminders not set while exact alarms are off (Android 14+), a squeezed message, LIVE hidden after a slow first open.
+- Tests: unit 55/55 suites; `test-extras-browser.py` 20 (reads a real EAN-13 through a fake camera); Android 16 emulator test in `mobile.yml`. Not tested on a real phone. The Supabase connector had no access to this project today, so the live database was not re-audited. New Tamil and Sinhala lines need a native check.
+
+---
+
 ## 2026-12-13 · Claude · `claude/scan-identify`: v62, automatic product identification
 
 - Owner: a scan should identify the product or company by itself, not ask people to type.

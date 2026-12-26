@@ -1,0 +1,48 @@
+name: Android store release
+
+# Builds the signed Android App Bundle for Google Play. Run by hand from the Actions tab, on main, after the owner approves.
+# Needs four repository secrets, set by the owner only (docs/PLAY-STORE.md, step 3): ANDROID_KEYSTORE_BASE64,
+# ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --no-audit --no-fund
+      - run: ML_REQUIRE_VENDOR=1 npm run build:www && npm test
+      - run: npx cap add android && scripts/setup-native.sh android && npx cap sync android
+      - name: Build and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ML_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ML_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ML_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "The owner has not added the signing secrets yet (docs/PLAY-STORE.md)"; exit 1; }
+          export ML_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$ML_KEYSTORE"
+          trap 'rm -f "$ML_KEYSTORE"' EXIT
+          (cd android && ./gradlew bundleRelease --no-daemon)
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muslim-lanka-play-store
+          path: mobile/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30

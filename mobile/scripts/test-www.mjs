@@ -104,4 +104,25 @@ await test('Ask a Scholar: islamqa.info links open in the in-app browser; other 
   const failing = { open: async () => { throw Error('x'); } }; run({ Browser: failing }); click('https://islamqa.info/en/ask');
   await new Promise(r => setTimeout(r, 0)); assert.ok(opened.includes('window:https://islamqa.info/en/ask'), 'falls back to the system browser');
 });
+await test('exact alarms off: reminders are set as ordinary alarms without opening the settings page; allowed later: set again as exact', async () => {
+  const { t, calls } = makeApp('android', 'granted', 'denied'); t.setPaint(() => {});
+  await t.scheduleNative(); assert.equal(calls.scheduled.length, 1);
+  assert.ok(calls.scheduled[0].length > 50 && calls.scheduled[0].every(x => x.isExactNotification === false)); assert.ok(!calls.opened);
+  await t.openExactSetting(); await t.scheduleNative(); assert.equal(calls.scheduled.length, 2);
+  assert.ok(calls.scheduled[1].every(x => x.isExactNotification === undefined));
+});
+await test('planner reminders use the same rule', () => { assert.equal(html.split('LN.schedule(').length - 1, 1); assert.ok(html.includes("await nativeSchedule(LN,list);localStorage.setItem('ml.plan.native'")); });
+await test('every server feature uses the full address, so none looks for the server inside the app', () => {
+  for (const api of ['settings', 'mosques', 'hac', 'lookup', 'identify', 'facilities', 'facility-suggest', 'live', 'live-report', 'qa', 'quran', 'boycott', 'bc-report'])
+    assert.ok(html.includes("fetch((ML_NATIVE?ML_API:'')+'?api=" + api), api);
+  assert.ok(!/fetch\(['"`]\/?\?/.test(html)); assert.ok(html.includes('src:url("https://muslim-lanka-live.vercel.app/?asset=font-nastaleeq")'));
+});
+await test('refreshing prayer reminders leaves planner reminders alone; Friday reminder follows its switch', async () => {
+  const { t, calls } = makeApp('android'); t.setPaint(() => {});
+  t.state.friday = false; assert.ok(!t.nativePlan(at).some(e => e.kind === 'friday'));
+  t.state.friday = true; const fri = t.nativePlan(at).filter(e => e.kind === 'friday'); assert.equal(fri.length, 2);
+  assert.ok(fri.every(e => new Date(e.time.getTime() + 19800000).getUTCDay() === 5 && new Date(e.time.getTime() + 19800000).getUTCHours() === 9));
+  assert.ok(t.nativeNotifications(t.nativePlan(at)).every(x => !(x.id >= 710000 && x.id < 710200)));
+  assert.equal(calls.cancelled, 0);
+});
 console.log('TOTAL PASSED ' + n);

@@ -85,7 +85,7 @@ await test('strings: every LIVE word exists in English, Tamil and Sinhala', asyn
 });
 await test('phone app reads the feed and sends reports to the production API', async () => {
   const b = fs.readFileSync('mobile/scripts/build-www.mjs', 'utf8');
-  assert.ok(b.includes(`swap("fetch('?api=live'", "fetch((ML_NATIVE?ML_API:'')+'?api=live'");`));
-  assert.ok(b.includes(`swap("fetch('?api=live-report'", "fetch((ML_NATIVE?ML_API:'')+'?api=live-report'");`));
+  assert.ok(b.includes("h.replace(/fetch\\('\\/?\\?api=([a-z-]+)/g"), 'general rule for every ?api= call');
+  assert.ok(b.includes("h.replace(/fetch\\('\\/?\\?api=([a-z-]+)/g"), 'general rule for every ?api= call');
 });
 console.log(`v44: ${n} tests passed, TOTAL PASSED ${n}`);

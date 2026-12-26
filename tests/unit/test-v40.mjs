@@ -79,7 +79,7 @@ await test('strings in English, Tamil and Sinhala', () => {
 });
 await test('mobile build reads facilities from the production API', () => {
   const b = fs.readFileSync('mobile/scripts/build-www.mjs', 'utf8');
-  assert.ok(b.includes("swap(\"fetch('?api=facilities'\"") && b.includes("swap(\"fetch('?api=facility-suggest'\""));
+  assert.ok(b.includes("h.replace(/fetch\\('\\/?\\?api=([a-z-]+)/g"), 'one general rule sends every ?api= call to the production address (mobile/scripts/test-www.mjs checks the result)');
   assert.equal(mjs.split("fetch('?api=facilities'").length, 2); assert.equal(mjs.split("fetch('?api=facility-suggest'").length, 2);
 });
 

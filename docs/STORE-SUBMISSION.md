@@ -1,5 +1,7 @@
 # Publishing Muslim Lanka to Google Play and the App Store
 
+> **Google Play:** use [`PLAY-STORE.md`](PLAY-STORE.md), which is newer. The privacy policy is now `data/privacy-policy.json`; the draft below is out of date.
+
 **App:** Muslim Lanka (free, no sign-in, no ads) · **ID:** `lk.muslimlanka.salah` · **Code:** `mobile/` (Capacitor 7, wraps the tested web app)
 
 ## 1. Owner tasks (only you can do these)
